@@ -97,6 +97,11 @@ button.stat:active,.row.roll:active,.wrow .pct:active,.pside:active{background:#
 .row.ed input.n{width:64px;flex:none;text-align:center}
 .chk{flex:none;width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);background:#15120e;display:grid;place-items:center;padding:0;color:#1b140b}
 .chk.on{background:var(--bronze);border-color:var(--bronze)}
+.nochk{flex:none;width:28px}
+.row.dim{opacity:.62}
+.unt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 4px 2px;padding-top:10px;border-top:1px dashed var(--line)}
+.xp{flex:none;height:34px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#15120e;color:var(--muted);font:700 11px var(--sans)}
+.xp.on{background:var(--bronze);border-color:var(--bronze);color:#1b140b}
 .chk svg{width:16px;height:16px}
 
 /* runes */
@@ -260,9 +265,41 @@ const POWER_PAIRS = [["Fertility","Death"],["Harmony","Disorder"],["Truth","Illu
 const FORM_PAIRS = [["Man","Beast"]];
 const LOC_ORDER = [["rleg","Right Leg","01-04"],["lleg","Left Leg","05-08"],["abd","Abdomen","09-11"],["chest","Chest","12"],["rarm","Right Arm","13-15"],["larm","Left Arm","16-18"],["head","Head","19-20"]];
 const QUAD_ORDER = [["rhl","Right Hind Leg","01-02"],["lhl","Left Hind Leg","03-04"],["hq","Hindquarters","05-07"],["fq","Forequarters","08-10"],["rfl","Right Foreleg","11-13"],["lfl","Left Foreleg","14-16"],["head","Head","17-20"]];
+/* Standard skills from the RuneQuest core character sheet: [label, base, root]. Base may be "DEX*2".
+   A label ending in " (type)" asks for a type when learned. root = name prefix that counts as "already has it". */
+const STD_SKILLS = {
+  Agility:[["Boat",5],["Climb",40],["Dodge","DEX*2"],["Drive",5],["Jump","DEX*3"],["Ride (type)",5],["Swim",15]],
+  Communication:[["Act",5],["Art",5],["Bargain",5],["Charm",15],["Dance",10],["Disguise",5],["Fast Talk",5],["Intimidate",15],["Intrigue",5],["Orate",10],["Sing",10],
+    ["Speak Own Language (type)",50,"speak"],["Speak Other Language (type)",0,"speak"]],
+  Knowledge:[["Alchemy",0],["Animal Lore",5],["Battle",10],["Bureaucracy",0],["Celestial Lore",5],["Cult Lore (type)",5],["Customs (own homeland)",25,"customs"],["Customs (type)",0,"customs"],
+    ["Elder Race Lore",5],["Evaluate",10],["Farm",10],["First Aid",10],["Game",15],["Herd",5],["Homeland Lore (own)",30,"homeland lore"],["Homeland Lore (type)",0,"homeland lore"],
+    ["Library Use",0],["Manage Household",10],["Mineral Lore",5],["Peaceful Cut",10],["Plant Lore",5],["Read/Write (type)",0],["Shiphandling",0],["Survival",15],["Treat Disease",5],["Treat Poison",5]],
+  Magic:[["Meditate",0],["Prepare Corpse",10],["Sense Assassin",0],["Sense Chaos",0],["Spirit Combat",20],["Spirit Dance",0],["Spirit Lore",0],["Spirit Travel",10],["Understand Herd Beast",0],["Worship (type)",5]],
+  Manipulation:[["Conceal",5],["Craft (type)",10],["Devise",5],["Play Instrument (type)",5],["Sleight",5],
+    ["1H Axe",10],["2H Axe",5],["Broadsword",10],["Dagger",15],["Kopis",10],["1H Mace",15],["Pike",15],["Rapier",10],["Shortsword",10],["1H Spear",5],["2H Spear",15],
+    ["Composite Bow",5],["Crossbow",25],["Javelin",10],["Pole Lasso",5],["Self Bow",5],["Sling",5],["Throwing Dagger",5],["Thrown Axe",10],
+    ["Small Shield",15],["Medium Shield",15],["Large Shield",15],["Fist",25],["Grapple",25],["Kick",15]],
+  Perception:[["Insight (own species)",20,"insight"],["Insight (type)",0,"insight"],["Listen",25],["Scan",25],["Search",25],["Track",5]],
+  Stealth:[["Hide",10],["Move Quietly",10]]
+};
+const NOCHECK_RE = /\blore\b|^alchemy|^library use|^customs\b/i;   // no experience box on the core sheet (Customs = own homeland)
+const noCheck = k => k.noCheck !== undefined ? !!k.noCheck : NOCHECK_RE.test(k.name||"");
+const stdRoot = e => (e[2] || e[0].replace(/ \(type\)$/,"")).toLowerCase();
+const stdBase = (e, c) => typeof e[1]==="string" ? num(c.characteristics[e[1].split("*")[0]]) * num(e[1].split("*")[1]) : e[1];
+function untrained(c, g){
+  const have = g.list.map(k=>String(k.name).toLowerCase());
+  const all = c.skills.flatMap(x=>x.list.map(k=>String(k.name).toLowerCase()));
+  const seen = new Set();
+  return (STD_SKILLS[g.cat]||[]).map((e,i)=>({e,i})).filter(({e})=>{
+    const r = stdRoot(e);
+    if(all.some(n=>n.startsWith(r))) return false;      // already has it (any category)
+    if(seen.has(r)) return false; seen.add(r);           // one placeholder per root
+    return true;
+  });
+}
 const DEFAULT_SKILLS = {
-  Agility:[["Boat",5],["Climb",40],["Dodge",0],["Drive",5],["Jump",0],["Ride",5],["Swim",15]],
-  Communication:[["Act",5],["Art",5],["Bargain",5],["Charm",15],["Dance",10],["Disguise",5],["Fast Talk",5],["Intimidate",15],["Intrigue",5],["Orate",5],["Sing",10]],
+  Agility:[["Boat",5],["Climb",40],["Dodge",20],["Drive",5],["Jump",30],["Ride",5],["Swim",15]],
+  Communication:[["Act",5],["Art",5],["Bargain",5],["Charm",15],["Dance",10],["Disguise",5],["Fast Talk",5],["Intimidate",15],["Intrigue",5],["Orate",10],["Sing",10]],
   Knowledge:[["Animal Lore",5],["Battle",10],["Customs",25],["Farm",10],["First Aid",10],["Herd",5],["Homeland Lore",30],["Manage Household",10],["Mineral Lore",5],["Peaceful Cut",10],["Plant Lore",5],["Speak Own Language",50],["Speak Tradetalk",0],["Survival",15],["Track",5]],
   Magic:[["Meditate",0],["Prepare Corpse",10],["Spirit Combat",20],["Worship",5]],
   Manipulation:[["Conceal",5],["Devise",5],["Play Instrument",0],["Sleight",5]],
@@ -326,7 +363,7 @@ function detectRepo(){
 const App = {
   cfg: Object.assign({owner:"",repo:"",branch:"main",token:"",dir:"characters"}, detectRepo(), LS.get("rq:cfg",{})),
   ids: [], roster: {}, id: null, char: null, sha: null, dirty: false,
-  tab: LS.get("rq:tab","char"), edit: false, view: "sheet", log: [], conflict: null, msg: ""
+  tab: LS.get("rq:tab","char"), showAll: LS.get("rq:showAll", false), edit: false, view: "sheet", log: [], conflict: null, msg: ""
 };
 const online = () => !!(App.cfg.owner && App.cfg.repo);
 
@@ -666,18 +703,36 @@ function tabCombat(c){
 }
 
 function tabSkills(c){
-  let s = E() ? "" : `<div class="search"><input id="q" type="search" placeholder="Search skills…" autocomplete="off"></div>`;
+  let s = E() ? `<p class="hint" style="margin:0 0 10px">Tap <b>XP</b> to turn a skill's experience box on or off.</p>`
+    : `<div class="search"><div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search skills…" autocomplete="off">
+       <button class="btn sm ${App.showAll?'pri':''}" data-act="showAll" style="flex:none;white-space:nowrap">${App.showAll?"✓ All skills":"All skills"}</button></div></div>`;
   c.skills.forEach((g,gi)=>{
     s += `<div class="card skcat"><h2>${esc(g.cat)}<span class="sp"></span>${E()?`<span class="hint" style="margin:0">mod</span><input type="number" inputmode="numeric" data-path="skills.${gi}.mod" data-num value="${esc(g.mod)}" style="width:64px">`:`<span class="mod">${num(g.mod)>=0?"+":""}${num(g.mod)}%</span>`}</h2>`;
     g.list.forEach((k,i)=>{
-      const p = `skills.${gi}.list.${i}`;
-      s += E() ? `<div class="row ed">${inp(p+".name")}${inp(p+".value",{num:1,cls:"n"})}${delBtn(`skills.${gi}.list`,i)}</div>`
-        : `<div class="row roll sk" data-name="${esc(k.name.toLowerCase())}" ${rollAttrs(k.name,k.value)}>${chk(p+".check")}<span class="nm">${esc(k.name)}</span><span class="vl">${esc(k.value)}<small>%</small></span></div>`;
+      const p = `skills.${gi}.list.${i}`, nc = noCheck(k);
+      s += E() ? `<div class="row ed">${inp(p+".name")}${inp(p+".value",{num:1,cls:"n"})}<button class="xp ${nc?'':'on'}" data-act="toggleNC" data-path="${p}" aria-label="experience box on/off">XP</button>${delBtn(`skills.${gi}.list`,i)}</div>`
+        : `<div class="row roll sk" data-name="${esc(k.name.toLowerCase())}" ${rollAttrs(k.name,k.value)}>${nc?'<span class="nochk"></span>':chk(p+".check")}<span class="nm">${esc(k.name)}</span><span class="vl">${esc(k.value)}<small>%</small></span></div>`;
     });
+    if(!E() && App.showAll){
+      const u = untrained(c, g);
+      if(u.length){
+        s += `<div class="unt">Untrained · base + ${num(g.mod)}% modifier</div>`;
+        u.forEach(({e,i})=>{
+          const v = Math.max(0, stdBase(e,c) + num(g.mod)), nc = NOCHECK_RE.test(e[0]);
+          s += `<div class="row roll sk dim" data-name="${esc(e[0].toLowerCase())}" ${rollAttrs(e[0].replace(/ \(type\)$/,""), v)}>${nc?'<span class="nochk"></span>':`<button class="chk" data-act="learn" data-gi="${gi}" data-si="${i}" aria-label="experience check">${""}</button>`}<span class="nm">${esc(e[0])}</span><span class="vl">${v}<small>%</small></span></div>`;
+        });
+      }
+    }
     s += addBtn(`skills.${gi}.list`,"Add skill") + `</div>`;
   });
-  if(!E()) s += `<p class="hint" style="text-align:center">Tap a skill to roll · tick the box for an experience check</p>`;
+  if(!E()) s += `<p class="hint" style="text-align:center">Tap a skill to roll · tick the box for an experience check${App.showAll?" · ticking an untrained skill adds it to the character":""}</p>`;
   return s;
+}
+function learnSkill(gi, si, type){
+  const g = App.char.skills[gi], e = STD_SKILLS[g.cat][si];
+  const name = e[0].endsWith(" (type)") ? e[0].replace(/ \(type\)$/, ` (${type})`) : e[0];
+  g.list.push({name, value: Math.max(0, stdBase(e, App.char) + num(g.mod)), check: true});
+  markDirty(); render(); toastMsg(`${name} added with an experience check ✓`);
 }
 
 function tabMagic(c){
@@ -905,6 +960,14 @@ const ACTS = {
   dmg(el){ rollDamage(el.dataset.label, el.dataset.expr); refreshSheet(); },
   copy(el){ copyText(el.dataset.text); },
   hideToast(){ $("#toast").classList.remove("show"); },
+  showAll(){ App.showAll=!App.showAll; LS.set("rq:showAll", App.showAll); render(); },
+  toggleNC(el){ const k=getP(App.char, el.dataset.path); k.noCheck = !noCheck(k); if(k.noCheck) k.check=false; markDirty(); render(); },
+  learn(el,e){ e.stopPropagation(); const gi=num(el.dataset.gi), si=num(el.dataset.si), g=App.char.skills[gi], st=STD_SKILLS[g.cat][si];
+    if(!st[0].endsWith(" (type)")) return learnSkill(gi, si);
+    const what = st[0].replace(/ \(type\)$/,"");
+    openSheet(()=>`<h3>${esc(what)}</h3><div class="fld"><label>Which one? (e.g. ${({"Ride":"Horse","Craft":"Leatherwork","Worship":"Orlanth","Cult Lore":"Orlanth","Read/Write":"Theyalan","Play Instrument":"Flute"})[what] || "type"})</label><input id="typeIn"></div>
+      <button class="btn pri full" style="margin-top:10px" data-act="learnTyped" data-gi="${gi}" data-si="${si}">Add with experience check</button>`); },
+  learnTyped(el){ const t=$("#typeIn").value.trim(); if(!t) return; closeSheet(); learnSkill(num(el.dataset.gi), num(el.dataset.si), t); },
   toggle(el,e){ e.stopPropagation(); setP(App.char, el.dataset.path, !getP(App.char, el.dataset.path)); markDirty(); render(); },
   inc(el){ const p=el.dataset.path; let v=num(getP(App.char,p))+num(el.dataset.d);
     if(el.dataset.min!==undefined) v=Math.max(num(el.dataset.min),v);
@@ -974,7 +1037,7 @@ document.addEventListener("input", e=>{
   markDirty();
   if(el.dataset.path==="name") renderHeader();
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id==="exprIn") ACTS.exprRoll(); if(e.target.id==="pctIn") ACTS.pctRoll(); if(e.target.id==="ncName") ACTS.createChar(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id==="exprIn") ACTS.exprRoll(); if(e.target.id==="pctIn") ACTS.pctRoll(); if(e.target.id==="ncName") ACTS.createChar(); if(e.target.id==="typeIn") document.querySelector('[data-act=learnTyped]')?.click(); } });
 
 /* ============ start ============ */
 async function start(){
