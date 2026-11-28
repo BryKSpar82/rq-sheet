@@ -270,22 +270,12 @@
       "list": [
         {
           "name": "Meditate",
-          "value": 0,
-          "check": false
-        },
-        {
-          "name": "Prepare Corpse",
-          "value": 10,
+          "value": 15,
           "check": false
         },
         {
           "name": "Spirit Combat",
-          "value": 20,
-          "check": false
-        },
-        {
-          "name": "Worship",
-          "value": 5,
+          "value": 45,
           "check": false
         }
       ]
@@ -295,23 +285,38 @@
       "mod": 0,
       "list": [
         {
-          "name": "Conceal",
-          "value": 5,
+          "name": "Dagger",
+          "value": 45,
           "check": false
         },
         {
-          "name": "Devise",
-          "value": 5,
+          "name": "1H Spear",
+          "value": 45,
           "check": false
         },
         {
-          "name": "Play Instrument",
-          "value": 0,
+          "name": "1H Sword (Kopis)",
+          "value": 80,
           "check": false
         },
         {
-          "name": "Sleight",
-          "value": 5,
+          "name": "Javelin",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Composite Bow",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Medium Shield",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Large Shield",
+          "value": 90,
           "check": false
         }
       ]
