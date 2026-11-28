@@ -1,0 +1,129 @@
+{
+  "name": "Maghor (Centaur)",
+  "player": "",
+  "homeland": "Beast Valley",
+  "occupation": "Warrior",
+  "cultName": "Arachne Solara (initiate)",
+  "clan": "Beast Folk",
+  "age": "25",
+  "gender": "Male",
+  "reputation": 5,
+  "ransom": "500 L",
+  "characteristics": { "STR": 19, "CON": 14, "SIZ": 31, "DEX": 17, "INT": 14, "POW": 12, "CHA": 13 },
+  "attributes": { "hp": 19, "mp": 12, "mpCur": 12, "db": "+2D6", "scd": "1D6+1", "heal": 3, "dexSR": 1, "sizSR": 0, "move": 12 },
+  "otherDamage": 0,
+  "runes": {
+    "elemental": { "Darkness": 0, "Water": 0, "Earth": 60, "Air": 0, "Fire": 55, "Moon": 30 },
+    "power": { "Fertility": 75, "Death": 25, "Harmony": 50, "Disorder": 50, "Truth": 50, "Illusion": 50, "Stasis": 25, "Movement": 75 },
+    "form": { "Man": 25, "Beast": 75 }
+  },
+  "passions": [
+    { "name": "Devotion (Arachne Solara)", "value": 60, "check": false },
+    { "name": "Honor", "value": 60, "check": false },
+    { "name": "Love (Kin)", "value": 60, "check": false },
+    { "name": "Loyalty (Ironhoof)", "value": 70, "check": false }
+  ],
+  "hitLocations": [
+    { "key": "rhl", "name": "Right Hind Leg", "range": "01-02", "ap": 4, "hp": 8, "dmg": 0 },
+    { "key": "lhl", "name": "Left Hind Leg", "range": "03-04", "ap": 4, "hp": 8, "dmg": 0 },
+    { "key": "hq", "name": "Hindquarters", "range": "05-06", "ap": 4, "hp": 10, "dmg": 0 },
+    { "key": "fq", "name": "Forequarters", "range": "07-08", "ap": 4, "hp": 10, "dmg": 0 },
+    { "key": "rfl", "name": "Right Foreleg", "range": "09-10", "ap": 4, "hp": 8, "dmg": 0 },
+    { "key": "lfl", "name": "Left Foreleg", "range": "11-12", "ap": 4, "hp": 8, "dmg": 0 },
+    { "key": "chest", "name": "Chest", "range": "13-14", "ap": 3, "hp": 10, "dmg": 0 },
+    { "key": "rarm", "name": "Right Arm", "range": "15-16", "ap": 3, "hp": 8, "dmg": 0 },
+    { "key": "larm", "name": "Left Arm", "range": "17-18", "ap": 3, "hp": 8, "dmg": 0 },
+    { "key": "head", "name": "Head", "range": "19-20", "ap": 4, "hp": 9, "dmg": 0 }
+  ],
+  "weapons": [
+    { "name": "Lance", "skill": 45, "dmg": "1D10+1", "sr": "1", "hp": 10, "addDB": true },
+    { "name": "Composite Bow", "skill": 85, "dmg": "1D8+1", "sr": "1", "hp": 7, "addDB": false },
+    { "name": "Broadsword", "skill": 80, "dmg": "1D8+1", "sr": "3", "hp": 12, "addDB": true },
+    { "name": "Medium Shield", "skill": 75, "dmg": "1D6", "sr": "4", "hp": 12, "addDB": true },
+    { "name": "Hoof", "skill": 70, "dmg": "1D8", "sr": "5", "hp": 0, "addDB": true },
+    { "name": "Spirit Combat", "skill": 60, "dmg": "1D6+1", "sr": "", "hp": 0, "addDB": false }
+  ],
+  "skills": [
+    { "cat": "Agility", "mod": 0, "list": [
+      { "name": "Dodge", "value": 59, "check": false },
+      { "name": "Jump", "value": 61, "check": false },
+      { "name": "Swim", "value": 25, "check": false } ] },
+    { "cat": "Communication", "mod": 5, "list": [
+      { "name": "Sing", "value": 60, "check": false },
+      { "name": "Speak Beastspeech", "value": 55, "check": false },
+      { "name": "Speak Esrolian", "value": 17, "check": false },
+      { "name": "Speak Heortling", "value": 30, "check": false },
+      { "name": "Speak Old Pavic", "value": 10, "check": false },
+      { "name": "Speak Stormspeech", "value": 10, "check": false },
+      { "name": "Speak Tarshite", "value": 10, "check": false },
+      { "name": "Speak Tradetalk", "value": 40, "check": false } ] },
+    { "cat": "Knowledge", "mod": 5, "list": [
+      { "name": "Animal Lore", "value": 20, "check": false },
+      { "name": "Battle", "value": 45, "check": false },
+      { "name": "Cult Lore (Arachne Solara)", "value": 25, "check": false },
+      { "name": "Customs (Sartar)", "value": 30, "check": false },
+      { "name": "Elder Race Lore (Centaur)", "value": 30, "check": false },
+      { "name": "First Aid", "value": 40, "check": false },
+      { "name": "Homeland Lore (Sartar)", "value": 35, "check": false },
+      { "name": "Plant Lore", "value": 20, "check": false },
+      { "name": "Survival", "value": 45, "check": false } ] },
+    { "cat": "Magic", "mod": 0, "list": [
+      { "name": "Meditate", "value": 20, "check": false },
+      { "name": "Spirit Combat", "value": 40, "check": false },
+      { "name": "Worship (Arachne Solara)", "value": 45, "check": false } ] },
+    { "cat": "Manipulation", "mod": 20, "list": [
+      { "name": "Broadsword", "value": 80, "check": false },
+      { "name": "Composite Bow", "value": 85, "check": false },
+      { "name": "Craft (Luthier)", "value": 30, "check": false },
+      { "name": "Hoof", "value": 70, "check": false },
+      { "name": "Lance", "value": 45, "check": false },
+      { "name": "Medium Shield", "value": 75, "check": false },
+      { "name": "Play Instrument (Stringed)", "value": 85, "check": false } ] },
+    { "cat": "Perception", "mod": 5, "list": [
+      { "name": "Insight (Centaur)", "value": 25, "check": false },
+      { "name": "Listen", "value": 40, "check": false },
+      { "name": "Scan", "value": 40, "check": false },
+      { "name": "Search", "value": 30, "check": false } ] },
+    { "cat": "Stealth", "mod": -10, "list": [
+      { "name": "Hide", "value": 0, "check": false },
+      { "name": "Move Quietly", "value": 0, "check": false } ] }
+  ],
+  "spiritMagic": [
+    { "name": "Heal", "pts": 1, "notes": "" },
+    { "name": "Ironhoof", "pts": 1, "notes": "Variable, touch, temporal, passive: +5% and +1 damage to his Hoof attack; works on magical creatures" },
+    { "name": "Mobility", "pts": 1, "notes": "" },
+    { "name": "Multimissile", "pts": 1, "notes": "Use with his bow" },
+    { "name": "Slow", "pts": 1, "notes": "Mobility on himself + Slow on a foe lets him run down almost any prey" }
+  ],
+  "cults": [
+    { "name": "Arachne Solara", "rank": "Initiate", "rp": 3, "rpCur": 3,
+      "spells": [
+        { "name": "Command Cult Spirit", "pts": "2", "rune": "Earth" },
+        { "name": "Dismiss Magic", "pts": "1+", "rune": "Earth" },
+        { "name": "Divination", "pts": "1+", "rune": "Earth" },
+        { "name": "Extension", "pts": "1+", "rune": "Earth" },
+        { "name": "Find Enemy", "pts": "1", "rune": "Earth" },
+        { "name": "Heal Wound", "pts": "1", "rune": "Earth" },
+        { "name": "Multispell", "pts": "1+", "rune": "Earth" },
+        { "name": "Sanctify", "pts": "1+", "rune": "Earth" },
+        { "name": "Soul Sight", "pts": "1", "rune": "Earth" },
+        { "name": "Spirit Block", "pts": "1+", "rune": "Earth" },
+        { "name": "Summon Cult Spirit", "pts": "1-3", "rune": "Earth" },
+        { "name": "Warding", "pts": "1+", "rune": "Earth" }
+      ],
+      "notes": "The Spider Goddess. Not a traditional cult: she gives her followers no cult Rune magic, only the common Rune spells.\nCult Runes: Earth, Fire. Common Rune spells roll Earth (60%), his higher cult Rune." }
+  ],
+  "magicNotes": "",
+  "wealth": "War booty worth 150 L",
+  "gear": [
+    { "name": "Equine body hide", "qty": 1, "enc": 0, "notes": "Natural 1-point armor" },
+    { "name": "Linen linothorax", "qty": 1, "enc": 0, "notes": "3 points" },
+    { "name": "Cuirboilli greaves and vambraces", "qty": 1, "enc": 0, "notes": "3 points" },
+    { "name": "Open helm", "qty": 1, "enc": 0, "notes": "4 points. Armor gives −5% Move Quietly" },
+    { "name": "Fire-making gear", "qty": 1, "enc": 0, "notes": "" },
+    { "name": "Water skin", "qty": 1, "enc": 0, "notes": "" }
+  ],
+  "companions": [],
+  "background": "Beast Folk warrior from Beast Valley, a younger son of a father of no particular fame, and a descendant of King Ironhoof. Briefly scouted for the Lunar armies but left, disliking their disregard for the natural world. Now seeks adventure, fame and experience to help his people. Dislikes human cities and civilized customs; gets on well with other Beast Folk, elves and trolls, and mistrusts dwarfs and humans. An excellent harpist and singer.",
+  "notes": "Can kick with his hoof at the same time as striking with his broadsword.\nOutdoors, try to charge in with lance and shield. In a skirmish he can rear and plunge with his hooves, then switch to broadsword."
+}
