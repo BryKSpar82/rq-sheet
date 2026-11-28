@@ -178,7 +178,8 @@
         {
           "name": "Dance",
           "value": 15,
-          "check": false
+          "check": false,
+          "noCheck": false
         },
         {
           "name": "Intrigue",
@@ -223,7 +224,7 @@
       "list": [
         {
           "name": "Battle",
-          "value": 50,
+          "value": 55,
           "check": false
         },
         {
@@ -243,22 +244,22 @@
         },
         {
           "name": "Farm",
-          "value": 30,
+          "value": 35,
           "check": false
         },
         {
           "name": "First Aid",
-          "value": 25,
+          "value": 30,
           "check": false
         },
         {
           "name": "Homeland Lore (Tarsh)",
-          "value": 25,
+          "value": 30,
           "check": false
         },
         {
           "name": "Read/Write New Pelorian",
-          "value": 15,
+          "value": 20,
           "check": false
         }
       ]
@@ -366,5 +367,14 @@
   "gear": [],
   "companions": [],
   "background": "",
-  "notes": ""
+  "notes": "",
+  "bg": {
+    "history": {},
+    "family": {
+      "aunts": [],
+      "siblings": [],
+      "children": []
+    },
+    "holdings": {}
+  }
 }
