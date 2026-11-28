@@ -369,7 +369,14 @@
   "magicNotes": "",
   "wealth": "",
   "ransom": "500",
-  "gear": [],
+  "gear": [
+    {
+      "name": "Heavy scale hauberk,",
+      "qty": 5,
+      "enc": 1,
+      "notes": ""
+    }
+  ],
   "companions": [],
   "background": "",
   "notes": "",
