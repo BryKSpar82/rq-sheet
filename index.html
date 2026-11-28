@@ -203,6 +203,22 @@ body.noTabs #toast{bottom:16px}
 .t-Critical{color:var(--crit)}.t-Special{color:var(--spec)}.t-Success{color:var(--good)}.t-Failure{color:var(--muted)}.t-Fumble{color:var(--bad)}
 .tst .acts{display:flex;flex-direction:column;gap:6px}
 
+/* background worksheet */
+.yr{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px;background:var(--panel2)}
+.yr.killed{border-color:var(--bad);background:#2c1a15}
+.yh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.yh b{font:600 18px var(--serif);min-width:54px}
+.yh .sp{flex:1}
+.rv{color:var(--bronze2);font-weight:800;margin-left:2px}
+.rep{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.rep input{width:44px;padding:5px;text-align:center}
+.yh .btn.sm{padding:6px 8px}
+.kill{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:none}
+.kill input{width:20px;height:20px}
+.bgk{align-self:end;padding-bottom:10px}
+.bgnote{font-size:13px;color:#cfc4b2;font-style:italic;margin:10px 2px;font-family:var(--serif)}
+.row.rel{gap:6px}
+
 /* party */
 .pc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px;display:flex;gap:12px;width:100%;text-align:left}
 .pc svg{width:74px;flex:none}
@@ -332,6 +348,7 @@ const TPL = {
   companions:()=>({name:"Companion",kind:"",characteristics:{STR:10,CON:10,SIZ:10,DEX:10,POW:10},attributes:{hp:10,move:8,sr:3,mp:0,db:"0",heal:2},otherDamage:0,
     attacks:[],skills:[],hitLocations:QUAD_ORDER.map(([key,name,range])=>({key,name,range,ap:0,hp:3,dmg:0})),notes:""}),
   attacks:()=>({name:"Attack",skill:30,dmg:"1D6",sr:8,addDB:true}),
+  aunts:()=>({name:"",gender:"",dead:false}), siblings:()=>({name:"",gender:"",dead:false}), children:()=>({name:"",gender:"",dead:false}),
   hitLocations:()=>({key:"",name:"Location",range:"",ap:0,hp:3,dmg:0})
 };
 /* derived values (RuneQuest: Roleplaying in Glorantha tables) */
@@ -442,6 +459,8 @@ function normalize(c){
   c.runes = c.runes || b.runes;
   for(const g of ["elemental","power","form"]) c.runes[g] = Object.assign({}, b.runes[g], c.runes[g]);
   if(!c.hitLocations || !c.hitLocations.length) c.hitLocations = b.hitLocations;
+  c.bg ||= {}; c.bg.history ||= {}; c.bg.family ||= {}; c.bg.holdings ||= {};
+  for(const k of ["aunts","siblings","children"]) c.bg.family[k] ||= [];
   for(const m of c.companions){ m.characteristics ||= {}; m.attributes ||= {}; m.attacks ||= []; m.hitLocations ||= []; m.otherDamage ||= 0; m.notes ??= ""; m.skills ||= []; }
   return c;
 }
@@ -614,6 +633,13 @@ function bodySVG(o, mini, base=""){
 /* ============ header ============ */
 function renderHeader(){
   const h = $("#hdr");
+  if(App.view==="bg"){
+    h.innerHTML = `<button class="ib" data-act="closeBG" aria-label="back">${ICON.back}</button>
+      <div class="who" style="pointer-events:none"><div><b>Background & Family</b><small>${esc(App.char?App.char.name:"")}</small></div></div>
+      <button class="ib" data-act="dice" aria-label="dice roller">${ICON.dice}</button>
+      <button class="ib ${App.dirty?'dirty':''}" id="saveBtn" data-act="save" aria-label="save">${ICON.save}<span class="dot"></span></button>`;
+    return;
+  }
   if(App.view==="party"){
     h.innerHTML = `<button class="ib" data-act="closeParty" aria-label="back">${ICON.back}</button>
       <div class="who" style="pointer-events:none"><div><b>Party</b><small>GM view · ${App.ids.length} characters</small></div></div>
@@ -630,7 +656,7 @@ function renderHeader(){
 /* ============ tabs ============ */
 function tabChar(c){
   const idf = (label, path, wide) => `<div class="idf ${wide?'wide':''}"><label>${label}</label>${E()?inp(path):`<span>${esc(getP(c,path))||"—"}</span>`}</div>`;
-  let s = `<div class="card"><h2>Adventurer</h2><div class="idgrid">
+  let s = `<button class="btn full" style="margin-bottom:12px" data-act="openBG">📜 Background & Family worksheet</button><div class="card"><h2>Adventurer</h2><div class="idgrid">
     ${E()?idf("Name","name",true):""}${idf("Player","player")}${idf("Homeland","homeland")}${idf("Occupation","occupation")}${idf("Cult","cultName")}
     ${idf("Clan / Tribe","clan")}${idf("Age","age")}${idf("Gender","gender")}${(c.ransom||E())?idf("Ransom","ransom"):""}
     <div class="idf"><label>Reputation</label>${E()?inp("reputation",{num:1}):`<button class="btn sm" ${rollAttrs("Reputation",c.reputation)}>${esc(c.reputation)}%</button>`}</div>
@@ -862,6 +888,71 @@ function tabGear(c){
   return s;
 }
 
+/* ============ background & family worksheet ============ */
+const BG_YEARS = [
+  {title:"Favored Grandparent's History", note:"If killed, stop and move to Favored Parent's History, or continue using your other grandparent.", fate:true, rows:[
+    ["1561",null,"Your favored grandparent was born by this year."],["1582"],[null,null,"Your parents were born by this year."],["1597"],["1602"],["1603-4","1603–4"],
+    [null,null,"Your parents are married by now, if at all. Your adventurer was born sometime in 1604."],["1605"],
+    [null,null,"If your favored grandparent survives this long, they retire from adventuring. Now your favored parent begins adventuring. Determine your mother's and father's siblings, if desired (Family section below)."]]},
+  {title:"Favored Parent's History", note:"If killed, stop and move to Your History, or continue using your other parent. Determine your siblings, if desired.", fate:true, rows:
+    ["1608","1610","1613","1615","1616","1618","1619","1620","1621"].map(y=>[y]).concat([[null,null,"If your favored parent survives this long, they retire from adventuring. It's time for your own history."]])},
+  {title:"Your History", note:"You come of age and your adventures begin.", fate:false, rows:
+    ["1622","1623","1624","1625"].map(y=>[y]).concat([[null,null,"Now it's time for new adventures!"]])}
+];
+function bgRow(key, label, fate){
+  const P = `bg.history.${key}`, h = App.char.bg.history[key] || {};
+  return `<div class="yr ${h.killed?'killed':''}"><div class="yh"><b>${esc(label)}</b>
+      <button class="btn sm" data-act="bgRoll" data-key="${key}">🎲 d20${h.roll?` <span class="rv">${esc(h.roll)}</span>`:""}</button>
+      <span class="sp"></span><label class="rep">Rep +<input type="number" inputmode="numeric" data-path="${P}.rep" data-num data-rr value="${esc(h.rep??"")}" placeholder="0"></label>
+      ${fate?`<label class="kill"><input type="checkbox" data-path="${P}.killed" data-rr ${h.killed?'checked':''}> Killed?</label>`:""}</div>
+    ${inp(P+".event",{ph:"Event"})}${inp(P+".result",{ph:"Results (passions, skills, items…)"})}</div>`;
+}
+const bgf = (label, path, ph) => `<div class="fld"><label>${label}</label>${inp(path,{ph:ph||""})}</div>`;
+function relList(path, label){
+  const arr = getP(App.char, path);
+  return `<h2 style="margin-top:14px">${label}</h2>` + arr.map((r,i)=>`<div class="row ed rel">${inp(`${path}.${i}.name`,{ph:"Name"})}<input type="text" data-path="${path}.${i}.gender" value="${esc(r.gender)}" placeholder="M/F" style="width:52px;flex:none"><label class="kill"><input type="checkbox" data-path="${path}.${i}.dead" ${r.dead?'checked':''}> Dead</label>${delBtn(path,i)}</div>`).join("")
+    + `<button class="btn add" data-act="add" data-path="${path}">+ Add</button>`;
+}
+function renderBG(){
+  const c = App.char, b = c.bg, f = b.family, h = b.holdings;
+  const repTotal = Object.values(b.history).reduce((a,x)=>a+num(x&&x.rep),0);
+  let s = `<p class="hint" style="margin:0 0 12px">Follow along in the core rulebook's Adventurer Creation chapter. Roll here, look up the result in the book, and type in what happened. Everything saves with the character.</p>`;
+  s += `<div class="card"><h2>Homeland</h2>${bgf("Homeland","bg.homeland")}
+    <h2 style="margin-top:14px">Base Passions</h2><div class="grid2">${bgf("Love (family)","bg.pFamily")}${bgf("Loyalty (clan)","bg.pClan")}${bgf("Loyalty (tribe)","bg.pTribe")}${bgf("Hate","bg.pHate")}</div>${bgf("Other","bg.pOther")}</div>`;
+  s += `<div class="card"><h2>Parentage</h2><div class="grid2">
+    ${bgf("Favored grandparent","bg.favGP")}${bgf("Occupation","bg.favGPOcc")}${bgf("Favored parent","bg.favParent")}${bgf("Occupation","bg.favParentOcc")}
+    ${bgf("Other grandparent","bg.otherGP")}${bgf("Occupation","bg.otherGPOcc")}${bgf("Other parent","bg.otherParent")}${bgf("Occupation","bg.otherParentOcc")}</div></div>`;
+  for(const sec of BG_YEARS){
+    s += `<div class="card"><h2>${sec.title}</h2><p class="hint" style="margin:-4px 0 8px">${sec.note}</p>`;
+    for(const [key,label,note] of sec.rows){
+      if(note) s += `<p class="bgnote">${key?`<b>${key}</b> `:""}${note}</p>`;
+      else s += bgRow(key, label||key, sec.fate);
+    }
+    s += `</div>`;
+  }
+  s += `<div class="card"><h2>Treasure and Boons</h2>${ta("bg.treasure")}
+    <h2 style="margin-top:14px">Famous Ancestors and Reputation</h2>${ta("bg.ancestors")}
+    <p class="hint">Reputation from family history so far: <b>+${repTotal}%</b>${repTotal?` · character's Reputation is ${num(c.reputation)}%`:""}</p></div>`;
+  s += `<div class="card"><h2>Family</h2><div class="grid2">
+    ${bgf("Grandfather","bg.family.grandfather")}<label class="kill bgk"><input type="checkbox" data-path="bg.family.grandfatherDead" ${f.grandfatherDead?'checked':''}> Dead</label>
+    ${bgf("Grandmother","bg.family.grandmother")}<label class="kill bgk"><input type="checkbox" data-path="bg.family.grandmotherDead" ${f.grandmotherDead?'checked':''}> Dead</label>
+    ${bgf("Father","bg.family.father")}<label class="kill bgk"><input type="checkbox" data-path="bg.family.fatherDead" ${f.fatherDead?'checked':''}> Dead</label>
+    ${bgf("Mother","bg.family.mother")}<label class="kill bgk"><input type="checkbox" data-path="bg.family.motherDead" ${f.motherDead?'checked':''}> Dead</label></div>
+    ${relList("bg.family.aunts","Aunts & Uncles")}${relList("bg.family.siblings","Siblings")}
+    <div class="fld"><label>Famous ancestors</label>${ta("bg.family.famous")}</div>
+    <div class="fld"><label>Clan & tribal leaders</label>${ta("bg.family.leaders")}</div></div>`;
+  s += `<div class="card"><h2>Family Events</h2><div class="grid2">${bgf("Spouse","bg.family.spouse1")}${bgf("Marriage type / status","bg.family.marriage1")}${bgf("Spouse","bg.family.spouse2")}${bgf("Marriage type / status","bg.family.marriage2")}</div>
+    ${relList("bg.family.children","Children")}<div class="fld"><label>Events</label>${ta("bg.family.events")}</div></div>`;
+  s += `<div class="card"><h2>Holdings</h2><h2 style="font-size:11px;margin-bottom:4px">Harvest</h2>
+    ${bgf("Last year's omen","bg.holdings.lastOmen")}${bgf("Raiding","bg.holdings.raiding")}${bgf("Heroquest","bg.holdings.heroquest")}
+    ${bgf("Previous year's harvest","bg.holdings.prevHarvest")}${bgf("Next year's omen","bg.holdings.nextOmen")}${bgf("Modifier","bg.holdings.modifier")}
+    <h2 style="font-size:11px;margin:14px 0 4px">Household</h2><div class="fld"><label>Description</label>${ta("bg.holdings.household")}</div>
+    <div class="grid2">${bgf("Hides","bg.holdings.hides")}${bgf("Tenant(s)","bg.holdings.tenants")}</div>
+    <h2 style="font-size:11px;margin:14px 0 4px">Adventurer Income</h2><div class="grid2">${bgf("Base income (L)","bg.holdings.income")}${bgf("Special notes","bg.holdings.incomeNotes")}</div></div>`;
+  s += `<p class="hint" style="text-align:center">Mounts, elementals and allies go on the Companion tab (turn on ✎ to add one).</p>`;
+  return s;
+}
+
 /* ============ party (GM) view ============ */
 async function openParty(){
   App.view="party"; render();
@@ -894,7 +985,7 @@ function renderParty(){
 
 /* ============ main render ============ */
 function render(){
-  document.body.classList.toggle("noTabs", App.view==="party" || !App.char);
+  document.body.classList.toggle("noTabs", App.view==="party" || App.view==="bg" || !App.char);
   const showComp = !!(App.char && (App.char.companions.length || App.edit));
   $("#tabComp").style.display = showComp ? "" : "none";
   if(!showComp && App.tab==="comp") App.tab = "char";
@@ -902,6 +993,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===App.tab));
   const m = $("#main");
   if(App.view==="party"){ m.innerHTML = renderParty(); return; }
+  if(App.view==="bg" && App.char){ m.innerHTML = renderBG(); return; }
   if(!App.char){
     const none = !App.ids.length;
     m.innerHTML = (App.msg?`<div class="banner">${esc(App.msg)}</div>`:"") +
@@ -977,6 +1069,11 @@ const ACTS = {
   dmg(el){ rollDamage(el.dataset.label, el.dataset.expr); refreshSheet(); },
   copy(el){ copyText(el.dataset.text); },
   hideToast(){ $("#toast").classList.remove("show"); },
+  openBG(){ App.view="bg"; render(); window.scrollTo(0,0); },
+  closeBG(){ App.view="sheet"; render(); window.scrollTo(0,0); },
+  bgRoll(el){ const k=el.dataset.key, r=d(20); App.char.bg.history[k] ||= {}; App.char.bg.history[k].roll=r; markDirty(); render();
+    const text=`🎲 ${App.char.name} — family history ${k}: **${r}** (d20)`;
+    showToast(`<div class="tst"><div class="roll">${r}</div><div class="info"><b>${esc(k)} event</b><span>d20 · look up ${r} on the ${esc(k)} table in the book</span></div><div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000); },
   showAll(){ App.showAll=!App.showAll; LS.set("rq:showAll", App.showAll); render(); },
   toggleNC(el){ const k=getP(App.char, el.dataset.path); k.noCheck = !noCheck(k); if(k.noCheck) k.check=false; markDirty(); render(); },
   learn(el,e){ e.stopPropagation(); const gi=num(el.dataset.gi), si=num(el.dataset.si), g=App.char.skills[gi], st=STD_SKILLS[g.cat][si];
@@ -1020,8 +1117,8 @@ const ACTS = {
   newChar(){ openSheet(()=>`<h3>New character</h3><div class="fld"><label>Name</label><input id="ncName" placeholder="e.g. Vorna Bluehair"></div><button class="btn pri full" style="margin-top:10px" data-act="createChar">Create</button><p class="hint">Starts with typical base skill values. Fill it in with ✎, then tap ☁ to save it to GitHub.</p>`); },
   createChar(){ const name=$("#ncName").value.trim(); if(!name) return;
     let id = name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "character"; let n=2, base=id; while(App.ids.includes(id)) id = base+"-"+(n++);
-    App.id=id; App.sha=null; App.char=blankChar(name); App.roster[id]=App.char; App.ids.push(id); App.edit=true; App.tab="char"; App.view="sheet"; App.conflict=null; App.msg="";
-    markDirty(); closeSheet(); render(); },
+    App.id=id; App.sha=null; App.char=normalize(blankChar(name)); App.roster[id]=App.char; App.ids.push(id); App.edit=true; App.tab="char"; App.view="sheet"; App.conflict=null; App.msg="";
+    markDirty(); closeSheet(); render(); toastMsg("Created. Tip: the 📜 Background & Family worksheet walks through creation with the book."); },
   settings(){ openSheet(settingsSheet()); },
   async saveSettings(){ const v = id => $(id).value.trim();
     App.cfg = {owner:v("#s_owner"), repo:v("#s_repo"), branch:v("#s_branch")||"main", dir:v("#s_dir")||"characters", token:v("#s_token")};
@@ -1055,6 +1152,7 @@ document.addEventListener("input", e=>{
   markDirty();
   if(el.dataset.path==="name") renderHeader();
 });
+document.addEventListener("change", e=>{ if(e.target.dataset && e.target.dataset.rr!==undefined && App.view==="bg"){ const y=window.scrollY; render(); window.scrollTo(0,y); } });
 document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id==="exprIn") ACTS.exprRoll(); if(e.target.id==="pctIn") ACTS.pctRoll(); if(e.target.id==="ncName") ACTS.createChar(); if(e.target.id==="typeIn") document.querySelector('[data-act=learnTyped]')?.click(); } });
 
 /* ============ start ============ */
