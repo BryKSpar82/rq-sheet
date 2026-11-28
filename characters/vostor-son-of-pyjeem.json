@@ -162,183 +162,103 @@
   "skills": [
     {
       "cat": "Agility",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
-          "name": "Boat",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Climb",
-          "value": 40,
-          "check": false
-        },
-        {
           "name": "Dodge",
-          "value": 0,
-          "check": false
-        },
-        {
-          "name": "Drive",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Jump",
-          "value": 0,
-          "check": false
-        },
-        {
-          "name": "Ride",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Swim",
-          "value": 15,
+          "value": 35,
           "check": false
         }
       ]
     },
     {
       "cat": "Communication",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
-          "name": "Act",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Art",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Bargain",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Charm",
-          "value": 15,
-          "check": false
-        },
-        {
           "name": "Dance",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Disguise",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Fast Talk",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Intimidate",
           "value": 15,
           "check": false
         },
         {
           "name": "Intrigue",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Orate",
-          "value": 5,
+          "value": 15,
           "check": false
         },
         {
           "name": "Sing",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Dara Happan",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
           "value": 10,
+          "check": false
+        },
+        {
+          "name": "Speak New Pelorian",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 20,
           "check": false
         }
       ]
     },
     {
       "cat": "Knowledge",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
-          "name": "Animal Lore",
-          "value": 5,
-          "check": false
-        },
-        {
           "name": "Battle",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Customs",
-          "value": 25,
-          "check": false
-        },
-        {
-          "name": "Farm",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "First Aid",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Herd",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Homeland Lore",
-          "value": 30,
-          "check": false
-        },
-        {
-          "name": "Manage Household",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Mineral Lore",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Peaceful Cut",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Plant Lore",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Speak Own Language",
           "value": 50,
           "check": false
         },
         {
-          "name": "Speak Tradetalk",
-          "value": 0,
+          "name": "Celestial Lore",
+          "value": 10,
           "check": false
         },
         {
-          "name": "Survival",
+          "name": "Cult Lore (Seven Mothers)",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Customs (Lunar Tarsh)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Tarsh)",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Read/Write New Pelorian",
           "value": 15,
-          "check": false
-        },
-        {
-          "name": "Track",
-          "value": 5,
           "check": false
         }
       ]
