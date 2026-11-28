@@ -10,7 +10,7 @@
   "reputation": 9,
   "ransom": "250 L",
   "characteristics": { "STR": 13, "CON": 13, "SIZ": 12, "DEX": 13, "INT": 18, "POW": 19, "CHA": 15 },
-  "attributes": { "hp": 14, "mp": 33, "mpCur": 33, "db": "+1D4", "scd": "1D6+4", "heal": 3, "dexSR": 2, "sizSR": 2, "move": 8 },
+  "attributes": { "hp": 14, "mp": 33, "mpCur": 33, "db": "+1D4", "scd": "1D6+3", "heal": 3, "dexSR": 2, "sizSR": 2, "move": 8 },
   "otherDamage": 0,
   "runes": {
     "elemental": { "Darkness": 0, "Water": 50, "Earth": 0, "Air": 55, "Fire": 0, "Moon": 60 },
@@ -41,7 +41,7 @@
     { "name": "Dagger-axe (2H)", "skill": 60, "dmg": "3D6", "sr": "5", "hp": 10, "addDB": true },
     { "name": "Dagger", "skill": 45, "dmg": "1D4+2", "sr": "8", "hp": 6, "addDB": true },
     { "name": "Pole Lasso", "skill": 45, "dmg": "Grapples", "sr": "1/MR", "hp": 4, "addDB": false },
-    { "name": "Spirit Combat", "skill": 95, "dmg": "1D6+4", "sr": "12", "hp": 0, "addDB": false }
+    { "name": "Spirit Combat", "skill": 95, "dmg": "1D6+3", "sr": "12", "hp": 0, "addDB": false }
   ],
   "skills": [
     { "cat": "Agility", "mod": 10, "list": [
