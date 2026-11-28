@@ -105,7 +105,7 @@
       "key": "rleg",
       "name": "Right Leg",
       "range": "01-04",
-      "ap": 0,
+      "ap": 6,
       "hp": 6,
       "dmg": 0
     },
@@ -113,7 +113,7 @@
       "key": "lleg",
       "name": "Left Leg",
       "range": "05-08",
-      "ap": 0,
+      "ap": 6,
       "hp": 6,
       "dmg": 0
     },
@@ -121,7 +121,7 @@
       "key": "abd",
       "name": "Abdomen",
       "range": "09-11",
-      "ap": 0,
+      "ap": 5,
       "hp": 6,
       "dmg": 0
     },
@@ -129,7 +129,7 @@
       "key": "chest",
       "name": "Chest",
       "range": "12",
-      "ap": 0,
+      "ap": 5,
       "hp": 7,
       "dmg": 0
     },
@@ -137,7 +137,7 @@
       "key": "rarm",
       "name": "Right Arm",
       "range": "13-15",
-      "ap": 0,
+      "ap": 6,
       "hp": 5,
       "dmg": 0
     },
@@ -145,7 +145,7 @@
       "key": "larm",
       "name": "Left Arm",
       "range": "16-18",
-      "ap": 0,
+      "ap": 6,
       "hp": 5,
       "dmg": 0
     },
@@ -372,8 +372,14 @@
   "gear": [
     {
       "name": "Heavy scale hauberk,",
-      "qty": 5,
-      "enc": 1,
+      "qty": 1,
+      "enc": 3,
+      "notes": ""
+    },
+    {
+      "name": "Plate Greaves and Vambraces",
+      "qty": 1,
+      "enc": 4,
       "notes": ""
     }
   ],
