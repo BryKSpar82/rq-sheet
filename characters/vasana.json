@@ -9,137 +9,645 @@
   "gender": "Female",
   "reputation": 20,
   "ransom": "500 L",
-  "characteristics": { "STR": 16, "CON": 12, "SIZ": 10, "DEX": 11, "INT": 15, "POW": 15, "CHA": 19 },
-  "attributes": { "hp": 12, "mp": 25, "mpCur": 25, "db": "+1D4", "scd": "1D6+3", "heal": 2, "dexSR": 3, "sizSR": 2, "move": 8 },
+  "characteristics": {
+    "STR": 16,
+    "CON": 12,
+    "SIZ": 10,
+    "DEX": 11,
+    "INT": 15,
+    "POW": 15,
+    "CHA": 19
+  },
+  "attributes": {
+    "hp": 12,
+    "mp": 25,
+    "mpCur": 24,
+    "db": "+1D4",
+    "scd": "1D6+3",
+    "heal": 2,
+    "dexSR": 3,
+    "sizSR": 2,
+    "move": 8
+  },
   "otherDamage": 0,
   "runes": {
-    "elemental": { "Darkness": 0, "Water": 0, "Earth": 20, "Air": 90, "Fire": 0, "Moon": 50 },
-    "power": { "Fertility": 25, "Death": 75, "Harmony": 50, "Disorder": 50, "Truth": 70, "Illusion": 30, "Stasis": 25, "Movement": 75 },
-    "form": { "Man": 50, "Beast": 50 }
+    "elemental": {
+      "Darkness": 0,
+      "Water": 0,
+      "Earth": 20,
+      "Air": 90,
+      "Fire": 0,
+      "Moon": 50
+    },
+    "power": {
+      "Fertility": 25,
+      "Death": 75,
+      "Harmony": 50,
+      "Disorder": 50,
+      "Truth": 70,
+      "Illusion": 30,
+      "Stasis": 25,
+      "Movement": 75
+    },
+    "form": {
+      "Man": 50,
+      "Beast": 50
+    }
   },
   "passions": [
-    { "name": "Devotion (Orlanth)", "value": 80, "check": false },
-    { "name": "Hate (Lunar Empire)", "value": 90, "check": false },
-    { "name": "Honor", "value": 70, "check": false },
-    { "name": "Love (family)", "value": 60, "check": false },
-    { "name": "Loyalty (Argrath)", "value": 70, "check": false },
-    { "name": "Loyalty (Colymar Tribe)", "value": 70, "check": false },
-    { "name": "Loyalty (Ernaldori Clan)", "value": 60, "check": false },
-    { "name": "Loyalty (Sartar)", "value": 70, "check": false }
+    {
+      "name": "Devotion (Orlanth)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Hate (Lunar Empire)",
+      "value": 90,
+      "check": false
+    },
+    {
+      "name": "Honor",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Argrath)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Colymar Tribe)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Ernaldori Clan)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Sartar)",
+      "value": 70,
+      "check": false
+    }
   ],
   "hitLocations": [
-    { "key": "rleg", "name": "Right Leg", "range": "01-04", "ap": 6, "hp": 4, "dmg": 0 },
-    { "key": "lleg", "name": "Left Leg", "range": "05-08", "ap": 6, "hp": 4, "dmg": 0 },
-    { "key": "abd", "name": "Abdomen", "range": "09-11", "ap": 3, "hp": 4, "dmg": 0 },
-    { "key": "chest", "name": "Chest", "range": "12", "ap": 5, "hp": 5, "dmg": 0 },
-    { "key": "rarm", "name": "Right Arm", "range": "13-15", "ap": 6, "hp": 3, "dmg": 0 },
-    { "key": "larm", "name": "Left Arm", "range": "16-18", "ap": 6, "hp": 3, "dmg": 0 },
-    { "key": "head", "name": "Head", "range": "19-20", "ap": 5, "hp": 4, "dmg": 0 }
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 6,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 6,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 3,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 5,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 6,
+      "hp": 3,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 6,
+      "hp": 3,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 5,
+      "hp": 4,
+      "dmg": 0
+    }
   ],
   "weapons": [
-    { "name": "Broadsword", "skill": 90, "dmg": "1D8+1", "sr": "7", "hp": 12, "addDB": true },
-    { "name": "Lance (mounted)", "skill": 70, "dmg": "1D10+1+3D6", "sr": "5", "hp": 10, "addDB": false },
-    { "name": "Battle Axe", "skill": 55, "dmg": "1D8+2", "sr": "8", "hp": 8, "addDB": true },
-    { "name": "Medium Shield", "skill": 55, "dmg": "1D4", "sr": "8", "hp": 12, "addDB": true },
-    { "name": "Composite Bow", "skill": 45, "dmg": "1D8+1", "sr": "S/MR", "hp": 7, "addDB": false },
-    { "name": "Spirit Combat", "skill": 45, "dmg": "1D6+3", "sr": "12", "hp": 0, "addDB": false }
+    {
+      "name": "Broadsword",
+      "skill": 90,
+      "dmg": "1D8+1",
+      "sr": "7",
+      "hp": 12,
+      "addDB": true
+    },
+    {
+      "name": "Lance (mounted)",
+      "skill": 70,
+      "dmg": "1D10+1+3D6",
+      "sr": "5",
+      "hp": 10,
+      "addDB": false
+    },
+    {
+      "name": "Battle Axe",
+      "skill": 55,
+      "dmg": "1D8+2",
+      "sr": "8",
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 55,
+      "dmg": "1D4",
+      "sr": "8",
+      "hp": 12,
+      "addDB": true
+    },
+    {
+      "name": "Composite Bow",
+      "skill": 45,
+      "dmg": "1D8+1",
+      "sr": "S/MR",
+      "hp": 7,
+      "addDB": false
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 45,
+      "dmg": "1D6+3",
+      "sr": "12",
+      "hp": 0,
+      "addDB": false
+    }
   ],
   "skills": [
-    { "cat": "Agility", "mod": 0, "list": [
-      { "name": "Dodge", "value": 22, "check": false },
-      { "name": "Ride (Bison)", "value": 70, "check": false },
-      { "name": "Swim", "value": 15, "check": false } ] },
-    { "cat": "Communication", "mod": 10, "list": [
-      { "name": "Dance", "value": 25, "check": false },
-      { "name": "Intimidate", "value": 25, "check": false },
-      { "name": "Orate", "value": 45, "check": false },
-      { "name": "Sing", "value": 50, "check": false },
-      { "name": "Speak Heortling", "value": 60, "check": false },
-      { "name": "Speak Stormspeech", "value": 30, "check": false },
-      { "name": "Speak Tradetalk", "value": 20, "check": false } ] },
-    { "cat": "Knowledge", "mod": 5, "list": [
-      { "name": "Battle", "value": 65, "check": false },
-      { "name": "Cult Lore (Orlanth)", "value": 25, "check": false },
-      { "name": "Customs (Heortling)", "value": 30, "check": false },
-      { "name": "Farm", "value": 30, "check": false },
-      { "name": "First Aid", "value": 25, "check": false },
-      { "name": "Herd", "value": 20, "check": false },
-      { "name": "Homeland Lore (Sartar)", "value": 35, "check": false },
-      { "name": "Read/Write Theyalan", "value": 30, "check": false } ] },
-    { "cat": "Magic", "mod": 10, "list": [
-      { "name": "Meditate", "value": 25, "check": false },
-      { "name": "Spirit Combat", "value": 45, "check": false },
-      { "name": "Worship (Orlanth)", "value": 35, "check": false } ] },
-    { "cat": "Manipulation", "mod": 5, "list": [
-      { "name": "1H Axe", "value": 55, "check": false },
-      { "name": "Broadsword", "value": 90, "check": false },
-      { "name": "1H Spear (Lance)", "value": 70, "check": false },
-      { "name": "Composite Bow", "value": 45, "check": false },
-      { "name": "Medium Shield", "value": 55, "check": false } ] },
-    { "cat": "Perception", "mod": 5, "list": [
-      { "name": "Listen", "value": 40, "check": false },
-      { "name": "Scan", "value": 50, "check": false },
-      { "name": "Search", "value": 30, "check": false },
-      { "name": "Track", "value": 10, "check": false } ] },
-    { "cat": "Stealth", "mod": 5, "list": [
-      { "name": "Hide", "value": 15, "check": false },
-      { "name": "Move Quietly", "value": 15, "check": false } ] }
+    {
+      "cat": "Agility",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 22,
+          "check": false
+        },
+        {
+          "name": "Ride (Bison)",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Swim",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Dance",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Intimidate",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Orate",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Sing",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Speak Stormspeech",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 20,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Battle",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Orlanth)",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Customs (Heortling)",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Sartar)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Read/Write Theyalan",
+          "value": 30,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Worship (Orlanth)",
+          "value": 35,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 5,
+      "list": [
+        {
+          "name": "1H Axe",
+          "value": 55,
+          "check": false
+        },
+        {
+          "name": "Broadsword",
+          "value": 90,
+          "check": false
+        },
+        {
+          "name": "1H Spear (Lance)",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Composite Bow",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Medium Shield",
+          "value": 55,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Listen",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Track",
+          "value": 10,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 15,
+          "check": false
+        }
+      ]
+    }
   ],
   "spiritMagic": [
-    { "name": "Demoralize", "pts": 2, "notes": "" },
-    { "name": "Heal", "pts": 2, "notes": "Variable, 1–2 points" },
-    { "name": "Mobility", "pts": 1, "notes": "" }
+    {
+      "name": "Demoralize",
+      "pts": 2,
+      "notes": ""
+    },
+    {
+      "name": "Heal",
+      "pts": 2,
+      "notes": "Variable, 1–2 points"
+    },
+    {
+      "name": "Mobility",
+      "pts": 1,
+      "notes": ""
+    }
   ],
   "cults": [
-    { "name": "Vinga Adventurous (Orlanth)", "rank": "Initiate", "rp": 3, "rpCur": 3,
+    {
+      "name": "Vinga Adventurous (Orlanth)",
+      "rank": "Initiate",
+      "rp": 3,
+      "rpCur": 3,
       "spells": [
-        { "name": "Fearless", "pts": "2", "rune": "Air" },
-        { "name": "Lightning", "pts": "1+", "rune": "Air" },
-        { "name": "Shield", "pts": "1+", "rune": "Air" },
-        { "name": "Command Cult Spirit", "pts": "2", "rune": "Air" },
-        { "name": "Dismiss Magic", "pts": "1+", "rune": "Air" },
-        { "name": "Divination", "pts": "1+", "rune": "Air" },
-        { "name": "Extension", "pts": "1+", "rune": "Air" },
-        { "name": "Find Enemy", "pts": "1", "rune": "Air" },
-        { "name": "Heal Wound", "pts": "1", "rune": "Air" },
-        { "name": "Multispell", "pts": "1+", "rune": "Air" },
-        { "name": "Sanctify", "pts": "1+", "rune": "Air" },
-        { "name": "Soul Sight", "pts": "1", "rune": "Air" },
-        { "name": "Spirit Block", "pts": "1+", "rune": "Air" },
-        { "name": "Summon Cult Spirit", "pts": "1-3", "rune": "Air" },
-        { "name": "Warding", "pts": "1+", "rune": "Air" }
+        {
+          "name": "Fearless",
+          "pts": "2",
+          "rune": "Air"
+        },
+        {
+          "name": "Lightning",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Shield",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": "Air"
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Divination",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Extension",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Find Enemy",
+          "pts": "1",
+          "rune": "Air"
+        },
+        {
+          "name": "Heal Wound",
+          "pts": "1",
+          "rune": "Air"
+        },
+        {
+          "name": "Multispell",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Sanctify",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Soul Sight",
+          "pts": "1",
+          "rune": "Air"
+        },
+        {
+          "name": "Spirit Block",
+          "pts": "1+",
+          "rune": "Air"
+        },
+        {
+          "name": "Summon Cult Spirit",
+          "pts": "1-3",
+          "rune": "Air"
+        },
+        {
+          "name": "Warding",
+          "pts": "1+",
+          "rune": "Air"
+        }
       ],
-      "notes": "Cult Runes: Air, Movement. Rune spells roll the Air Rune (her highest cult Rune).\nFearless, Lightning and Shield are cult spells; the rest are common Rune magic.\nShield can use Air or Movement." }
+      "notes": "Cult Runes: Air, Movement. Rune spells roll the Air Rune (her highest cult Rune).\nFearless, Lightning and Shield are cult spells; the rest are common Rune magic.\nShield can use Air or Movement."
+    }
   ],
   "magicNotes": "Magic Points 25 = 15 (POW) + 10-point magic point storage crystal.\nBronze image of Orlanth: +10% to Worship (Orlanth).",
   "wealth": "20 L",
   "gear": [
-    { "name": "Bronze disk plate cuirass", "qty": 1, "enc": 0, "notes": "" },
-    { "name": "Bronze greaves and vambraces", "qty": 1, "enc": 0, "notes": "" },
-    { "name": "Studded leather skirt", "qty": 1, "enc": 0, "notes": "" },
-    { "name": "Closed helm", "qty": 1, "enc": 0, "notes": "Armor gives −15% Move Quietly while worn" },
-    { "name": "Magic point storage crystal", "qty": 1, "enc": 0, "notes": "Holds 10 MP" },
-    { "name": "Bronze image of Orlanth", "qty": 1, "enc": 0, "notes": "+10% Worship (Orlanth)" }
+    {
+      "name": "Bronze disk plate cuirass",
+      "qty": 1,
+      "enc": 0,
+      "notes": ""
+    },
+    {
+      "name": "Bronze greaves and vambraces",
+      "qty": 1,
+      "enc": 0,
+      "notes": ""
+    },
+    {
+      "name": "Studded leather skirt",
+      "qty": 1,
+      "enc": 0,
+      "notes": ""
+    },
+    {
+      "name": "Closed helm",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Armor gives −15% Move Quietly while worn"
+    },
+    {
+      "name": "Magic point storage crystal",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Holds 10 MP"
+    },
+    {
+      "name": "Bronze image of Orlanth",
+      "qty": 1,
+      "enc": 0,
+      "notes": "+10% Worship (Orlanth)"
+    }
   ],
   "companions": [
-    { "name": "Molon", "kind": "Vasana's trained cavalry bison",
-      "characteristics": { "STR": 36, "CON": 17, "SIZ": 34, "DEX": 12, "POW": 10 },
-      "attributes": { "hp": 23, "move": 12, "sr": 3, "mp": 0, "db": "+3D6", "heal": 3 },
+    {
+      "name": "Molon",
+      "kind": "Vasana's trained cavalry bison",
+      "characteristics": {
+        "STR": 36,
+        "CON": 17,
+        "SIZ": 34,
+        "DEX": 12,
+        "POW": 10
+      },
+      "attributes": {
+        "hp": 23,
+        "move": 12,
+        "sr": 3,
+        "mp": 0,
+        "db": "+3D6",
+        "heal": 3
+      },
       "otherDamage": 0,
       "attacks": [
-        { "name": "Head Butt", "skill": 50, "dmg": "2D10", "sr": "8", "addDB": true },
-        { "name": "Trample (downed foe)", "skill": 50, "dmg": "6D6", "sr": "8", "addDB": false }
+        {
+          "name": "Head Butt",
+          "skill": 50,
+          "dmg": "2D10",
+          "sr": "8",
+          "addDB": true
+        },
+        {
+          "name": "Trample (downed foe)",
+          "skill": 50,
+          "dmg": "6D6",
+          "sr": "8",
+          "addDB": false
+        }
       ],
       "hitLocations": [
-        { "key": "rhl", "name": "Right Hind Leg", "range": "01-02", "ap": 3, "hp": 8, "dmg": 0 },
-        { "key": "lhl", "name": "Left Hind Leg", "range": "03-04", "ap": 3, "hp": 8, "dmg": 0 },
-        { "key": "hq", "name": "Hindquarters", "range": "05-07", "ap": 3, "hp": 10, "dmg": 0 },
-        { "key": "fq", "name": "Forequarters", "range": "08-10", "ap": 3, "hp": 10, "dmg": 0 },
-        { "key": "rfl", "name": "Right Foreleg", "range": "11-13", "ap": 3, "hp": 8, "dmg": 0 },
-        { "key": "lfl", "name": "Left Foreleg", "range": "14-16", "ap": 3, "hp": 8, "dmg": 0 },
-        { "key": "head", "name": "Head", "range": "17-20", "ap": 3, "hp": 9, "dmg": 0 }
+        {
+          "key": "rhl",
+          "name": "Right Hind Leg",
+          "range": "01-02",
+          "ap": 3,
+          "hp": 8,
+          "dmg": 0
+        },
+        {
+          "key": "lhl",
+          "name": "Left Hind Leg",
+          "range": "03-04",
+          "ap": 3,
+          "hp": 8,
+          "dmg": 0
+        },
+        {
+          "key": "hq",
+          "name": "Hindquarters",
+          "range": "05-07",
+          "ap": 3,
+          "hp": 10,
+          "dmg": 0
+        },
+        {
+          "key": "fq",
+          "name": "Forequarters",
+          "range": "08-10",
+          "ap": 3,
+          "hp": 10,
+          "dmg": 0
+        },
+        {
+          "key": "rfl",
+          "name": "Right Foreleg",
+          "range": "11-13",
+          "ap": 3,
+          "hp": 8,
+          "dmg": 0
+        },
+        {
+          "key": "lfl",
+          "name": "Left Foreleg",
+          "range": "14-16",
+          "ap": 3,
+          "hp": 8,
+          "dmg": 0
+        },
+        {
+          "key": "head",
+          "name": "Head",
+          "range": "17-20",
+          "ap": 3,
+          "hp": 9,
+          "dmg": 0
+        }
       ],
-      "notes": "Head butt or trample in a melee round, not both.\nFrom bison-back against a foe on foot, Vasana rolls 1D10+10 for hit location.\nA lance charge uses Molon's +3D6 damage bonus, not Vasana's." }
+      "notes": "Head butt or trample in a melee round, not both.\nFrom bison-back against a foe on foot, Vasana rolls 1D10+10 for hit location.\nA lance charge uses Molon's +3D6 damage bonus, not Vasana's.",
+      "skills": []
+    }
   ],
   "background": "Daughter of Farnan, a hero of Starbrow's Rebellion who was killed by the Crimson Bat. Sworn to avenge him against the Lunar Empire; follows Argrath. Carries a bad scar across one side of her face from the Second Battle of Moonbroth, and has returned to her mother's farm to recover.",
   "notes": ""
