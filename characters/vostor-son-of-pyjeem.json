@@ -1,0 +1,450 @@
+{
+  "name": "Vostor Son of Pyjeem",
+  "player": "",
+  "homeland": "Lunar Tarsh",
+  "occupation": "Heavy Infantry Soldier",
+  "cultName": "Seven Mothers",
+  "clan": "",
+  "age": "21",
+  "gender": "Male",
+  "reputation": 19,
+  "characteristics": {
+    "STR": 16,
+    "CON": 15,
+    "SIZ": 13,
+    "DEX": 15,
+    "INT": 15,
+    "POW": 15,
+    "CHA": 10
+  },
+  "attributes": {
+    "hp": 16,
+    "mp": 15,
+    "mpCur": 10,
+    "db": "+1D4",
+    "scd": "1D6+1",
+    "heal": 3,
+    "dexSR": 2,
+    "sizSR": 2,
+    "move": 8
+  },
+  "otherDamage": 0,
+  "runes": {
+    "elemental": {
+      "Darkness": 0,
+      "Water": 0,
+      "Earth": 50,
+      "Air": 50,
+      "Fire": 0,
+      "Moon": 80
+    },
+    "power": {
+      "Fertility": 50,
+      "Death": 50,
+      "Harmony": 25,
+      "Disorder": 75,
+      "Truth": 25,
+      "Illusion": 75,
+      "Stasis": 50,
+      "Movement": 50
+    },
+    "form": {
+      "Man": 50,
+      "Beast": 50
+    }
+  },
+  "passions": [
+    {
+      "name": "Devotion (Seven Mothers)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Fear (Dragons)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Fear (Harrek the Berserk)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Hate (King Pharandros)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Honor",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Love (Family)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Dunstop)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Fazzur Wideread)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Red Emperor)",
+      "value": 60,
+      "check": false
+    }
+  ],
+  "hitLocations": [
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 0,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 0,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 0,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 0,
+      "hp": 7,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 0,
+      "hp": 6,
+      "dmg": 0
+    }
+  ],
+  "weapons": [],
+  "skills": [
+    {
+      "cat": "Agility",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Boat",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Climb",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Dodge",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Drive",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Jump",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Ride",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Swim",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Act",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Art",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Bargain",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Charm",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Dance",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Disguise",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Fast Talk",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Intimidate",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Intrigue",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Orate",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Sing",
+          "value": 10,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Animal Lore",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Battle",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Customs",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Manage Household",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Mineral Lore",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Peaceful Cut",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Plant Lore",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Speak Own Language",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Survival",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Track",
+          "value": 5,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Prepare Corpse",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Worship",
+          "value": 5,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Conceal",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Devise",
+          "value": 5,
+          "check": false
+        },
+        {
+          "name": "Play Instrument",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Sleight",
+          "value": 5,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Insight (Human)",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Listen",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 25,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 10,
+          "check": false
+        }
+      ]
+    }
+  ],
+  "spiritMagic": [],
+  "cults": [],
+  "magicNotes": "",
+  "wealth": "",
+  "ransom": "500",
+  "gear": [],
+  "companions": [],
+  "background": "",
+  "notes": ""
+}
