@@ -9,120 +9,564 @@
   "gender": "Male",
   "reputation": 15,
   "ransom": "500 L",
-  "characteristics": { "STR": 13, "CON": 9, "SIZ": 13, "DEX": 18, "INT": 19, "POW": 16, "CHA": 10 },
-  "attributes": { "hp": 10, "mp": 16, "mpCur": 16, "db": "+1D4", "scd": "1D6+1", "heal": 2, "dexSR": 1, "sizSR": 2, "move": 8 },
+  "characteristics": {
+    "STR": 13,
+    "CON": 9,
+    "SIZ": 13,
+    "DEX": 18,
+    "INT": 19,
+    "POW": 16,
+    "CHA": 10
+  },
+  "attributes": {
+    "hp": 10,
+    "mp": 16,
+    "mpCur": 16,
+    "db": "+1D4",
+    "scd": "1D6+1",
+    "heal": 2,
+    "dexSR": 1,
+    "sizSR": 2,
+    "move": 8
+  },
   "otherDamage": 0,
   "runes": {
-    "elemental": { "Darkness": 20, "Water": 0, "Earth": 0, "Air": 90, "Fire": 60, "Moon": 0 },
-    "power": { "Fertility": 50, "Death": 50, "Harmony": 90, "Disorder": 10, "Truth": 50, "Illusion": 50, "Stasis": 25, "Movement": 75 },
-    "form": { "Man": 50, "Beast": 50 }
+    "elemental": {
+      "Darkness": 20,
+      "Water": 0,
+      "Earth": 0,
+      "Air": 90,
+      "Fire": 60,
+      "Moon": 0
+    },
+    "power": {
+      "Fertility": 50,
+      "Death": 50,
+      "Harmony": 90,
+      "Disorder": 10,
+      "Truth": 50,
+      "Illusion": 50,
+      "Stasis": 25,
+      "Movement": 75
+    },
+    "form": {
+      "Man": 50,
+      "Beast": 50
+    }
   },
   "passions": [
-    { "name": "Hate (Grey Dog)", "value": 60, "check": false },
-    { "name": "Love (family)", "value": 80, "check": false },
-    { "name": "Loyalty (Colymar Tribe)", "value": 60, "check": false },
-    { "name": "Loyalty (Ernaldori Clan)", "value": 60, "check": false },
-    { "name": "Loyalty (Issaries Temple)", "value": 60, "check": false },
-    { "name": "Loyalty (Sartar)", "value": 80, "check": false }
+    {
+      "name": "Hate (Grey Dog)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Colymar Tribe)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Ernaldori Clan)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Issaries Temple)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Sartar)",
+      "value": 80,
+      "check": false
+    }
   ],
   "hitLocations": [
-    { "key": "rleg", "name": "Right Leg", "range": "01-04", "ap": 6, "hp": 4, "dmg": 0 },
-    { "key": "lleg", "name": "Left Leg", "range": "05-08", "ap": 6, "hp": 4, "dmg": 0 },
-    { "key": "abd", "name": "Abdomen", "range": "09-11", "ap": 6, "hp": 4, "dmg": 0 },
-    { "key": "chest", "name": "Chest", "range": "12", "ap": 6, "hp": 5, "dmg": 0 },
-    { "key": "rarm", "name": "Right Arm", "range": "13-15", "ap": 6, "hp": 3, "dmg": 0 },
-    { "key": "larm", "name": "Left Arm", "range": "16-18", "ap": 6, "hp": 3, "dmg": 0 },
-    { "key": "head", "name": "Head", "range": "19-20", "ap": 5, "hp": 4, "dmg": 0 }
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 6,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 6,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 6,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 6,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 6,
+      "hp": 3,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 6,
+      "hp": 3,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 5,
+      "hp": 4,
+      "dmg": 0
+    }
   ],
   "weapons": [
-    { "name": "Broadsword", "skill": 100, "dmg": "1D8+1", "sr": "5", "hp": 12, "addDB": true },
-    { "name": "Battle Axe", "skill": 40, "dmg": "1D8+2", "sr": "6", "hp": 8, "addDB": true },
-    { "name": "Dagger", "skill": 55, "dmg": "1D4+2", "sr": "7", "hp": 6, "addDB": true },
-    { "name": "Medium Shield", "skill": 80, "dmg": "1D4", "sr": "6", "hp": 12, "addDB": true },
-    { "name": "Javelin (held)", "skill": 45, "dmg": "1D6", "sr": "5", "hp": 8, "addDB": true },
-    { "name": "Javelin (thrown)", "skill": 45, "dmg": "1D10+1D2", "sr": "1/MR", "hp": 8, "addDB": false },
-    { "name": "Spirit Combat", "skill": 65, "dmg": "1D6+1", "sr": "12", "hp": 0, "addDB": false }
+    {
+      "name": "Broadsword",
+      "skill": 100,
+      "dmg": "1D8+1",
+      "sr": "5",
+      "hp": 12,
+      "addDB": true
+    },
+    {
+      "name": "Battle Axe",
+      "skill": 40,
+      "dmg": "1D8+2",
+      "sr": "6",
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Dagger",
+      "skill": 55,
+      "dmg": "1D4+2",
+      "sr": "7",
+      "hp": 6,
+      "addDB": true
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 80,
+      "dmg": "1D4",
+      "sr": "6",
+      "hp": 12,
+      "addDB": true
+    },
+    {
+      "name": "Javelin (held)",
+      "skill": 45,
+      "dmg": "1D6",
+      "sr": "5",
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Javelin (thrown)",
+      "skill": 45,
+      "dmg": "1D10+1D2",
+      "sr": "1/MR",
+      "hp": 8,
+      "addDB": false
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 65,
+      "dmg": "1D6+1",
+      "sr": "12",
+      "hp": 0,
+      "addDB": false
+    }
   ],
   "skills": [
-    { "cat": "Agility", "mod": 10, "list": [
-      { "name": "Dodge", "value": 46, "check": false },
-      { "name": "Ride (Horse)", "value": 40, "check": false } ] },
-    { "cat": "Communication", "mod": 5, "list": [
-      { "name": "Bargain", "value": 65, "check": false },
-      { "name": "Dance", "value": 20, "check": false },
-      { "name": "Fast Talk", "value": 10, "check": false },
-      { "name": "Orate", "value": 50, "check": false },
-      { "name": "Sing", "value": 35, "check": false },
-      { "name": "Speak Esrolian", "value": 30, "check": false },
-      { "name": "Speak Heortling", "value": 60, "check": false },
-      { "name": "Speak Old Pavic", "value": 12, "check": false },
-      { "name": "Speak Tarshite", "value": 12, "check": false },
-      { "name": "Speak Tradetalk", "value": 45, "check": false } ] },
-    { "cat": "Knowledge", "mod": 10, "list": [
-      { "name": "Battle", "value": 30, "check": false },
-      { "name": "Cult Lore (Issaries)", "value": 30, "check": false },
-      { "name": "Customs (Heortling)", "value": 70, "check": false },
-      { "name": "Farm", "value": 35, "check": false },
-      { "name": "Herd", "value": 25, "check": false },
-      { "name": "Homeland Lore (Sartar)", "value": 40, "check": false },
-      { "name": "Manage Household", "value": 50, "check": false },
-      { "name": "Read/Write Theyalan", "value": 20, "check": false } ] },
-    { "cat": "Magic", "mod": 5, "list": [
-      { "name": "Meditate", "value": 10, "check": false },
-      { "name": "Spirit Combat", "value": 65, "check": false },
-      { "name": "Worship (Issaries)", "value": 55, "check": false } ] },
-    { "cat": "Manipulation", "mod": 20, "list": [
-      { "name": "1H Axe", "value": 40, "check": false },
-      { "name": "Broadsword", "value": 100, "check": false },
-      { "name": "Dagger", "value": 55, "check": false },
-      { "name": "1H Spear", "value": 45, "check": false },
-      { "name": "Javelin", "value": 45, "check": false },
-      { "name": "Medium Shield", "value": 80, "check": false } ] },
-    { "cat": "Perception", "mod": 10, "list": [
-      { "name": "Insight (Human)", "value": 60, "check": false },
-      { "name": "Listen", "value": 35, "check": false },
-      { "name": "Scan", "value": 35, "check": false },
-      { "name": "Search", "value": 35, "check": false },
-      { "name": "Track", "value": 15, "check": false } ] },
-    { "cat": "Stealth", "mod": 15, "list": [
-      { "name": "Hide", "value": 25, "check": false },
-      { "name": "Move Quietly", "value": 30, "check": false } ] }
+    {
+      "cat": "Agility",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 46,
+          "check": false
+        },
+        {
+          "name": "Ride (Horse)",
+          "value": 40,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Bargain",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Dance",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Fast Talk",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Orate",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Sing",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Speak Esrolian",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Speak Old Pavic",
+          "value": 12,
+          "check": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 12,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 45,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Battle",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Issaries)",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Customs (Heortling)",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Sartar)",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Manage Household",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Read/Write Theyalan",
+          "value": 20,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Worship (Issaries)",
+          "value": 55,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 20,
+      "list": [
+        {
+          "name": "1H Axe",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Broadsword",
+          "value": 100,
+          "check": false
+        },
+        {
+          "name": "Dagger",
+          "value": 55,
+          "check": false
+        },
+        {
+          "name": "1H Spear",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Javelin",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Medium Shield",
+          "value": 80,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Insight (Human)",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Listen",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Track",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 15,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 30,
+          "check": false
+        }
+      ]
+    }
   ],
   "spiritMagic": [
-    { "name": "Detect Enemies", "pts": 1, "notes": "" },
-    { "name": "Farsee", "pts": 1, "notes": "" },
-    { "name": "Glamour", "pts": 2, "notes": "Use it to raise his Charisma" },
-    { "name": "Mobility", "pts": 1, "notes": "" }
+    {
+      "name": "Detect Enemies",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Farsee",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Glamour",
+      "pts": 2,
+      "notes": "Use it to raise his Charisma"
+    },
+    {
+      "name": "Mobility",
+      "pts": 1,
+      "notes": ""
+    }
   ],
   "cults": [
-    { "name": "Issaries", "rank": "Initiate", "rp": 3, "rpCur": 3,
+    {
+      "name": "Issaries",
+      "rank": "Initiate",
+      "rp": 3,
+      "rpCur": 3,
       "spells": [
-        { "name": "Passage", "pts": "1", "rune": "Movement" },
-        { "name": "Path Watch", "pts": "2", "rune": "Movement" },
-        { "name": "Spell Trading", "pts": "2", "rune": "Harmony" },
-        { "name": "Command Cult Spirit", "pts": "2", "rune": "Harmony" },
-        { "name": "Dismiss Magic", "pts": "1+", "rune": "Harmony" },
-        { "name": "Divination", "pts": "1+", "rune": "Harmony" },
-        { "name": "Extension", "pts": "1+", "rune": "Harmony" },
-        { "name": "Find Enemy", "pts": "1", "rune": "Harmony" },
-        { "name": "Heal Wound", "pts": "1", "rune": "Harmony" },
-        { "name": "Multispell", "pts": "1+", "rune": "Harmony" },
-        { "name": "Sanctify", "pts": "1+", "rune": "Harmony" },
-        { "name": "Soul Sight", "pts": "1", "rune": "Harmony" },
-        { "name": "Spirit Block", "pts": "1+", "rune": "Harmony" },
-        { "name": "Summon Cult Spirit", "pts": "1-3", "rune": "Harmony" },
-        { "name": "Warding", "pts": "1+", "rune": "Harmony" }
+        {
+          "name": "Passage",
+          "pts": "1",
+          "rune": "Movement"
+        },
+        {
+          "name": "Path Watch",
+          "pts": "2",
+          "rune": "Movement"
+        },
+        {
+          "name": "Spell Trading",
+          "pts": "2",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1+",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Divination",
+          "pts": "1+",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Extension",
+          "pts": "1+",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Find Enemy",
+          "pts": "1",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Heal Wound",
+          "pts": "1",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Multispell",
+          "pts": "1+",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Sanctify",
+          "pts": "1+",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Soul Sight",
+          "pts": "1",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Spirit Block",
+          "pts": "1+",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Summon Cult Spirit",
+          "pts": "1-3",
+          "rune": "Harmony"
+        },
+        {
+          "name": "Warding",
+          "pts": "1+",
+          "rune": "Harmony"
+        }
       ],
-      "notes": "Cult Runes: Movement, Harmony.\nPassage and Path Watch roll Movement (75%); Spell Trading and the common Rune spells roll Harmony (90%), his highest cult Rune.\nPassage, Path Watch and Spell Trading are cult spells; the rest are common Rune magic.\nPath Watch is useful on the road or when expecting an ambush." }
+      "notes": "Cult Runes: Movement, Harmony.\nPassage and Path Watch roll Movement (75%); Spell Trading and the common Rune spells roll Harmony (90%), his highest cult Rune.\nPassage, Path Watch and Spell Trading are cult spells; the rest are common Rune magic.\nPath Watch is useful on the road or when expecting an ambush."
+    }
   ],
   "magicNotes": "Three healing potions: each heals 1D10 points of damage (see Gear).",
   "wealth": "150 L",
   "gear": [
-    { "name": "Segmented bronze plate", "qty": 1, "enc": 0, "notes": "" },
-    { "name": "Plate greaves and vambraces", "qty": 1, "enc": 0, "notes": "" },
-    { "name": "Closed helmet", "qty": 1, "enc": 0, "notes": "Armor gives −50% Move Quietly while worn" },
-    { "name": "Healing potion", "qty": 3, "enc": 0, "notes": "Heals 1D10 each" },
-    { "name": "Riding zebras", "qty": 2, "enc": 0, "notes": "Not trained for combat; Move 12 each" }
+    {
+      "name": "Segmented bronze plate",
+      "qty": 1,
+      "enc": 0,
+      "notes": ""
+    },
+    {
+      "name": "Plate greaves and vambraces",
+      "qty": 1,
+      "enc": 0,
+      "notes": ""
+    },
+    {
+      "name": "Closed helmet",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Armor gives −50% Move Quietly while worn"
+    },
+    {
+      "name": "Healing potion",
+      "qty": 3,
+      "enc": 0,
+      "notes": "Heals 1D10 each"
+    },
+    {
+      "name": "Riding zebras",
+      "qty": 2,
+      "enc": 0,
+      "notes": "Not trained for combat; Move 12 each"
+    }
   ],
   "companions": [],
   "background": "Firstborn son of Baranthos, chieftain of the Ernaldori clan. His family is known for its loyalty to Sartar and its caution, and came through the Lunar Occupation with lives and wealth intact. An Issaries initiate who would rather negotiate than fight, but a fearsome duelist when talk fails. Killed a Grey Dog clan thane in a duel, and that thane's kin have sworn vengeance. Fought at Pennel Ford alongside Vasana and Yanioth, and saw Kallyr Starbrow acclaimed Prince.",
