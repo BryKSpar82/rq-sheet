@@ -336,7 +336,10 @@ async function gh(path, opts={}){
   return r.status===204 ? null : r.json();
 }
 async function ghList(){
-  const items = await gh(`contents/${App.cfg.dir}?ref=${encodeURIComponent(App.cfg.branch)}`);
+  let items;
+  try{ items = await gh(`contents/${App.cfg.dir}?ref=${encodeURIComponent(App.cfg.branch)}`); }
+  catch(e){ if(e.status===404) return []; throw e; }   // no characters folder yet = no characters
+  if(!Array.isArray(items)) return [];
   return items.filter(i=>i.type==="file" && i.name.endsWith(".json")).map(i=>i.name.replace(/\.json$/,""));
 }
 async function ghGet(id){
@@ -745,7 +748,13 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===App.tab));
   const m = $("#main");
   if(App.view==="party"){ m.innerHTML = renderParty(); return; }
-  if(!App.char){ m.innerHTML = (App.msg?`<div class="banner">${esc(App.msg)}</div>`:"") + `<p class="empty">No character open.</p><button class="btn pri full" data-act="picker">Choose a character</button>`; return; }
+  if(!App.char){
+    const none = !App.ids.length;
+    m.innerHTML = (App.msg?`<div class="banner">${esc(App.msg)}</div>`:"") +
+      (none ? `<p class="empty">No characters yet.</p><button class="btn pri full" data-act="newChar">+ New character</button>`
+            : `<p class="empty">No character open.</p><button class="btn pri full" data-act="picker">Choose a character</button>`);
+    return;
+  }
   let s = "";
   if(App.conflict) s += `<div class="banner">You have unsaved changes on this phone, but the character was updated on GitHub since then.<div class="btns"><button class="btn sm pri" data-act="keepLocal">Keep my changes</button><button class="btn sm" data-act="dropLocal">Use GitHub version</button></div></div>`;
   else if(App.msg) s += `<div class="banner">${esc(App.msg)}</div>`;
