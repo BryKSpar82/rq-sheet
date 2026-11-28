@@ -266,7 +266,7 @@
     },
     {
       "cat": "Magic",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
           "name": "Meditate",
@@ -282,7 +282,7 @@
     },
     {
       "cat": "Manipulation",
-      "mod": 0,
+      "mod": 10,
       "list": [
         {
           "name": "Dagger",
@@ -323,42 +323,42 @@
     },
     {
       "cat": "Perception",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
-          "name": "Insight (Human)",
-          "value": 20,
-          "check": false
-        },
-        {
           "name": "Listen",
-          "value": 25,
+          "value": 40,
           "check": false
         },
         {
           "name": "Scan",
-          "value": 25,
+          "value": 65,
           "check": false
         },
         {
           "name": "Search",
           "value": 25,
           "check": false
+        },
+        {
+          "name": "Track",
+          "value": 5,
+          "check": false
         }
       ]
     },
     {
       "cat": "Stealth",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
           "name": "Hide",
-          "value": 10,
+          "value": 15,
           "check": false
         },
         {
           "name": "Move Quietly",
-          "value": 10,
+          "value": 15,
           "check": false
         }
       ]
