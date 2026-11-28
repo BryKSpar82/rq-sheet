@@ -46,7 +46,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(21,18,14,.95);-webkit-ba
 main{padding:12px;max-width:640px;margin:0 auto}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#1b1712;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 body.noTabs nav.tabs{display:none}
-nav.tabs button{flex:1;height:var(--tabh);background:none;border:0;color:var(--muted);font:600 11px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.tabs button{flex:1;min-width:0;height:var(--tabh);background:none;border:0;color:var(--muted);font:600 11px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav.tabs button.on{color:var(--bronze2)}
 nav.tabs svg{width:23px;height:23px}
 
@@ -80,6 +80,7 @@ button.stat:active,.row.roll:active,.wrow .pct:active,.pside:active{background:#
 .stat b{font:600 26px/1.1 var(--serif)}
 .stat small{font-size:11px;color:var(--muted)}
 .stat input{text-align:center;font-size:20px;padding:4px}
+.cstats{grid-template-columns:repeat(5,1fr)}
 .derived{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .dv{background:var(--panel2);border-radius:10px;padding:6px;text-align:center}
 .dv span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -221,13 +222,14 @@ body.noTabs #toast{bottom:16px}
   <button data-act="tab" data-tab="combat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 7v10M8 11h8"/></svg>Combat</button>
   <button data-act="tab" data-tab="skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>Skills</button>
   <button data-act="tab" data-tab="magic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg>Magic</button>
+  <button data-act="tab" data-tab="comp" id="tabComp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="16" rx="4.2" ry="3.6"/><circle cx="6" cy="10.5" r="1.9"/><circle cx="18" cy="10.5" r="1.9"/><circle cx="9.2" cy="6.2" r="1.9"/><circle cx="14.8" cy="6.2" r="1.9"/></svg>Companion</button>
   <button data-act="tab" data-tab="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Gear</button>
 </nav>
 <div id="scrim" data-act="closeSheet"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
 
-<script type="application/json" id="samples">{"korlmar":{"name":"Korlmar Stonehand","player":"Bryan","homeland":"Sartar","occupation":"Warrior","cultName":"Orlanth Adventurous","clan":"Colymar tribe","age":"21","gender":"Male","reputation":10,"characteristics":{"STR":15,"CON":14,"SIZ":13,"DEX":12,"INT":13,"POW":14,"CHA":11},"attributes":{"hp":15,"mp":14,"mpCur":14,"db":"+1D4","scd":"1D6+1","heal":3,"dexSR":3,"sizSR":2,"move":8},"otherDamage":0,"runes":{"elemental":{"Darkness":0,"Water":0,"Earth":40,"Air":75,"Fire":20,"Moon":0},"power":{"Fertility":50,"Death":50,"Harmony":35,"Disorder":65,"Truth":60,"Illusion":40,"Stasis":25,"Movement":75},"form":{"Man":60,"Beast":40}},"passions":[{"name":"Devotion (Orlanth)","value":60,"check":false},{"name":"Loyalty (Clan)","value":60,"check":false},{"name":"Love (Family)","value":60,"check":false},{"name":"Hate (Lunar Empire)","value":70,"check":false}],"hitLocations":[{"key":"rleg","name":"Right Leg","range":"01-04","ap":2,"hp":5,"dmg":0},{"key":"lleg","name":"Left Leg","range":"05-08","ap":2,"hp":5,"dmg":0},{"key":"abd","name":"Abdomen","range":"09-11","ap":4,"hp":5,"dmg":0},{"key":"chest","name":"Chest","range":"12","ap":4,"hp":6,"dmg":0},{"key":"rarm","name":"Right Arm","range":"13-15","ap":2,"hp":4,"dmg":0},{"key":"larm","name":"Left Arm","range":"16-18","ap":2,"hp":4,"dmg":0},{"key":"head","name":"Head","range":"19-20","ap":3,"hp":5,"dmg":0}],"weapons":[{"name":"Broadsword","skill":65,"dmg":"1D8+1","sr":7,"hp":12,"addDB":true},{"name":"Medium Shield","skill":55,"dmg":"1D4","sr":7,"hp":12,"addDB":true},{"name":"Javelin (thrown)","skill":40,"dmg":"1D10","sr":3,"hp":8,"addDB":false},{"name":"Fist","skill":35,"dmg":"1D3","sr":7,"hp":0,"addDB":true}],"skills":[{"cat":"Agility","mod":0,"list":[{"name":"Boat","value":5,"check":false},{"name":"Climb","value":45,"check":false},{"name":"Dodge","value":40,"check":false},{"name":"Jump","value":40,"check":false},{"name":"Ride","value":25,"check":false},{"name":"Swim","value":20,"check":false}]},{"cat":"Communication","mod":0,"list":[{"name":"Bargain","value":5,"check":false},{"name":"Charm","value":15,"check":false},{"name":"Dance","value":10,"check":false},{"name":"Fast Talk","value":10,"check":false},{"name":"Intimidate","value":35,"check":false},{"name":"Orate","value":20,"check":false},{"name":"Sing","value":15,"check":false}]},{"cat":"Knowledge","mod":0,"list":[{"name":"Animal Lore","value":10,"check":false},{"name":"Battle","value":35,"check":false},{"name":"Customs (Heortling)","value":30,"check":false},{"name":"Farm","value":20,"check":false},{"name":"First Aid","value":20,"check":false},{"name":"Homeland Lore (Sartar)","value":35,"check":false},{"name":"Speak Own Language (Heortling)","value":55,"check":false},{"name":"Speak Tradetalk","value":15,"check":false},{"name":"Survival","value":20,"check":false},{"name":"Track","value":10,"check":false}]},{"cat":"Magic","mod":5,"list":[{"name":"Meditate","value":5,"check":false},{"name":"Spirit Combat","value":35,"check":false},{"name":"Worship (Orlanth)","value":30,"check":false}]},{"cat":"Manipulation","mod":5,"list":[{"name":"Conceal","value":10,"check":false},{"name":"Devise","value":10,"check":false},{"name":"Sleight","value":10,"check":false}]},{"cat":"Perception","mod":5,"list":[{"name":"Insight (Human)","value":25,"check":false},{"name":"Listen","value":35,"check":false},{"name":"Scan","value":40,"check":false},{"name":"Search","value":30,"check":false}]},{"cat":"Stealth","mod":0,"list":[{"name":"Hide","value":15,"check":false},{"name":"Move Quietly","value":15,"check":false}]}],"spiritMagic":[{"name":"Bladesharp","pts":2,"notes":"+5% attack and +1 damage per point"},{"name":"Demoralize","pts":2,"notes":""},{"name":"Heal","pts":2,"notes":""}],"cults":[{"name":"Orlanth Adventurous","rank":"Initiate","rp":3,"rpCur":3,"spells":[{"name":"Lightning","pts":"1-3","rune":"Air"},{"name":"Mobility","pts":"1","rune":"Movement"},{"name":"Wind Words","pts":"1","rune":"Air"}],"notes":"Storm god. Runes: Air, Movement, Mastery.\nHoly day: Windsday, Movement week."}],"magicNotes":"","wealth":"45 L","gear":[{"name":"Bronze helm","qty":1,"enc":1,"notes":"AP 3 head"},{"name":"Linothorax & bezainted skirt","qty":1,"enc":3,"notes":""},{"name":"Javelins","qty":3,"enc":1.5,"notes":""},{"name":"Backpack, bedroll, rations","qty":1,"enc":2,"notes":""}],"background":"Youngest son of a carl family. Fought at the Battle of Grizzly Peak.","notes":""},"yelsa":{"name":"Yelsa Barleygold","player":"Brother","homeland":"Sartar","occupation":"Herder","cultName":"Ernalda","clan":"Colymar tribe","age":"19","gender":"Female","reputation":5,"characteristics":{"STR":11,"CON":13,"SIZ":11,"DEX":13,"INT":14,"POW":16,"CHA":15},"attributes":{"hp":13,"mp":16,"mpCur":12,"db":"0","scd":"1D6+1","heal":3,"dexSR":2,"sizSR":2,"move":8},"otherDamage":0,"runes":{"elemental":{"Darkness":20,"Water":0,"Earth":75,"Air":0,"Fire":0,"Moon":40},"power":{"Fertility":70,"Death":30,"Harmony":70,"Disorder":30,"Truth":50,"Illusion":50,"Stasis":55,"Movement":45},"form":{"Man":65,"Beast":35}},"passions":[{"name":"Devotion (Ernalda)","value":65,"check":false},{"name":"Loyalty (Clan)","value":60,"check":false},{"name":"Love (Korlmar)","value":50,"check":false}],"hitLocations":[{"key":"rleg","name":"Right Leg","range":"01-04","ap":1,"hp":5,"dmg":0},{"key":"lleg","name":"Left Leg","range":"05-08","ap":1,"hp":5,"dmg":2},{"key":"abd","name":"Abdomen","range":"09-11","ap":3,"hp":5,"dmg":0},{"key":"chest","name":"Chest","range":"12","ap":3,"hp":6,"dmg":0},{"key":"rarm","name":"Right Arm","range":"13-15","ap":1,"hp":4,"dmg":0},{"key":"larm","name":"Left Arm","range":"16-18","ap":1,"hp":4,"dmg":0},{"key":"head","name":"Head","range":"19-20","ap":0,"hp":5,"dmg":0}],"weapons":[{"name":"Short Spear","skill":40,"dmg":"1D6+1","sr":6,"hp":10,"addDB":true},{"name":"Dagger","skill":35,"dmg":"1D4+2","sr":7,"hp":6,"addDB":true},{"name":"Sling","skill":30,"dmg":"1D8","sr":2,"hp":0,"addDB":false}],"skills":[{"cat":"Agility","mod":5,"list":[{"name":"Climb","value":40,"check":false},{"name":"Dodge","value":35,"check":false},{"name":"Jump","value":35,"check":false},{"name":"Ride","value":30,"check":false},{"name":"Swim","value":20,"check":false}]},{"cat":"Communication","mod":10,"list":[{"name":"Bargain","value":20,"check":false},{"name":"Charm","value":40,"check":false},{"name":"Dance","value":25,"check":false},{"name":"Orate","value":20,"check":false},{"name":"Sing","value":35,"check":false}]},{"cat":"Knowledge","mod":5,"list":[{"name":"Animal Lore","value":45,"check":false},{"name":"Customs (Heortling)","value":30,"check":false},{"name":"Farm","value":35,"check":false},{"name":"First Aid","value":35,"check":false},{"name":"Herd","value":55,"check":false},{"name":"Plant Lore","value":30,"check":false},{"name":"Speak Own Language (Heortling)","value":60,"check":false}]},{"cat":"Magic","mod":10,"list":[{"name":"Meditate","value":15,"check":false},{"name":"Spirit Combat","value":30,"check":false},{"name":"Worship (Ernalda)","value":45,"check":false}]},{"cat":"Manipulation","mod":5,"list":[{"name":"Conceal","value":15,"check":false},{"name":"Play Instrument","value":25,"check":false}]},{"cat":"Perception","mod":5,"list":[{"name":"Insight (Human)","value":40,"check":false},{"name":"Listen","value":35,"check":false},{"name":"Scan","value":30,"check":false},{"name":"Search","value":30,"check":false}]},{"cat":"Stealth","mod":0,"list":[{"name":"Hide","value":20,"check":false},{"name":"Move Quietly","value":20,"check":false}]}],"spiritMagic":[{"name":"Heal","pts":3,"notes":""},{"name":"Glamour","pts":2,"notes":""},{"name":"Befuddle","pts":2,"notes":""}],"cults":[{"name":"Ernalda","rank":"Initiate","rp":4,"rpCur":3,"spells":[{"name":"Heal Wound","pts":"1","rune":"Fertility"},{"name":"Charisma","pts":"1","rune":"Harmony"},{"name":"Earth Shield","pts":"3","rune":"Earth"}],"notes":"Earth goddess, wife of Orlanth. Runes: Earth, Fertility, Harmony."}],"magicNotes":"","wealth":"30 L","gear":[{"name":"Leather jerkin & skirt","qty":1,"enc":2,"notes":""},{"name":"Sling stones","qty":20,"enc":0.5,"notes":""},{"name":"Healer's satchel","qty":1,"enc":1,"notes":""}],"background":"Raised among the clan's herds; tends sick animals and people alike.","notes":""}}</script>
+<script type="application/json" id="samples">{"korlmar":{"name":"Korlmar Stonehand","player":"Bryan","homeland":"Sartar","occupation":"Warrior","cultName":"Orlanth Adventurous","clan":"Colymar tribe","age":"21","gender":"Male","reputation":10,"characteristics":{"STR":15,"CON":14,"SIZ":13,"DEX":12,"INT":13,"POW":14,"CHA":11},"attributes":{"hp":15,"mp":14,"mpCur":14,"db":"+1D4","scd":"1D6+1","heal":3,"dexSR":3,"sizSR":2,"move":8},"otherDamage":0,"runes":{"elemental":{"Darkness":0,"Water":0,"Earth":40,"Air":75,"Fire":20,"Moon":0},"power":{"Fertility":50,"Death":50,"Harmony":35,"Disorder":65,"Truth":60,"Illusion":40,"Stasis":25,"Movement":75},"form":{"Man":60,"Beast":40}},"passions":[{"name":"Devotion (Orlanth)","value":60,"check":false},{"name":"Loyalty (Clan)","value":60,"check":false},{"name":"Love (Family)","value":60,"check":false},{"name":"Hate (Lunar Empire)","value":70,"check":false}],"hitLocations":[{"key":"rleg","name":"Right Leg","range":"01-04","ap":2,"hp":5,"dmg":0},{"key":"lleg","name":"Left Leg","range":"05-08","ap":2,"hp":5,"dmg":0},{"key":"abd","name":"Abdomen","range":"09-11","ap":4,"hp":5,"dmg":0},{"key":"chest","name":"Chest","range":"12","ap":4,"hp":6,"dmg":0},{"key":"rarm","name":"Right Arm","range":"13-15","ap":2,"hp":4,"dmg":0},{"key":"larm","name":"Left Arm","range":"16-18","ap":2,"hp":4,"dmg":0},{"key":"head","name":"Head","range":"19-20","ap":3,"hp":5,"dmg":0}],"weapons":[{"name":"Broadsword","skill":65,"dmg":"1D8+1","sr":7,"hp":12,"addDB":true},{"name":"Medium Shield","skill":55,"dmg":"1D4","sr":7,"hp":12,"addDB":true},{"name":"Javelin (thrown)","skill":40,"dmg":"1D10","sr":3,"hp":8,"addDB":false},{"name":"Fist","skill":35,"dmg":"1D3","sr":7,"hp":0,"addDB":true}],"skills":[{"cat":"Agility","mod":0,"list":[{"name":"Boat","value":5,"check":false},{"name":"Climb","value":45,"check":false},{"name":"Dodge","value":40,"check":false},{"name":"Jump","value":40,"check":false},{"name":"Ride","value":25,"check":false},{"name":"Swim","value":20,"check":false}]},{"cat":"Communication","mod":0,"list":[{"name":"Bargain","value":5,"check":false},{"name":"Charm","value":15,"check":false},{"name":"Dance","value":10,"check":false},{"name":"Fast Talk","value":10,"check":false},{"name":"Intimidate","value":35,"check":false},{"name":"Orate","value":20,"check":false},{"name":"Sing","value":15,"check":false}]},{"cat":"Knowledge","mod":0,"list":[{"name":"Animal Lore","value":10,"check":false},{"name":"Battle","value":35,"check":false},{"name":"Customs (Heortling)","value":30,"check":false},{"name":"Farm","value":20,"check":false},{"name":"First Aid","value":20,"check":false},{"name":"Homeland Lore (Sartar)","value":35,"check":false},{"name":"Speak Own Language (Heortling)","value":55,"check":false},{"name":"Speak Tradetalk","value":15,"check":false},{"name":"Survival","value":20,"check":false},{"name":"Track","value":10,"check":false}]},{"cat":"Magic","mod":5,"list":[{"name":"Meditate","value":5,"check":false},{"name":"Spirit Combat","value":35,"check":false},{"name":"Worship (Orlanth)","value":30,"check":false}]},{"cat":"Manipulation","mod":5,"list":[{"name":"Conceal","value":10,"check":false},{"name":"Devise","value":10,"check":false},{"name":"Sleight","value":10,"check":false}]},{"cat":"Perception","mod":5,"list":[{"name":"Insight (Human)","value":25,"check":false},{"name":"Listen","value":35,"check":false},{"name":"Scan","value":40,"check":false},{"name":"Search","value":30,"check":false}]},{"cat":"Stealth","mod":0,"list":[{"name":"Hide","value":15,"check":false},{"name":"Move Quietly","value":15,"check":false}]}],"spiritMagic":[{"name":"Bladesharp","pts":2,"notes":"+5% attack and +1 damage per point"},{"name":"Demoralize","pts":2,"notes":""},{"name":"Heal","pts":2,"notes":""}],"cults":[{"name":"Orlanth Adventurous","rank":"Initiate","rp":3,"rpCur":3,"spells":[{"name":"Lightning","pts":"1-3","rune":"Air"},{"name":"Mobility","pts":"1","rune":"Movement"},{"name":"Wind Words","pts":"1","rune":"Air"}],"notes":"Storm god. Runes: Air, Movement, Mastery.\nHoly day: Windsday, Movement week."}],"magicNotes":"","wealth":"45 L","gear":[{"name":"Bronze helm","qty":1,"enc":1,"notes":"AP 3 head"},{"name":"Linothorax & bezainted skirt","qty":1,"enc":3,"notes":""},{"name":"Javelins","qty":3,"enc":1.5,"notes":""},{"name":"Backpack, bedroll, rations","qty":1,"enc":2,"notes":""}],"background":"Youngest son of a carl family. Fought at the Battle of Grizzly Peak.","notes":""},"vasana":{"name":"Vasana Farnan's Daughter","player":"Brother","homeland":"Sartar","occupation":"Heavy cavalry","cultName":"Vinga Adventurous (Orlanth initiate)","clan":"Ernaldori clan, Colymar Tribe","age":"21","gender":"Female","reputation":20,"ransom":"500 L","characteristics":{"STR":16,"CON":12,"SIZ":10,"DEX":11,"INT":15,"POW":15,"CHA":19},"attributes":{"hp":12,"mp":25,"mpCur":25,"db":"+1D4","scd":"1D6+3","heal":2,"dexSR":3,"sizSR":2,"move":8},"otherDamage":0,"runes":{"elemental":{"Darkness":0,"Water":0,"Earth":20,"Air":90,"Fire":0,"Moon":50},"power":{"Fertility":25,"Death":75,"Harmony":50,"Disorder":50,"Truth":70,"Illusion":30,"Stasis":25,"Movement":75},"form":{"Man":50,"Beast":50}},"passions":[{"name":"Devotion (Orlanth)","value":80,"check":false},{"name":"Hate (Lunar Empire)","value":90,"check":false},{"name":"Honor","value":70,"check":false},{"name":"Love (family)","value":60,"check":false},{"name":"Loyalty (Argrath)","value":70,"check":false},{"name":"Loyalty (Colymar Tribe)","value":70,"check":false},{"name":"Loyalty (Ernaldori Clan)","value":60,"check":false},{"name":"Loyalty (Sartar)","value":70,"check":false}],"hitLocations":[{"key":"rleg","name":"Right Leg","range":"01-04","ap":6,"hp":4,"dmg":0},{"key":"lleg","name":"Left Leg","range":"05-08","ap":6,"hp":4,"dmg":0},{"key":"abd","name":"Abdomen","range":"09-11","ap":3,"hp":4,"dmg":0},{"key":"chest","name":"Chest","range":"12","ap":5,"hp":5,"dmg":0},{"key":"rarm","name":"Right Arm","range":"13-15","ap":6,"hp":3,"dmg":0},{"key":"larm","name":"Left Arm","range":"16-18","ap":6,"hp":3,"dmg":0},{"key":"head","name":"Head","range":"19-20","ap":5,"hp":4,"dmg":0}],"weapons":[{"name":"Broadsword","skill":90,"dmg":"1D8+1","sr":"7","hp":12,"addDB":true},{"name":"Lance (mounted)","skill":70,"dmg":"1D10+1+3D6","sr":"5","hp":10,"addDB":false},{"name":"Battle Axe","skill":55,"dmg":"1D8+2","sr":"8","hp":8,"addDB":true},{"name":"Medium Shield","skill":55,"dmg":"1D4","sr":"8","hp":12,"addDB":true},{"name":"Composite Bow","skill":45,"dmg":"1D8+1","sr":"S/MR","hp":7,"addDB":false},{"name":"Spirit Combat","skill":45,"dmg":"1D6+3","sr":"12","hp":0,"addDB":false}],"skills":[{"cat":"Agility","mod":0,"list":[{"name":"Dodge","value":22,"check":false},{"name":"Ride (Bison)","value":70,"check":false},{"name":"Swim","value":15,"check":false}]},{"cat":"Communication","mod":10,"list":[{"name":"Dance","value":25,"check":false},{"name":"Intimidate","value":25,"check":false},{"name":"Orate","value":45,"check":false},{"name":"Sing","value":50,"check":false},{"name":"Speak Heortling","value":60,"check":false},{"name":"Speak Stormspeech","value":30,"check":false},{"name":"Speak Tradetalk","value":20,"check":false}]},{"cat":"Knowledge","mod":5,"list":[{"name":"Battle","value":65,"check":false},{"name":"Cult Lore (Orlanth)","value":25,"check":false},{"name":"Customs (Heortling)","value":30,"check":false},{"name":"Farm","value":30,"check":false},{"name":"First Aid","value":25,"check":false},{"name":"Herd","value":20,"check":false},{"name":"Homeland Lore (Sartar)","value":35,"check":false},{"name":"Read/Write Theyalan","value":30,"check":false}]},{"cat":"Magic","mod":10,"list":[{"name":"Meditate","value":25,"check":false},{"name":"Spirit Combat","value":45,"check":false},{"name":"Worship (Orlanth)","value":35,"check":false}]},{"cat":"Manipulation","mod":5,"list":[{"name":"1H Axe","value":55,"check":false},{"name":"Broadsword","value":90,"check":false},{"name":"1H Spear (Lance)","value":70,"check":false},{"name":"Composite Bow","value":45,"check":false},{"name":"Medium Shield","value":55,"check":false}]},{"cat":"Perception","mod":5,"list":[{"name":"Listen","value":40,"check":false},{"name":"Scan","value":50,"check":false},{"name":"Search","value":30,"check":false},{"name":"Track","value":10,"check":false}]},{"cat":"Stealth","mod":5,"list":[{"name":"Hide","value":15,"check":false},{"name":"Move Quietly","value":15,"check":false}]}],"spiritMagic":[{"name":"Demoralize","pts":2,"notes":""},{"name":"Heal","pts":2,"notes":"Variable, 1\u20132 points"},{"name":"Mobility","pts":1,"notes":""}],"cults":[{"name":"Vinga Adventurous (Orlanth)","rank":"Initiate","rp":3,"rpCur":3,"spells":[{"name":"Fearless","pts":"2","rune":"Air"},{"name":"Lightning","pts":"1+","rune":"Air"},{"name":"Shield","pts":"1+","rune":"Air"},{"name":"Command Cult Spirit","pts":"2","rune":"Air"},{"name":"Dismiss Magic","pts":"1+","rune":"Air"},{"name":"Divination","pts":"1+","rune":"Air"},{"name":"Extension","pts":"1+","rune":"Air"},{"name":"Find Enemy","pts":"1","rune":"Air"},{"name":"Heal Wound","pts":"1","rune":"Air"},{"name":"Multispell","pts":"1+","rune":"Air"},{"name":"Sanctify","pts":"1+","rune":"Air"},{"name":"Soul Sight","pts":"1","rune":"Air"},{"name":"Spirit Block","pts":"1+","rune":"Air"},{"name":"Summon Cult Spirit","pts":"1-3","rune":"Air"},{"name":"Warding","pts":"1+","rune":"Air"}],"notes":"Cult Runes: Air, Movement. Rune spells roll the Air Rune (her highest cult Rune).\nFearless, Lightning and Shield are cult spells; the rest are common Rune magic.\nShield can use Air or Movement."}],"magicNotes":"Magic Points 25 = 15 (POW) + 10-point magic point storage crystal.\nBronze image of Orlanth: +10% to Worship (Orlanth).","wealth":"20 L","gear":[{"name":"Bronze disk plate cuirass","qty":1,"enc":0,"notes":""},{"name":"Bronze greaves and vambraces","qty":1,"enc":0,"notes":""},{"name":"Studded leather skirt","qty":1,"enc":0,"notes":""},{"name":"Closed helm","qty":1,"enc":0,"notes":"Armor gives \u221215% Move Quietly while worn"},{"name":"Magic point storage crystal","qty":1,"enc":0,"notes":"Holds 10 MP"},{"name":"Bronze image of Orlanth","qty":1,"enc":0,"notes":"+10% Worship (Orlanth)"}],"companions":[{"name":"Molon","kind":"Vasana's trained cavalry bison","characteristics":{"STR":36,"CON":17,"SIZ":34,"DEX":12,"POW":10},"attributes":{"hp":23,"move":12,"sr":3,"mp":0,"db":"+3D6","heal":3},"otherDamage":0,"attacks":[{"name":"Head Butt","skill":50,"dmg":"2D10","sr":"8","addDB":true},{"name":"Trample (downed foe)","skill":50,"dmg":"6D6","sr":"8","addDB":false}],"hitLocations":[{"key":"rhl","name":"Right Hind Leg","range":"01-02","ap":3,"hp":8,"dmg":0},{"key":"lhl","name":"Left Hind Leg","range":"03-04","ap":3,"hp":8,"dmg":0},{"key":"hq","name":"Hindquarters","range":"05-07","ap":3,"hp":10,"dmg":0},{"key":"fq","name":"Forequarters","range":"08-10","ap":3,"hp":10,"dmg":0},{"key":"rfl","name":"Right Foreleg","range":"11-13","ap":3,"hp":8,"dmg":0},{"key":"lfl","name":"Left Foreleg","range":"14-16","ap":3,"hp":8,"dmg":0},{"key":"head","name":"Head","range":"17-20","ap":3,"hp":9,"dmg":0}],"notes":"Head butt or trample in a melee round, not both.\nFrom bison-back against a foe on foot, Vasana rolls 1D10+10 for hit location.\nA lance charge uses Molon's +3D6 damage bonus, not Vasana's."}],"background":"Daughter of Farnan, a hero of Starbrow's Rebellion who was killed by the Crimson Bat. Sworn to avenge him against the Lunar Empire; follows Argrath. Carries a bad scar across one side of her face from the Second Battle of Moonbroth, and has returned to her mother's farm to recover.","notes":""},"yelsa":{"name":"Yelsa Barleygold","player":"Brother","homeland":"Sartar","occupation":"Herder","cultName":"Ernalda","clan":"Colymar tribe","age":"19","gender":"Female","reputation":5,"characteristics":{"STR":11,"CON":13,"SIZ":11,"DEX":13,"INT":14,"POW":16,"CHA":15},"attributes":{"hp":13,"mp":16,"mpCur":12,"db":"0","scd":"1D6+1","heal":3,"dexSR":2,"sizSR":2,"move":8},"otherDamage":0,"runes":{"elemental":{"Darkness":20,"Water":0,"Earth":75,"Air":0,"Fire":0,"Moon":40},"power":{"Fertility":70,"Death":30,"Harmony":70,"Disorder":30,"Truth":50,"Illusion":50,"Stasis":55,"Movement":45},"form":{"Man":65,"Beast":35}},"passions":[{"name":"Devotion (Ernalda)","value":65,"check":false},{"name":"Loyalty (Clan)","value":60,"check":false},{"name":"Love (Korlmar)","value":50,"check":false}],"hitLocations":[{"key":"rleg","name":"Right Leg","range":"01-04","ap":1,"hp":5,"dmg":0},{"key":"lleg","name":"Left Leg","range":"05-08","ap":1,"hp":5,"dmg":2},{"key":"abd","name":"Abdomen","range":"09-11","ap":3,"hp":5,"dmg":0},{"key":"chest","name":"Chest","range":"12","ap":3,"hp":6,"dmg":0},{"key":"rarm","name":"Right Arm","range":"13-15","ap":1,"hp":4,"dmg":0},{"key":"larm","name":"Left Arm","range":"16-18","ap":1,"hp":4,"dmg":0},{"key":"head","name":"Head","range":"19-20","ap":0,"hp":5,"dmg":0}],"weapons":[{"name":"Short Spear","skill":40,"dmg":"1D6+1","sr":6,"hp":10,"addDB":true},{"name":"Dagger","skill":35,"dmg":"1D4+2","sr":7,"hp":6,"addDB":true},{"name":"Sling","skill":30,"dmg":"1D8","sr":2,"hp":0,"addDB":false}],"skills":[{"cat":"Agility","mod":5,"list":[{"name":"Climb","value":40,"check":false},{"name":"Dodge","value":35,"check":false},{"name":"Jump","value":35,"check":false},{"name":"Ride","value":30,"check":false},{"name":"Swim","value":20,"check":false}]},{"cat":"Communication","mod":10,"list":[{"name":"Bargain","value":20,"check":false},{"name":"Charm","value":40,"check":false},{"name":"Dance","value":25,"check":false},{"name":"Orate","value":20,"check":false},{"name":"Sing","value":35,"check":false}]},{"cat":"Knowledge","mod":5,"list":[{"name":"Animal Lore","value":45,"check":false},{"name":"Customs (Heortling)","value":30,"check":false},{"name":"Farm","value":35,"check":false},{"name":"First Aid","value":35,"check":false},{"name":"Herd","value":55,"check":false},{"name":"Plant Lore","value":30,"check":false},{"name":"Speak Own Language (Heortling)","value":60,"check":false}]},{"cat":"Magic","mod":10,"list":[{"name":"Meditate","value":15,"check":false},{"name":"Spirit Combat","value":30,"check":false},{"name":"Worship (Ernalda)","value":45,"check":false}]},{"cat":"Manipulation","mod":5,"list":[{"name":"Conceal","value":15,"check":false},{"name":"Play Instrument","value":25,"check":false}]},{"cat":"Perception","mod":5,"list":[{"name":"Insight (Human)","value":40,"check":false},{"name":"Listen","value":35,"check":false},{"name":"Scan","value":30,"check":false},{"name":"Search","value":30,"check":false}]},{"cat":"Stealth","mod":0,"list":[{"name":"Hide","value":20,"check":false},{"name":"Move Quietly","value":20,"check":false}]}],"spiritMagic":[{"name":"Heal","pts":3,"notes":""},{"name":"Glamour","pts":2,"notes":""},{"name":"Befuddle","pts":2,"notes":""}],"cults":[{"name":"Ernalda","rank":"Initiate","rp":4,"rpCur":3,"spells":[{"name":"Heal Wound","pts":"1","rune":"Fertility"},{"name":"Charisma","pts":"1","rune":"Harmony"},{"name":"Earth Shield","pts":"3","rune":"Earth"}],"notes":"Earth goddess, wife of Orlanth. Runes: Earth, Fertility, Harmony."}],"magicNotes":"","wealth":"30 L","gear":[{"name":"Leather jerkin & skirt","qty":1,"enc":2,"notes":""},{"name":"Sling stones","qty":20,"enc":0.5,"notes":""},{"name":"Healer's satchel","qty":1,"enc":1,"notes":""}],"background":"Raised among the clan's herds; tends sick animals and people alike.","notes":""}}</script>
 <script>
 "use strict";
 /* ============ helpers ============ */
@@ -257,6 +259,7 @@ const ELEMENTS = [["Darkness","#7d6aa6","Dk"],["Water","#4f8fc4","Wa"],["Earth",
 const POWER_PAIRS = [["Fertility","Death"],["Harmony","Disorder"],["Truth","Illusion"],["Stasis","Movement"]];
 const FORM_PAIRS = [["Man","Beast"]];
 const LOC_ORDER = [["rleg","Right Leg","01-04"],["lleg","Left Leg","05-08"],["abd","Abdomen","09-11"],["chest","Chest","12"],["rarm","Right Arm","13-15"],["larm","Left Arm","16-18"],["head","Head","19-20"]];
+const QUAD_ORDER = [["rhl","Right Hind Leg","01-02"],["lhl","Left Hind Leg","03-04"],["hq","Hindquarters","05-07"],["fq","Forequarters","08-10"],["rfl","Right Foreleg","11-13"],["lfl","Left Foreleg","14-16"],["head","Head","17-20"]];
 const DEFAULT_SKILLS = {
   Agility:[["Boat",5],["Climb",40],["Dodge",0],["Drive",5],["Jump",0],["Ride",5],["Swim",15]],
   Communication:[["Act",5],["Art",5],["Bargain",5],["Charm",15],["Dance",10],["Disguise",5],["Fast Talk",5],["Intimidate",15],["Intrigue",5],["Orate",5],["Sing",10]],
@@ -278,7 +281,7 @@ function blankChar(name){
     hitLocations:LOC_ORDER.map(([key,name,range])=>({key,name,range,ap:0,hp:3,dmg:0})),
     weapons:[],
     skills:Object.entries(DEFAULT_SKILLS).map(([cat,l])=>({cat,mod:0,list:l.map(([n,v])=>({name:n,value:v,check:false}))})),
-    spiritMagic:[], cults:[], magicNotes:"", wealth:"", gear:[], background:"", notes:""
+    spiritMagic:[], cults:[], magicNotes:"", wealth:"", ransom:"", gear:[], companions:[], background:"", notes:""
   };
 }
 const TPL = {
@@ -288,7 +291,11 @@ const TPL = {
   cults:()=>({name:"Cult",rank:"Initiate",rp:1,rpCur:1,spells:[],notes:""}),
   spells:()=>({name:"Rune spell",pts:"1",rune:""}),
   gear:()=>({name:"Item",qty:1,enc:0,notes:""}),
-  list:()=>({name:"New skill",value:0,check:false})
+  list:()=>({name:"New skill",value:0,check:false}),
+  companions:()=>({name:"Companion",kind:"",characteristics:{STR:10,CON:10,SIZ:10,DEX:10,POW:10},attributes:{hp:10,move:8,sr:3,mp:0,db:"0",heal:2},otherDamage:0,
+    attacks:[],hitLocations:QUAD_ORDER.map(([key,name,range])=>({key,name,range,ap:0,hp:3,dmg:0})),notes:""}),
+  attacks:()=>({name:"Attack",skill:30,dmg:"1D6",sr:8,addDB:true}),
+  hitLocations:()=>({key:"",name:"Location",range:"",ap:0,hp:3,dmg:0})
 };
 /* derived values (RuneQuest: Roleplaying in Glorantha tables) */
 const D = {
@@ -398,6 +405,7 @@ function normalize(c){
   c.runes = c.runes || b.runes;
   for(const g of ["elemental","power","form"]) c.runes[g] = Object.assign({}, b.runes[g], c.runes[g]);
   if(!c.hitLocations || !c.hitLocations.length) c.hitLocations = b.hitLocations;
+  for(const m of c.companions){ m.characteristics ||= {}; m.attributes ||= {}; m.attacks ||= []; m.hitLocations ||= []; m.otherDamage ||= 0; m.notes ??= ""; }
   return c;
 }
 function markDirty(){
@@ -470,11 +478,13 @@ function rollDamage(label, expr){
   showToast(`<div class="tst"><div class="roll">${res.total}</div><div class="info"><b>${esc(label)}</b><span>${esc(expr)} → ${esc(res.parts)}</span></div>
     <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000);
 }
-function weaponExpr(w){
-  const db = String(App.char.attributes.db||"0").trim();
-  if(!w.addDB || !db || db==="0" || /^none$/i.test(db)) return w.dmg;
-  return w.dmg + (db.startsWith("-")||db.startsWith("+") ? db : "+"+db);
+function withDB(dmg, db, on){
+  db = String(db||"0").trim();
+  if(!on || !db || db==="0" || /^none$/i.test(db)) return dmg;
+  return dmg + (db.startsWith("-")||db.startsWith("+") ? db : "+"+db);
 }
+function weaponExpr(w){ return withDB(w.dmg, App.char.attributes.db, w.addDB); }
+const holder = base => base ? getP(App.char, base) : App.char;
 function findRune(name){
   if(!name) return null; const n = name.trim().toLowerCase();
   for(const g of ["elemental","power","form"]) for(const [k,v] of Object.entries(App.char.runes[g])) if(k.toLowerCase()===n || (n==="sky"&&k==="Fire")) return {name:k, value:v};
@@ -518,14 +528,30 @@ const SHAPES = {
   rleg:{s:'<rect class="shp" x="74" y="149" width="25" height="104" rx="11"/>', x:86.5, y:196},
   lleg:{s:'<rect class="shp" x="101" y="149" width="25" height="104" rx="11"/>', x:113.5, y:196}
 };
-function bodySVG(c, mini){
-  let g = "";
-  c.hitLocations.forEach((l,i)=>{
-    const S = SHAPES[l.key]; if(!S) return;
+const QUAD = {
+  head:{s:'<rect class="shp" x="75" y="8" width="50" height="46" rx="18"/>', x:100, y:27},
+  fq:{s:'<rect class="shp" x="62" y="58" width="76" height="70" rx="14"/>', x:100, y:89},
+  hq:{s:'<rect class="shp" x="62" y="131" width="76" height="74" rx="14"/>', x:100, y:164},
+  rfl:{s:'<rect class="shp" x="142" y="60" width="30" height="66" rx="12"/>', x:157, y:89},
+  lfl:{s:'<rect class="shp" x="28" y="60" width="30" height="66" rx="12"/>', x:43, y:89},
+  rhl:{s:'<rect class="shp" x="142" y="134" width="30" height="70" rx="12"/>', x:157, y:165},
+  lhl:{s:'<rect class="shp" x="28" y="134" width="30" height="70" rx="12"/>', x:43, y:165}
+};
+function bodySVG(o, mini, base=""){
+  const quad = o.hitLocations.some(l=>l.key==="fq"||l.key==="hq");
+  const SH = quad ? QUAD : SHAPES;
+  let g = "", n = 0;
+  o.hitLocations.forEach((l,i)=>{
+    const S = SH[l.key]; if(!S) return; n++;
     const cur = num(l.hp)-num(l.dmg);
     const txt = mini ? "" : `<text class="ap" x="${S.x}" y="${S.y}">AP ${esc(l.ap)}</text><text class="hpt" x="${S.x}" y="${S.y+14}">${cur}/${esc(l.hp)}</text>`;
-    g += `<g class="loc s-${locStatus(l)} ${App.flash===l.key&&!mini?'flash':''}" ${mini?'':`data-act="loc" data-i="${i}"`}>${S.s}${txt}</g>`;
+    g += `<g class="loc s-${locStatus(l)} ${App.flash===base+":"+l.key&&!mini?'flash':''}" ${mini?'':`data-act="loc" data-base="${base}" data-i="${i}"`}>${S.s}${txt}</g>`;
   });
+  if(!n) return "";
+  if(quad){
+    const sides = mini ? "" : '<text class="side" x="43" y="222">L</text><text class="side" x="157" y="222">R</text><text class="side" x="100" y="242">top view · head is the front</text>';
+    return `<svg class="body" viewBox="0 0 200 250" role="img" aria-label="Hit locations">${g}${sides}</svg>`;
+  }
   const sides = mini ? "" : '<text class="side" x="53.5" y="168">R</text><text class="side" x="146.5" y="168">L</text><text class="side" x="86.5" y="266">R</text><text class="side" x="113.5" y="266">L</text>';
   return `<svg class="body" viewBox="0 0 200 270" role="img" aria-label="Hit locations">${g}${sides}</svg>`;
 }
@@ -551,7 +577,7 @@ function tabChar(c){
   const idf = (label, path, wide) => `<div class="idf ${wide?'wide':''}"><label>${label}</label>${E()?inp(path):`<span>${esc(getP(c,path))||"—"}</span>`}</div>`;
   let s = `<div class="card"><h2>Adventurer</h2><div class="idgrid">
     ${E()?idf("Name","name",true):""}${idf("Player","player")}${idf("Homeland","homeland")}${idf("Occupation","occupation")}${idf("Cult","cultName")}
-    ${idf("Clan / Tribe","clan")}${idf("Age","age")}${idf("Gender","gender")}
+    ${idf("Clan / Tribe","clan")}${idf("Age","age")}${idf("Gender","gender")}${(c.ransom||E())?idf("Ransom","ransom"):""}
     <div class="idf"><label>Reputation</label>${E()?inp("reputation",{num:1}):`<button class="btn sm" ${rollAttrs("Reputation",c.reputation)}>${esc(c.reputation)}%</button>`}</div>
   </div></div>`;
 
@@ -606,7 +632,7 @@ function tabCombat(c){
     <div class="hpbar"><i style="width:${pct}%;background:${st[1]}"></i></div>
     <div class="tracker"><span class="lbl">General damage<br><small>poison, fire, bleeding…</small></span>
       <button class="tb" data-act="inc" data-path="otherDamage" data-d="-1" data-min="0">−</button><b>${num(c.otherDamage)}</b><button class="tb" data-act="inc" data-path="otherDamage" data-d="1" data-min="0">+</button></div>
-    <div class="grid2" style="margin-top:12px"><button class="btn" data-act="hitloc">🎯 Roll hit location</button><button class="btn" data-act="healAll">Heal all</button></div>
+    <div class="grid2" style="margin-top:12px"><button class="btn" data-act="hitloc" data-base="">🎯 Roll hit location</button><button class="btn" data-act="healAll" data-base="">Heal all</button></div>
   </div>`;
 
   s += `<div class="card"><h2>Hit Locations<span class="sp"></span><span class="mod">tap a location</span></h2>${bodySVG(c)}
@@ -615,7 +641,7 @@ function tabCombat(c){
   c.hitLocations.forEach((l,i)=>{
     const lc = num(l.hp)-num(l.dmg);
     s += E() ? `<div class="row ed lt"><input type="text" data-path="hitLocations.${i}.range" value="${esc(l.range)}" style="width:62px;flex:none"><span class="nm">${esc(l.name)}</span><label class="hint" style="margin:0">AP</label>${inp(`hitLocations.${i}.ap`,{num:1,cls:"n"})}<label class="hint" style="margin:0">HP</label>${inp(`hitLocations.${i}.hp`,{num:1,cls:"n"})}</div>`
-      : `<button class="row roll lt" data-act="loc" data-i="${i}"><span class="rng">${esc(l.range)}</span><span class="nm">${esc(l.name)}</span><span class="ap">AP ${esc(l.ap)}</span><span class="vl" style="color:${lc<=0&&num(l.dmg)>0?'var(--bad)':num(l.dmg)>0?'var(--warn)':'inherit'}">${lc}<small>/${esc(l.hp)}</small></span></button>`;
+      : `<button class="row roll lt" data-act="loc" data-base="" data-i="${i}"><span class="rng">${esc(l.range)}</span><span class="nm">${esc(l.name)}</span><span class="ap">AP ${esc(l.ap)}</span><span class="vl" style="color:${lc<=0&&num(l.dmg)>0?'var(--bad)':num(l.dmg)>0?'var(--warn)':'inherit'}">${lc}<small>/${esc(l.hp)}</small></span></button>`;
   });
   s += `</div></div>`;
 
@@ -625,7 +651,7 @@ function tabCombat(c){
   c.weapons.forEach((w,i)=>{
     if(E()){
       s += `<div class="wed"><div class="full">${inp(`weapons.${i}.name`)}${delBtn("weapons",i)}</div>
-        <div><label>Skill %</label>${inp(`weapons.${i}.skill`,{num:1})}</div><div><label>Damage</label>${inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`,{num:1})}</div>
+        <div><label>Skill %</label>${inp(`weapons.${i}.skill`,{num:1})}</div><div><label>Damage</label>${inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
         <div><label>HP</label>${inp(`weapons.${i}.hp`,{num:1})}</div><div class="db" style="grid-column:span 2"><input type="checkbox" data-path="weapons.${i}.addDB" ${w.addDB?'checked':''}> Add damage bonus</div></div>`;
     } else {
       const ex = weaponExpr(w);
@@ -697,6 +723,52 @@ function tabMagic(c){
   return s;
 }
 
+function tabComp(c){
+  let s = "";
+  if(!c.companions.length && !E()) s += `<p class="empty">No companions.</p>`;
+  c.companions.forEach((m,mi)=>{
+    const B = `companions.${mi}`;
+    if(E()){
+      s += `<div class="card"><h2>Companion</h2><div class="grid2"><div class="fld"><label>Name</label>${inp(B+".name")}</div><div class="fld"><label>Kind</label>${inp(B+".kind",{ph:"e.g. bison, horse"})}</div></div>
+        <div class="stats cstats" style="margin-top:10px">${["STR","CON","SIZ","DEX","POW"].map(k=>`<div class="stat"><span>${k}</span>${inp(`${B}.characteristics.${k}`,{num:1})}</div>`).join("")}</div>
+        <div class="derived" style="margin-top:10px">${[["hp","Hit Points"],["move","Move"],["sr","Strike Rank"],["db","Dmg Bonus"],["heal","Healing"],["mp","Magic Pts"]].map(([k,l])=>`<div class="dv"><span>${l}</span>${inp(`${B}.attributes.${k}`,{num:k!=="db"})}</div>`).join("")}</div></div>
+        <div class="card"><h2>Attacks</h2>`;
+      m.attacks.forEach((a,i)=>{ const P=`${B}.attacks.${i}`;
+        s += `<div class="wed"><div class="full">${inp(P+".name")}${delBtn(B+".attacks",i)}</div><div><label>Skill %</label>${inp(P+".skill",{num:1})}</div><div><label>Damage</label>${inp(P+".dmg")}</div><div><label>SR</label>${inp(P+".sr")}</div>
+          <div class="db" style="grid-column:1/-1"><input type="checkbox" data-path="${P}.addDB" ${a.addDB?'checked':''}> Add damage bonus</div></div>`; });
+      s += addBtn(B+".attacks","Add attack") + `</div><div class="card"><h2>Hit Locations</h2>`;
+      m.hitLocations.forEach((l,i)=>{ const P=`${B}.hitLocations.${i}`;
+        s += `<div class="row ed lt"><input type="text" data-path="${P}.range" value="${esc(l.range)}" style="width:58px;flex:none" placeholder="d20">${inp(P+".name")}<label class="hint" style="margin:0">AP</label>${inp(P+".ap",{num:1,cls:"n"})}<label class="hint" style="margin:0">HP</label>${inp(P+".hp",{num:1,cls:"n"})}${delBtn(B+".hitLocations",i)}</div>`; });
+      s += addBtn(B+".hitLocations","Add location") + `<p class="hint">New companions start with the four-legged table (hind legs, hindquarters, forequarters, forelegs, head).</p></div>
+        <div class="card"><h2>Notes</h2>${ta(B+".notes","Special rules, training, tack…")}<button class="btn dng full" style="margin-top:10px" data-act="del" data-path="companions" data-i="${mi}">Remove ${esc(m.name)}</button></div>`;
+      return;
+    }
+    const max = num(m.attributes.hp), cur = hpNow(m);
+    const pct = max ? Math.max(0, Math.min(100, cur/max*100)) : 0;
+    const st = cur<=0 ? ["0 or less!","var(--bad)"] : cur<max/2 ? ["Badly hurt","var(--warn)"] : cur<max ? ["Wounded","var(--warn)"] : ["Healthy","var(--good)"];
+    s += `<div class="card"><h2>Companion</h2><h3 style="font:600 24px var(--serif);margin:0">${esc(m.name)}</h3>${m.kind?`<div class="hint" style="margin:0 0 8px">${esc(m.kind)}</div>`:""}
+      <div class="hpbig"><b>${cur}</b><span>/ ${max} HP</span><em style="color:${st[1]}">${st[0]}</em></div>
+      <div class="hpbar"><i style="width:${pct}%;background:${st[1]}"></i></div>
+      <div class="tracker"><span class="lbl">General damage</span><button class="tb" data-act="inc" data-path="${B}.otherDamage" data-d="-1" data-min="0">−</button><b>${num(m.otherDamage)}</b><button class="tb" data-act="inc" data-path="${B}.otherDamage" data-d="1" data-min="0">+</button></div>
+      <div class="grid2" style="margin-top:12px"><button class="btn" data-act="hitloc" data-base="${B}">🎯 Roll hit location</button><button class="btn" data-act="healAll" data-base="${B}">Heal all</button></div></div>`;
+    s += `<div class="card"><h2>Characteristics<span class="sp"></span><span class="mod">tap: roll ×5</span></h2><div class="stats cstats">${["STR","CON","SIZ","DEX","POW"].map(k=>{ const v=num(m.characteristics[k]); return `<button class="stat" ${rollAttrs(`${m.name} ${k}×5`, v*5)}><span>${k}</span><b>${v}</b><small>${v*5}%</small></button>`; }).join("")}</div>
+      <div class="derived" style="margin-top:10px">${[["move","Move"],["sr","Strike Rank"],["db","Dmg Bonus"],["heal","Healing"]].map(([k,l])=>`<div class="dv"><span>${l}</span><b>${esc(m.attributes[k] ?? "—")}</b></div>`).join("")}</div></div>`;
+    s += `<div class="card"><h2>Attacks<span class="sp"></span><span class="mod">DB ${esc(m.attributes.db)}</span></h2>`;
+    if(!m.attacks.length) s += `<p class="hint">No attacks — tap ✎ to add some.</p>`;
+    m.attacks.forEach(a=>{ const ex = withDB(a.dmg, m.attributes.db, a.addDB);
+      s += `<div class="wrow"><div class="nm"><b>${esc(a.name)}</b><small>${esc(ex)} · SR ${esc(a.sr)}</small></div>
+        <button class="pct" ${rollAttrs(`${m.name}: ${a.name}`, a.skill)}>${esc(a.skill)}%</button>
+        <button class="ib" data-act="dmg" data-label="${esc(m.name)}: ${esc(a.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button></div>`; });
+    s += `</div><div class="card"><h2>Hit Locations<span class="sp"></span><span class="mod">tap a location</span></h2>${bodySVG(m,false,B)}<div style="margin-top:8px">`;
+    m.hitLocations.forEach((l,i)=>{ const lc=num(l.hp)-num(l.dmg);
+      s += `<button class="row roll lt" data-act="loc" data-base="${B}" data-i="${i}"><span class="rng">${esc(l.range)}</span><span class="nm">${esc(l.name)}</span><span class="ap">AP ${esc(l.ap)}</span><span class="vl" style="color:${lc<=0&&num(l.dmg)>0?'var(--bad)':num(l.dmg)>0?'var(--warn)':'inherit'}">${lc}<small>/${esc(l.hp)}</small></span></button>`; });
+    s += `</div></div>`;
+    if(m.notes) s += `<div class="card"><h2>Notes</h2><div class="prose">${esc(m.notes)}</div></div>`;
+  });
+  if(E()) s += `<button class="btn add" style="margin-bottom:12px" data-act="add" data-path="companions">+ Add companion</button>`;
+  return s;
+}
+
 function tabGear(c){
   const enc = c.gear.reduce((a,g)=>a+num(g.enc),0);
   let s = `<div class="card"><h2>Wealth</h2>${E()?inp("wealth",{ph:"e.g. 45 L"}):`<div style="font:600 22px var(--serif)">${esc(c.wealth)||"—"}</div>`}</div>`;
@@ -736,6 +808,7 @@ function renderParty(){
       <div class="line"><span>Magic Points</span><b>${num(c.attributes.mpCur)} / ${num(c.attributes.mp)}</b></div>
       ${rp?`<div class="line"><span>Rune Points</span><b>${rp}</b></div>`:""}
       ${checks?`<div class="line"><span>Experience checks</span><b>${checks}</b></div>`:""}
+      ${c.companions.map(m=>{ const mx=num(m.attributes.hp), mc=hpNow(m); return `<div class="line"><span>${esc(m.name)}</span><b style="color:${mc<=0?"var(--bad)":mc<mx?"var(--warn)":"inherit"}">${mc} / ${mx} HP</b></div>`; }).join("")}
       ${wounds.length?`<div class="chips">${wounds.map(w=>`<span>${w}</span>`).join("")}</div>`:""}</div></button>`;
   }
   return s + `<p class="hint" style="text-align:center">Shows each character's last saved version. Tap ↻ to refresh.</p>`;
@@ -744,6 +817,9 @@ function renderParty(){
 /* ============ main render ============ */
 function render(){
   document.body.classList.toggle("noTabs", App.view==="party" || !App.char);
+  const showComp = !!(App.char && (App.char.companions.length || App.edit));
+  $("#tabComp").style.display = showComp ? "" : "none";
+  if(!showComp && App.tab==="comp") App.tab = "char";
   renderHeader();
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===App.tab));
   const m = $("#main");
@@ -760,21 +836,21 @@ function render(){
   else if(App.msg) s += `<div class="banner">${esc(App.msg)}</div>`;
   if(App.edit) s += `<div class="banner" style="border-color:var(--bronze);background:#2c2316">Editing — changes save on this phone automatically. Tap ☁ to send them to GitHub.</div>`;
   const c = App.char;
-  s += ({char:tabChar, combat:tabCombat, skills:tabSkills, magic:tabMagic, gear:tabGear}[App.tab] || tabChar)(c);
+  s += ({char:tabChar, combat:tabCombat, skills:tabSkills, magic:tabMagic, comp:tabComp, gear:tabGear}[App.tab] || tabChar)(c);
   m.innerHTML = s;
 }
 
 /* ============ sheets ============ */
-function locSheet(i){
+function locSheet(base, i){
   return () => {
-    const l = App.char.hitLocations[i]; const cur = num(l.hp)-num(l.dmg); const st = locStatus(l);
+    const o = holder(base); const l = o.hitLocations[i]; const cur = num(l.hp)-num(l.dmg); const st = locStatus(l);
     const msg = {ok:"Unhurt",hurt:"Wounded",down:"At 0 or less — out of action",maim:"At −max or less — maimed / severed"}[st];
-    return `<h3>${esc(l.name)}<small>d20 ${esc(l.range)}</small></h3>
+    return `<h3>${base?esc(o.name)+": ":""}${esc(l.name)}<small>d20 ${esc(l.range)}</small></h3>
       <div class="hpbig" style="margin:6px 0"><b>${cur}</b><span>/ ${esc(l.hp)} HP</span><em>AP ${esc(l.ap)}</em></div>
       <p class="hint" style="margin:0 0 12px;color:${st==="ok"?"var(--good)":st==="hurt"?"var(--warn)":"var(--bad)"}">${msg}</p>
       <div class="fld"><label>Incoming damage</label><input id="dmgAmt" type="number" inputmode="numeric" placeholder="e.g. 7"></div>
-      <div class="grid2" style="margin-top:8px"><button class="btn pri" data-act="hit" data-i="${i}" data-armor="1">Apply − armor (${esc(l.ap)})</button><button class="btn" data-act="hit" data-i="${i}" data-armor="0">Ignore armor</button></div>
-      <div class="grid3" style="margin-top:8px"><button class="btn" data-act="locd" data-i="${i}" data-d="1">−1 HP</button><button class="btn" data-act="locd" data-i="${i}" data-d="-1">+1 heal</button><button class="btn" data-act="locheal" data-i="${i}">Heal</button></div>
+      <div class="grid2" style="margin-top:8px"><button class="btn pri" data-act="hit" data-base="${base}" data-i="${i}" data-armor="1">Apply − armor (${esc(l.ap)})</button><button class="btn" data-act="hit" data-base="${base}" data-i="${i}" data-armor="0">Ignore armor</button></div>
+      <div class="grid3" style="margin-top:8px"><button class="btn" data-act="locd" data-base="${base}" data-i="${i}" data-d="1">−1 HP</button><button class="btn" data-act="locd" data-base="${base}" data-i="${i}" data-d="-1">+1 heal</button><button class="btn" data-act="locheal" data-base="${base}" data-i="${i}">Heal</button></div>
       <p class="hint">Damage here also comes off total HP.</p>`;
   };
 }
@@ -838,18 +914,18 @@ const ACTS = {
     if(num(c.attributes.mpCur)>ch.POW || !c.attributes.mpCur) c.attributes.mpCur=ch.POW;
     c.hitLocations.forEach(l=>{ l.hp = D.locHP(hp, l.key==="chest"?"chest":/arm/.test(l.key)?"arm":"other"); });
     markDirty(); render(); toastMsg("Recalculated. Check against the rulebook."); },
-  loc(el){ openSheet(locSheet(num(el.dataset.i))); },
-  hit(el){ const i=num(el.dataset.i), l=App.char.hitLocations[i]; const raw=num($("#dmgAmt").value); if(!raw) return;
+  loc(el){ openSheet(locSheet(el.dataset.base||"", num(el.dataset.i))); },
+  hit(el){ const i=num(el.dataset.i), l=holder(el.dataset.base||"").hitLocations[i]; const raw=num($("#dmgAmt").value); if(!raw) return;
     const dmg = el.dataset.armor==="1" ? Math.max(0, raw-num(l.ap)) : raw;
     l.dmg = num(l.dmg)+dmg; markDirty(); render(); refreshSheet();
     toastMsg(`${l.name}: ${raw} damage${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:""} = ${dmg} taken`); },
-  locd(el){ const l=App.char.hitLocations[num(el.dataset.i)]; l.dmg=Math.max(0,num(l.dmg)+num(el.dataset.d)); markDirty(); render(); refreshSheet(); },
-  locheal(el){ App.char.hitLocations[num(el.dataset.i)].dmg=0; markDirty(); render(); refreshSheet(); },
-  healAll(){ App.char.hitLocations.forEach(l=>l.dmg=0); App.char.otherDamage=0; markDirty(); render(); toastMsg("All wounds healed."); },
-  hitloc(){ const r=d(20); const l=App.char.hitLocations.find(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
-    App.flash = l ? l.key : null; render(); setTimeout(()=>{App.flash=null;},3200);
-    const text = `🎯 ${App.char.name} — hit location: **${r}** → ${l?l.name:"?"}`;
-    showToast(`<div class="tst"><div class="roll">${r}</div><div class="info"><b>Hit location</b><span>d20 → ${esc(l?l.name:"no match")}</span></div><div class="acts">${l?`<button class="btn sm pri" data-act="loc" data-i="${App.char.hitLocations.indexOf(l)}">Open</button>`:""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button></div></div>`, 10000); },
+  locd(el){ const l=holder(el.dataset.base||"").hitLocations[num(el.dataset.i)]; l.dmg=Math.max(0,num(l.dmg)+num(el.dataset.d)); markDirty(); render(); refreshSheet(); },
+  locheal(el){ holder(el.dataset.base||"").hitLocations[num(el.dataset.i)].dmg=0; markDirty(); render(); refreshSheet(); },
+  healAll(el){ const o=holder(el.dataset.base||""); o.hitLocations.forEach(l=>l.dmg=0); o.otherDamage=0; markDirty(); render(); toastMsg("All wounds healed."); },
+  hitloc(el){ const base=el.dataset.base||"", o=holder(base); const r=d(20); const l=o.hitLocations.find(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
+    App.flash = l ? base+":"+l.key : null; render(); setTimeout(()=>{App.flash=null;},3200);
+    const text = `🎯 ${o.name} — hit location: **${r}** → ${l?l.name:"?"}`;
+    showToast(`<div class="tst"><div class="roll">${r}</div><div class="info"><b>${base?esc(o.name)+": ":""}Hit location</b><span>d20 → ${esc(l?l.name:"no match")}</span></div><div class="acts">${l?`<button class="btn sm pri" data-act="loc" data-base="${base}" data-i="${o.hitLocations.indexOf(l)}">Open</button>`:""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button></div></div>`, 10000); },
   picker(){ openSheet(pickerSheet()); },
   async openChar(el){ closeSheet(); App.msg=""; await openChar(el.dataset.id); },
   party(){ closeSheet(); openParty(); },

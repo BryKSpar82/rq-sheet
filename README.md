@@ -40,6 +40,7 @@ The token is kept only on that phone. It can only change files in this one repo.
 - **Switch characters / Party view / New character:** tap the name at the top.
 - **Roll:** tap any characteristic (×5), skill, rune, passion, or weapon %. The result shows the success level (critical / special / success / failure / fumble). **Copy** puts a Discord-ready line on your clipboard.
 - **Damage:** Combat tab → tap a body part → type the damage → **Apply − armor**. Total HP updates automatically. 🎯 rolls a random hit location.
+- **Companions & mounts:** the Companion tab appears when a character has one (or in edit mode, where you can add one). Each companion has its own characteristics, attacks, armor and hit locations (four-legged table by default), and shows in the Party view.
 - **Trackers:** Magic Points, Rune Points, and general damage have − / + buttons that are always active.
 - **Editing:** tap ✎ to edit anything (add skills, weapons, spells, cults, gear). Rune pairs stay at 100 automatically.
 - **Recalculate:** in edit mode, the Attributes card can fill in HP, MP, damage bonus, spirit combat damage, healing rate, strike ranks and hit-location HP from the characteristics. Double-check them against the rulebook.
