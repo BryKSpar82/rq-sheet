@@ -1177,6 +1177,17 @@ function obsidianLink(name){
   if(!v) return "";
   return `obsidian://open?vault=${encodeURIComponent(v)}&file=${encodeURIComponent((f?f+"/":"")+name)}`;
 }
+function obsidianNewLink(name, L){
+  const v = App.cfg.obsVault, f = (App.cfg.obsFolder||"").replace(/^\/+|\/+$/g,"");
+  if(!v) return "";
+  const q = x => '"' + String(x).replace(/"/g,'\\"') + '"';
+  const kind = L.kind==="rune" ? "Rune magic" : "Spirit magic";
+  const props = [["kind",kind], ...["points","range","duration","limits","stackable","cost","page"].filter(k=>L[k]).map(k=>[k,L[k]])];
+  const md = ["---", ...props.map(([k,x])=>`${k}: ${q(x)}`), `tags: [spell, ${L.kind==="rune"?"rune-magic":"spirit-magic"}]`, "---", `# ${name}`, "",
+    ...(L.desc?[`> ${L.desc}`,""]:[]), "## Rulebook text", "", "_Paste the rulebook text here._", "", ...(L.notes?["## Notes","",L.notes,""]:[])].join("\n");
+  const file = (f?f+"/":"") + name.replace(/[\\/:*?"<>|]/g,"-");
+  return `obsidian://new?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(file)}&content=${encodeURIComponent(md)}`;
+}
 function spellSheet(sel){
   return () => {
     const c = App.char, s = spellInfo(sel), key = sel.lib || libKey(s.name), L = App.lib[key] || {};
@@ -1190,7 +1201,9 @@ function spellSheet(sel){
       <div class="hint" style="margin:0 0 10px">${facts.join(" · ")}</div>
       ${L.desc?`<div class="prose" style="margin:0 0 8px;font-size:15px">${esc(L.desc)}</div>`:""}
       ${L.notes?`<div class="prose" style="margin:0 0 12px;font-size:13px;color:var(--muted)">${esc(L.notes)}</div>`:""}
-      ${obs?`<a class="btn full" style="display:block;text-align:center;margin:0 0 10px;text-decoration:none" href="${esc(obs)}">📖 Open rulebook text in Obsidian</a>`:""}`;
+      ${obs?`<div style="display:flex;gap:8px;margin:0 0 10px"><a class="btn" style="flex:1;text-align:center" href="${esc(obs)}">📖 Open rulebook text in Obsidian</a>
+        <a class="btn" style="flex:none;text-align:center" href="${esc(obsidianNewLink(dispName, L))}" title="Create a note for this spell">＋ Note</a></div>
+        <p class="hint" style="margin:-4px 0 10px">No note yet? <b>＋ Note</b> creates <i>${esc((App.cfg.obsFolder||"").replace(/\/+$/,""))}/${esc(dispName)}</i> pre-filled with this spell's stats. Use it only for spells without a note, or Obsidian makes a second copy.</p>`:""}`;
     if(!s.libOnly){
       o += `<div class="card" style="background:var(--panel2);margin-bottom:10px">
         <div class="grid2"><div class="fld"><label>Modifier %</label><input id="spMod" type="number" inputmode="numeric" value="${App.spellMod||""}" placeholder="0"></div>
