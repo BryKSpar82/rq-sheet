@@ -302,7 +302,7 @@
     "range": "Touch",
     "duration": "Instant",
     "limits": "Passive",
-    "desc": "Turns an arrow or sling stone into a fiery missile that does 3D6 damage.",
+    "desc": "Cast on an arrow, rock or dart: it flies as a fiery missile doing 3D6 (plus half damage bonus) instead of its normal damage. Armor still protects; it can't impale and sets flammable things alight. Doesn't stack with Multimissile or Speedart.",
     "cost": "250 L",
     "kind": "spirit"
   },
@@ -324,7 +324,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Boosts the target's CHA by 8.",
+    "desc": "+8 CHA: spirit combat damage goes up one step, Communication skills get +10%, and Magic skills get +5% or +10% depending on the target's CHA. Handy for leading or talking your way out of trouble.",
     "cost": "100 L",
     "kind": "spirit"
   },
@@ -656,7 +656,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Boosts the target's STR by 8.",
+    "desc": "+8 STR: damage bonus goes up one step, and Agility and Manipulation skills (weapons included) get +5% or +10% depending on the target's STR. Doesn't stack with Vigor.",
     "cost": "100 L",
     "kind": "spirit"
   },
