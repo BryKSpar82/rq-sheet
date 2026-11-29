@@ -20,7 +20,7 @@
   "attributes": {
     "hp": 16,
     "mp": 15,
-    "mpCur": 10,
+    "mpCur": 15,
     "db": "+1D4",
     "scd": "1D6+1",
     "heal": 3,
@@ -153,12 +153,40 @@
       "key": "head",
       "name": "Head",
       "range": "19-20",
-      "ap": 0,
+      "ap": 5,
       "hp": 6,
       "dmg": 0
     }
   ],
-  "weapons": [],
+  "weapons": [
+    {
+      "name": "Kopis",
+      "skill": 80,
+      "dmg": "1D8+1",
+      "sr": "2",
+      "hp": 12,
+      "addDB": true,
+      "enc": 1
+    },
+    {
+      "name": "Large Shield (Wood)",
+      "skill": 90,
+      "dmg": "1D6",
+      "sr": "3",
+      "hp": 16,
+      "addDB": true,
+      "enc": 3
+    },
+    {
+      "name": "Dagger",
+      "skill": 45,
+      "dmg": "1D4+2",
+      "sr": "4",
+      "hp": 6,
+      "addDB": true,
+      "enc": 0
+    }
+  ],
   "skills": [
     {
       "cat": "Agility",
@@ -367,20 +395,15 @@
   "spiritMagic": [],
   "cults": [],
   "magicNotes": "",
-  "wealth": "",
+  "wealth": "125 L in coin and booty",
   "ransom": "500",
   "gear": [
     {
-      "name": "Heavy scale hauberk,",
+      "name": "Magic item: spell matrix for Heal 2 in the form of a belt buckle depicting a fat, grinning dwarf.",
       "qty": 1,
-      "enc": 3,
-      "notes": ""
-    },
-    {
-      "name": "Plate Greaves and Vambraces",
-      "qty": 1,
-      "enc": 4,
-      "notes": ""
+      "enc": 0,
+      "notes": "",
+      "cat": "magic"
     }
   ],
   "companions": [],
@@ -394,5 +417,46 @@
       "children": []
     },
     "holdings": {}
-  }
+  },
+  "armor": [
+    {
+      "name": "Heavy Scale Hauberk",
+      "ap": 5,
+      "enc": 3,
+      "covers": [
+        "Chest",
+        "Abdomen"
+      ],
+      "notes": "-25% to Move Quietly while worn."
+    },
+    {
+      "name": "Bronze Plate Greaves",
+      "ap": 6,
+      "enc": 2,
+      "covers": [
+        "Right Leg",
+        "Left Leg"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Bronze Plate Vambraces",
+      "ap": 6,
+      "enc": 2,
+      "covers": [
+        "Right Arm",
+        "Left Arm"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Closed  Plate Helm",
+      "ap": 5,
+      "enc": 1,
+      "covers": [
+        "Head"
+      ],
+      "notes": ""
+    }
+  ]
 }
