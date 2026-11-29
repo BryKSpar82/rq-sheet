@@ -219,6 +219,7 @@ body.noTabs #toast{bottom:16px}
 .bgnote{font-size:13px;color:#cfc4b2;font-style:italic;margin:10px 2px;font-family:var(--serif)}
 .row.rel{gap:6px}
 .cov{border:1px solid var(--line);background:#15120e;color:var(--muted);border-radius:16px;padding:6px 10px;font-size:13px}
+s.was{font:500 12px var(--sans);color:var(--muted);margin-left:4px}
 .cov.on{background:var(--bronze);border-color:var(--bronze);color:#1b140b;font-weight:700}
 .encbar{height:10px;border-radius:5px;background:#15120e;overflow:hidden;margin:6px 0 4px}
 .encbar i{display:block;height:100%}
@@ -555,6 +556,22 @@ const encOf = c => {
   const STR=num(c.characteristics.STR), CON=num(c.characteristics.CON);
   return {w, ar, mg, ev, total: Math.round((w+ar+mg+ev)*10)/10, max: Math.min(STR, Math.ceil((STR+CON)/2))};
 };
+/* ENC penalties (core rules): Dodge −1% per ENC carried up to max, −5% per point over;
+   over max: −1 MOV and −5% Agility, Manipulation, Stealth and weapon skills per point over. */
+function encPen(c){ const e = encOf(c), over = Math.max(0, Math.ceil(e.total - e.max));
+  return {e, over, dodge: Math.floor(Math.min(e.total, e.max)) + 5*over, skill: 5*over, mov: over}; }
+const PEN_CATS = ["Agility","Manipulation","Stealth"];
+function adjSkill(c, cat, name, value){
+  const p = encPen(c), v = num(value);
+  if(/^dodge\b/i.test(name)) return {v: Math.max(0, v - p.dodge), pen: p.dodge};
+  if(PEN_CATS.includes(cat) && p.skill) return {v: Math.max(0, v - p.skill), pen: p.skill};
+  return {v, pen: 0};
+}
+function adjWeapon(c, w){ const p = encPen(c);
+  if(/spirit combat/i.test(w.name) || !p.skill) return {v: num(w.skill), pen: 0};
+  return {v: Math.max(0, num(w.skill) - p.skill), pen: p.skill}; }
+const penVal = (a, orig) => a.pen ? `${a.v}<small>%</small><s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
+const penLabel = (name, a) => a.pen ? `${name} (−${a.pen}% ENC)` : name;
 const armorAP = c => c.hitLocations.map(l=>c.armor.filter(a=>a.covers.includes(l.name)).reduce((t,a)=>t+num(a.ap),0));
 const holder = base => base ? getP(App.char, base) : App.char;
 function findRune(name){
@@ -686,7 +703,7 @@ function tabChar(c){
   s += `</div></div>`;
 
   const DV = [["hp","Hit Points"],["mp","Magic Pts"],["db","Dmg Bonus"],["scd","Spirit Dmg"],["heal","Healing"],["dexSR","DEX SR"],["sizSR","SIZ SR"],["move","Move"]];
-  s += `<div class="card"><h2>Attributes</h2><div class="derived">${DV.map(([k,l])=>`<div class="dv"><span>${l}</span>${E()?inp("attributes."+k,{num:!["db","scd"].includes(k)}):`<b>${esc(c.attributes[k])}</b>`}</div>`).join("")}</div>
+  s += `<div class="card"><h2>Attributes</h2><div class="derived">${DV.map(([k,l])=>`<div class="dv"><span>${l}</span>${E()?inp("attributes."+k,{num:!["db","scd"].includes(k)}):(k==="move"&&encPen(c).mov?`<b>${Math.max(0,num(c.attributes.move)-encPen(c).mov)}</b><s class="was">${esc(c.attributes.move)}</s>`:`<b>${esc(c.attributes[k])}</b>`)}</div>`).join("")}</div>
     ${E()?`<button class="btn full" style="margin-top:10px" data-act="recalc">Recalculate from characteristics</button><p class="hint">Fills HP, Magic Points, damage bonus, spirit damage, healing rate, strike ranks and hit-location HP. Double-check against the rulebook.</p>`:""}</div>`;
 
   s += `<div class="card"><h2>Elemental Runes</h2>`;
@@ -754,7 +771,7 @@ function tabCombat(c){
     } else {
       const ex = weaponExpr(w);
       s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
-        <button class="pct" ${rollAttrs(w.name,w.skill)}>${esc(w.skill)}%</button>
+        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${a.pen?`${a.v}%<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
@@ -790,20 +807,22 @@ function tabSkills(c){
   let s = E() ? `<p class="hint" style="margin:0 0 10px">Tap <b>XP</b> to turn a skill's experience box on or off.</p>`
     : `<div class="search"><div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search skills…" autocomplete="off">
        <button class="btn sm ${App.showAll?'pri':''}" data-act="showAll" style="flex:none;white-space:nowrap">${App.showAll?"✓ All skills":"All skills"}</button></div></div>`;
+  { const p = encPen(c); if(!E() && (p.dodge || p.over)) s += `<div class="banner" style="font-size:13px">Carrying ${p.e.total} ENC (max ${p.e.max}): Dodge −${p.dodge}%${p.over?`; ${p.over} over the limit: −${p.skill}% to Agility, Manipulation, Stealth and weapon skills, −${p.mov} MOV`:""}. Rolls use the reduced values.</div>`; }
   c.skills.forEach((g,gi)=>{
     s += `<div class="card skcat"><h2>${esc(g.cat)}<span class="sp"></span>${E()?`<span class="hint" style="margin:0">mod</span><input type="number" inputmode="numeric" data-path="skills.${gi}.mod" data-num value="${esc(g.mod)}" style="width:64px">`:`<span class="mod">${num(g.mod)>=0?"+":""}${num(g.mod)}%</span>`}</h2>`;
     g.list.forEach((k,i)=>{
       const p = `skills.${gi}.list.${i}`, nc = noCheck(k);
       s += E() ? `<div class="row ed">${inp(p+".name")}${inp(p+".value",{num:1,cls:"n"})}<button class="xp ${nc?'':'on'}" data-act="toggleNC" data-path="${p}" aria-label="experience box on/off">XP</button>${delBtn(`skills.${gi}.list`,i)}</div>`
-        : `<div class="row roll sk" data-name="${esc(k.name.toLowerCase())}" ${rollAttrs(k.name,k.value)}>${nc?'<span class="nochk"></span>':chk(p+".check")}<span class="nm">${esc(k.name)}</span><span class="vl">${esc(k.value)}<small>%</small></span></div>`;
+        : (()=>{ const a = adjSkill(c, g.cat, k.name, k.value); return `<div class="row roll sk" data-name="${esc(k.name.toLowerCase())}" ${rollAttrs(penLabel(k.name,a), a.v)}>${nc?'<span class="nochk"></span>':chk(p+".check")}<span class="nm">${esc(k.name)}</span><span class="vl">${penVal(a, k.value)}</span></div>`; })();
     });
     if(!E() && App.showAll){
       const u = untrained(c, g);
       if(u.length){
         s += `<div class="unt">Untrained · base + ${num(g.mod)}% modifier</div>`;
         u.forEach(({e,i})=>{
-          const v = Math.max(0, stdBase(e,c) + num(g.mod)), nc = NOCHECK_RE.test(e[0]);
-          s += `<div class="row roll sk dim" data-name="${esc(e[0].toLowerCase())}" ${rollAttrs(e[0].replace(/ \(type\)$/,""), v)}>${nc?'<span class="nochk"></span>':`<button class="chk" data-act="learn" data-gi="${gi}" data-si="${i}" aria-label="experience check">${""}</button>`}<span class="nm">${esc(e[0])}</span><span class="vl">${v}<small>%</small></span></div>`;
+          const v0 = Math.max(0, stdBase(e,c) + num(g.mod)), nc = NOCHECK_RE.test(e[0]);
+          const a = adjSkill(c, g.cat, e[0], v0), v = a.v;
+          s += `<div class="row roll sk dim" data-name="${esc(e[0].toLowerCase())}" ${rollAttrs(penLabel(e[0].replace(/ \(type\)$/,""),a), v)}>${nc?'<span class="nochk"></span>':`<button class="chk" data-act="learn" data-gi="${gi}" data-si="${i}" aria-label="experience check">${""}</button>`}<span class="nm">${esc(e[0])}</span><span class="vl">${penVal(a, v0)}</span></div>`;
         });
       }
     }
@@ -933,7 +952,9 @@ function tabGear(c){
     <div class="encbar"><i style="width:${pct}%;background:${over?"var(--bad)":"var(--bronze)"}"></i></div>
     <div class="encrow"><span>Weapons (Combat tab)</span><b>${Math.round(e.w*10)/10}</b></div><div class="encrow"><span>Armor (Combat tab)</span><b>${Math.round(e.ar*10)/10}</b></div>
     <div class="encrow"><span>Magic items</span><b>${Math.round(e.mg*10)/10}</b></div><div class="encrow"><span>Equipment</span><b>${Math.round(e.ev*10)/10}</b></div>
-    <p class="hint">Limit = average of STR and CON, but no higher than STR.</p></div>`;
+    ${(()=>{ const p = encPen(c); return `<div class="encrow" style="margin-top:6px"><span>Dodge penalty</span><b>−${p.dodge}%</b></div>`
+      + (p.over ? `<div class="banner" style="margin:8px 0 0;font-size:13px">${p.over} ENC over the limit: −${p.mov} MOV and −${p.skill}% to Agility, Manipulation, Stealth and weapon skills (Dodge: −5% per point over, included above).</div>` : ""); })()}
+    <p class="hint">Limit = average of STR and CON, but no higher than STR. Dodge loses 1% per ENC carried up to the limit.</p></div>`;
   s += gearList(c, "magic", "Magic Items", "None yet.");
   s += gearList(c, "everyday", "Equipment", "Nothing yet.");
   if(E()) s += `<p class="hint" style="margin:-4px 0 12px">Armor and weapons live on the Combat tab. Use the ⇄ button to move an item between Magic Items and Equipment.</p>`;
