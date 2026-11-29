@@ -392,8 +392,39 @@
       ]
     }
   ],
-  "spiritMagic": [],
-  "cults": [],
+  "spiritMagic": [
+    {
+      "name": "Befuddle",
+      "pts": 2,
+      "notes": "Ranged, Temporal, Passive (pg. 256-257"
+    },
+    {
+      "name": "Glamour",
+      "pts": 2,
+      "notes": "Touch, Temporal, Passive (pg. 262)"
+    },
+    {
+      "name": "Heal 1",
+      "pts": 1,
+      "notes": "Variable Touch, Instant (pg. 262)"
+    }
+  ],
+  "cults": [
+    {
+      "name": "Seven Mothers",
+      "rank": "Initiate",
+      "rp": 3,
+      "rpCur": 1,
+      "spells": [
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": "Magic Rune"
+        }
+      ],
+      "notes": "Ranged, Temporal, Nonstackable (pg. 324)"
+    }
+  ],
   "magicNotes": "",
   "wealth": "125 L in coin and booty",
   "ransom": "500",
