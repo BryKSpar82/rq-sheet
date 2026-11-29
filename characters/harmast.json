@@ -538,37 +538,54 @@
   "wealth": "150 L",
   "gear": [
     {
-      "name": "Segmented bronze plate",
-      "qty": 1,
-      "enc": 0,
-      "notes": ""
-    },
-    {
-      "name": "Plate greaves and vambraces",
-      "qty": 1,
-      "enc": 0,
-      "notes": ""
-    },
-    {
-      "name": "Closed helmet",
-      "qty": 1,
-      "enc": 0,
-      "notes": "Armor gives −50% Move Quietly while worn"
-    },
-    {
       "name": "Healing potion",
       "qty": 3,
       "enc": 0,
-      "notes": "Heals 1D10 each"
+      "notes": "Heals 1D10 each",
+      "cat": "magic"
     },
     {
       "name": "Riding zebras",
       "qty": 2,
       "enc": 0,
-      "notes": "Not trained for combat; Move 12 each"
+      "notes": "Not trained for combat; Move 12 each",
+      "cat": "everyday"
     }
   ],
   "companions": [],
   "background": "Firstborn son of Baranthos, chieftain of the Ernaldori clan. His family is known for its loyalty to Sartar and its caution, and came through the Lunar Occupation with lives and wealth intact. An Issaries initiate who would rather negotiate than fight, but a fearsome duelist when talk fails. Killed a Grey Dog clan thane in a duel, and that thane's kin have sworn vengeance. Fought at Pennel Ford alongside Vasana and Yanioth, and saw Kallyr Starbrow acclaimed Prince.",
-  "notes": ""
+  "notes": "",
+  "armor": [
+    {
+      "name": "Segmented bronze plate",
+      "ap": 6,
+      "enc": 0,
+      "covers": [
+        "Abdomen",
+        "Chest"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Plate greaves and vambraces",
+      "ap": 6,
+      "enc": 0,
+      "covers": [
+        "Right Leg",
+        "Left Leg",
+        "Right Arm",
+        "Left Arm"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Closed helmet",
+      "ap": 5,
+      "enc": 0,
+      "covers": [
+        "Head"
+      ],
+      "notes": "Armor gives −50% Move Quietly while worn"
+    }
+  ]
 }

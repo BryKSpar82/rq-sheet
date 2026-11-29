@@ -9,180 +9,835 @@
   "gender": "Male",
   "reputation": 9,
   "ransom": "250 L",
-  "characteristics": { "STR": 13, "CON": 13, "SIZ": 12, "DEX": 13, "INT": 18, "POW": 19, "CHA": 15 },
-  "attributes": { "hp": 14, "mp": 33, "mpCur": 33, "db": "+1D4", "scd": "1D6+3", "heal": 3, "dexSR": 2, "sizSR": 2, "move": 8 },
+  "characteristics": {
+    "STR": 13,
+    "CON": 13,
+    "SIZ": 12,
+    "DEX": 13,
+    "INT": 18,
+    "POW": 19,
+    "CHA": 15
+  },
+  "attributes": {
+    "hp": 14,
+    "mp": 33,
+    "mpCur": 33,
+    "db": "+1D4",
+    "scd": "1D6+3",
+    "heal": 3,
+    "dexSR": 2,
+    "sizSR": 2,
+    "move": 8
+  },
   "otherDamage": 0,
   "runes": {
-    "elemental": { "Darkness": 0, "Water": 50, "Earth": 0, "Air": 55, "Fire": 0, "Moon": 60 },
-    "power": { "Fertility": 20, "Death": 80, "Harmony": 50, "Disorder": 50, "Truth": 50, "Illusion": 50, "Stasis": 50, "Movement": 50 },
-    "form": { "Man": 85, "Beast": 15 }
+    "elemental": {
+      "Darkness": 0,
+      "Water": 50,
+      "Earth": 0,
+      "Air": 55,
+      "Fire": 0,
+      "Moon": 60
+    },
+    "power": {
+      "Fertility": 20,
+      "Death": 80,
+      "Harmony": 50,
+      "Disorder": 50,
+      "Truth": 50,
+      "Illusion": 50,
+      "Stasis": 50,
+      "Movement": 50
+    },
+    "form": {
+      "Man": 85,
+      "Beast": 15
+    }
   },
   "passions": [
-    { "name": "Hate (Chaos)", "value": 60, "check": false },
-    { "name": "Hate (Lunar Empire)", "value": 70, "check": false },
-    { "name": "Honor", "value": 60, "check": false },
-    { "name": "Love (family)", "value": 60, "check": false },
-    { "name": "Loyalty (Argrath)", "value": 80, "check": false },
-    { "name": "Loyalty (High Llama Tribe)", "value": 50, "check": false },
-    { "name": "Loyalty (Sabera Spiritrider, mentor)", "value": 60, "check": false }
+    {
+      "name": "Hate (Chaos)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Hate (Lunar Empire)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Honor",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Argrath)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Loyalty (High Llama Tribe)",
+      "value": 50,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Sabera Spiritrider, mentor)",
+      "value": 60,
+      "check": false
+    }
   ],
   "hitLocations": [
-    { "key": "rleg", "name": "Right Leg", "range": "01-04", "ap": 0, "hp": 5, "dmg": 0 },
-    { "key": "lleg", "name": "Left Leg", "range": "05-08", "ap": 0, "hp": 5, "dmg": 0 },
-    { "key": "abd", "name": "Abdomen", "range": "09-11", "ap": 0, "hp": 5, "dmg": 0 },
-    { "key": "chest", "name": "Chest", "range": "12", "ap": 0, "hp": 6, "dmg": 0 },
-    { "key": "rarm", "name": "Right Arm", "range": "13-15", "ap": 0, "hp": 4, "dmg": 0 },
-    { "key": "larm", "name": "Left Arm", "range": "16-18", "ap": 0, "hp": 4, "dmg": 0 },
-    { "key": "head", "name": "Head", "range": "19-20", "ap": 0, "hp": 5, "dmg": 0 }
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 0,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    }
   ],
   "weapons": [
-    { "name": "Lance", "skill": 50, "dmg": "1D10+1", "sr": "4", "hp": 10, "addDB": true },
-    { "name": "Lance (mounted charge)", "skill": 50, "dmg": "1D10+1+4D6", "sr": "4", "hp": 10, "addDB": false },
-    { "name": "Dagger-axe (2H)", "skill": 60, "dmg": "3D6", "sr": "5", "hp": 10, "addDB": true },
-    { "name": "Dagger", "skill": 45, "dmg": "1D4+2", "sr": "8", "hp": 6, "addDB": true },
-    { "name": "Pole Lasso", "skill": 45, "dmg": "Grapples", "sr": "1/MR", "hp": 4, "addDB": false },
-    { "name": "Spirit Combat", "skill": 95, "dmg": "1D6+3", "sr": "12", "hp": 0, "addDB": false }
+    {
+      "name": "Lance",
+      "skill": 50,
+      "dmg": "1D10+1",
+      "sr": "4",
+      "hp": 10,
+      "addDB": true
+    },
+    {
+      "name": "Lance (mounted charge)",
+      "skill": 50,
+      "dmg": "1D10+1+4D6",
+      "sr": "4",
+      "hp": 10,
+      "addDB": false
+    },
+    {
+      "name": "Dagger-axe (2H)",
+      "skill": 60,
+      "dmg": "3D6",
+      "sr": "5",
+      "hp": 10,
+      "addDB": true
+    },
+    {
+      "name": "Dagger",
+      "skill": 45,
+      "dmg": "1D4+2",
+      "sr": "8",
+      "hp": 6,
+      "addDB": true
+    },
+    {
+      "name": "Pole Lasso",
+      "skill": 45,
+      "dmg": "Grapples",
+      "sr": "1/MR",
+      "hp": 4,
+      "addDB": false
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 95,
+      "dmg": "1D6+3",
+      "sr": "12",
+      "hp": 0,
+      "addDB": false
+    }
   ],
   "skills": [
-    { "cat": "Agility", "mod": 10, "list": [
-      { "name": "Dodge", "value": 46, "check": false },
-      { "name": "Ride (Horse)", "value": 40, "check": false } ] },
-    { "cat": "Communication", "mod": 15, "list": [
-      { "name": "Sing", "value": 45, "check": false },
-      { "name": "Speak Esrolian", "value": 13, "check": false },
-      { "name": "Speak Praxian", "value": 65, "check": false },
-      { "name": "Speak Heortling", "value": 25, "check": false },
-      { "name": "Speak Spiritspeech", "value": 50, "check": false },
-      { "name": "Speak Tradetalk", "value": 20, "check": false } ] },
-    { "cat": "Knowledge", "mod": 15, "list": [
-      { "name": "Animal Lore", "value": 40, "check": false },
-      { "name": "Battle", "value": 30, "check": false },
-      { "name": "Cult Lore (Waha)", "value": 35, "check": false },
-      { "name": "Customs (Praxian)", "value": 40, "check": false },
-      { "name": "First Aid", "value": 50, "check": false },
-      { "name": "Herd", "value": 50, "check": false },
-      { "name": "Homeland Lore (Prax)", "value": 45, "check": false },
-      { "name": "Peaceful Cut", "value": 50, "check": false },
-      { "name": "Plant Lore", "value": 45, "check": false } ] },
-    { "cat": "Magic", "mod": 10, "list": [
-      { "name": "Meditate", "value": 40, "check": false },
-      { "name": "Spirit Combat", "value": 95, "check": false },
-      { "name": "Spirit Dance", "value": 45, "check": false },
-      { "name": "Spirit Lore", "value": 40, "check": false },
-      { "name": "Spirit Travel", "value": 65, "check": false },
-      { "name": "Worship (Waha)", "value": 35, "check": false } ] },
-    { "cat": "Manipulation", "mod": 20, "list": [
-      { "name": "2H Axe", "value": 60, "check": false },
-      { "name": "Dagger", "value": 45, "check": false },
-      { "name": "1H Spear (Lance)", "value": 50, "check": false },
-      { "name": "Pole Lasso", "value": 45, "check": false } ] },
-    { "cat": "Perception", "mod": 15, "list": [
-      { "name": "Listen", "value": 40, "check": false },
-      { "name": "Scan", "value": 40, "check": false },
-      { "name": "Search", "value": 50, "check": false },
-      { "name": "Track", "value": 10, "check": false } ] },
-    { "cat": "Stealth", "mod": 10, "list": [
-      { "name": "Hide", "value": 20, "check": false },
-      { "name": "Move Quietly", "value": 20, "check": false } ] }
+    {
+      "cat": "Agility",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 46,
+          "check": false
+        },
+        {
+          "name": "Ride (Horse)",
+          "value": 40,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 15,
+      "list": [
+        {
+          "name": "Sing",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Speak Esrolian",
+          "value": 13,
+          "check": false
+        },
+        {
+          "name": "Speak Praxian",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Speak Spiritspeech",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 20,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 15,
+      "list": [
+        {
+          "name": "Animal Lore",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Battle",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Waha)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Customs (Praxian)",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Prax)",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Peaceful Cut",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Plant Lore",
+          "value": 45,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 95,
+          "check": false
+        },
+        {
+          "name": "Spirit Dance",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Spirit Lore",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Spirit Travel",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Worship (Waha)",
+          "value": 35,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 20,
+      "list": [
+        {
+          "name": "2H Axe",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Dagger",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "1H Spear (Lance)",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Pole Lasso",
+          "value": 45,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 15,
+      "list": [
+        {
+          "name": "Listen",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Track",
+          "value": 10,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 20,
+          "check": false
+        }
+      ]
+    }
   ],
   "spiritMagic": [
-    { "name": "Detect Spirit", "pts": 1, "notes": "Use liberally" },
-    { "name": "Heal", "pts": 1, "notes": "" },
-    { "name": "Second Sight", "pts": 3, "notes": "Shows how powerful a spirit is" },
-    { "name": "Spirit Binding", "pts": 1, "notes": "" },
-    { "name": "Spirit Screen", "pts": 3, "notes": "Variable, 1–3 points. Use liberally" }
+    {
+      "name": "Detect Spirit",
+      "pts": 1,
+      "notes": "Use liberally"
+    },
+    {
+      "name": "Heal",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Second Sight",
+      "pts": 3,
+      "notes": "Shows how powerful a spirit is"
+    },
+    {
+      "name": "Spirit Binding",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Spirit Screen",
+      "pts": 3,
+      "notes": "Variable, 1–3 points. Use liberally"
+    }
   ],
   "cults": [
-    { "name": "Waha", "rank": "Initiate", "rp": 3, "rpCur": 3,
+    {
+      "name": "Waha",
+      "rank": "Initiate",
+      "rp": 3,
+      "rpCur": 3,
       "spells": [
-        { "name": "Axis Mundi", "pts": "1", "rune": "Man" },
-        { "name": "Discorporation", "pts": "1", "rune": "Man" },
-        { "name": "Shield", "pts": "1+", "rune": "Man" },
-        { "name": "Command Cult Spirit", "pts": "2", "rune": "Man" },
-        { "name": "Dismiss Magic", "pts": "1+", "rune": "Man" },
-        { "name": "Divination", "pts": "1+", "rune": "Man" },
-        { "name": "Extension", "pts": "1+", "rune": "Man" },
-        { "name": "Find Enemy", "pts": "1", "rune": "Man" },
-        { "name": "Heal Wound", "pts": "1", "rune": "Man" },
-        { "name": "Multispell", "pts": "1+", "rune": "Man" },
-        { "name": "Sanctify", "pts": "1+", "rune": "Man" },
-        { "name": "Soul Sight", "pts": "1", "rune": "Man" },
-        { "name": "Spirit Block", "pts": "1+", "rune": "Man" },
-        { "name": "Summon Cult Spirit", "pts": "1-3", "rune": "Man" },
-        { "name": "Warding", "pts": "1+", "rune": "Man" }
+        {
+          "name": "Axis Mundi",
+          "pts": "1",
+          "rune": "Man"
+        },
+        {
+          "name": "Discorporation",
+          "pts": "1",
+          "rune": "Man"
+        },
+        {
+          "name": "Shield",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": "Man"
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Divination",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Extension",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Find Enemy",
+          "pts": "1",
+          "rune": "Man"
+        },
+        {
+          "name": "Heal Wound",
+          "pts": "1",
+          "rune": "Man"
+        },
+        {
+          "name": "Multispell",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Sanctify",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Soul Sight",
+          "pts": "1",
+          "rune": "Man"
+        },
+        {
+          "name": "Spirit Block",
+          "pts": "1+",
+          "rune": "Man"
+        },
+        {
+          "name": "Summon Cult Spirit",
+          "pts": "1-3",
+          "rune": "Man"
+        },
+        {
+          "name": "Warding",
+          "pts": "1+",
+          "rune": "Man"
+        }
       ],
-      "notes": "Cult Runes: Man, Death. Rune spells roll the Man Rune (85%), his highest cult Rune; Death (80%) also works.\nAxis Mundi, Discorporation and Shield are cult spells; the rest are common Rune magic.\nHe has no armor, so he's not a strong melee fighter unless Shield is up." }
+      "notes": "Cult Runes: Man, Death. Rune spells roll the Man Rune (85%), his highest cult Rune; Death (80%) also works.\nAxis Mundi, Discorporation and Shield are cult spells; the rest are common Rune magic.\nHe has no armor, so he's not a strong melee fighter unless Shield is up."
+    }
   ],
   "magicNotes": "Magic Points 33 = 19 (POW) + 14-point magic point storage crystal.",
   "wealth": "5 L, plus saddlebags of loot worth 400 L",
   "gear": [
-    { "name": "Loincloth and robe", "qty": 1, "enc": 0, "notes": "No armor" },
-    { "name": "Magic point storage crystal", "qty": 1, "enc": 0, "notes": "Holds 14 MP" },
-    { "name": "Saddlebags of loot", "qty": 1, "enc": 0, "notes": "Worth 400 L; plunder from the sack of Pavis" }
+    {
+      "name": "Loincloth and robe",
+      "qty": 1,
+      "enc": 0,
+      "notes": "No armor",
+      "cat": "everyday"
+    },
+    {
+      "name": "Magic point storage crystal",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Holds 14 MP",
+      "cat": "magic"
+    },
+    {
+      "name": "Saddlebags of loot",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Worth 400 L; plunder from the sack of Pavis",
+      "cat": "everyday"
+    }
   ],
   "companions": [
-    { "name": "Cousin Monkey", "kind": "Baboon companion (Vishi calls him his lackey)",
-      "characteristics": { "STR": 17, "CON": 11, "SIZ": 10, "DEX": 13, "INT": 13, "POW": 13, "CHA": 10 },
-      "attributes": { "hp": 11, "move": 10, "sr": 4, "mp": 13, "db": "+1D4", "heal": 2 },
+    {
+      "name": "Cousin Monkey",
+      "kind": "Baboon companion (Vishi calls him his lackey)",
+      "characteristics": {
+        "STR": 17,
+        "CON": 11,
+        "SIZ": 10,
+        "DEX": 13,
+        "INT": 13,
+        "POW": 13,
+        "CHA": 10
+      },
+      "attributes": {
+        "hp": 11,
+        "move": 10,
+        "sr": 4,
+        "mp": 13,
+        "db": "+1D4",
+        "heal": 2
+      },
       "otherDamage": 0,
       "attacks": [
-        { "name": "Claw", "skill": 50, "dmg": "1D6+1", "sr": "8", "addDB": true },
-        { "name": "Bite", "skill": 40, "dmg": "1D8+1", "sr": "8", "addDB": true },
-        { "name": "Short Spear", "skill": 30, "dmg": "1D6+1", "sr": "6", "addDB": true },
-        { "name": "Sling", "skill": 30, "dmg": "1D8+1D2", "sr": "S/MR", "addDB": false }
+        {
+          "name": "Claw",
+          "skill": 50,
+          "dmg": "1D6+1",
+          "sr": "8",
+          "addDB": true
+        },
+        {
+          "name": "Bite",
+          "skill": 40,
+          "dmg": "1D8+1",
+          "sr": "8",
+          "addDB": true
+        },
+        {
+          "name": "Short Spear",
+          "skill": 30,
+          "dmg": "1D6+1",
+          "sr": "6",
+          "addDB": true
+        },
+        {
+          "name": "Sling",
+          "skill": 30,
+          "dmg": "1D8+1D2",
+          "sr": "S/MR",
+          "addDB": false
+        }
       ],
       "skills": [
-        { "name": "Animal Lore", "value": 30 },
-        { "name": "Climb", "value": 90 },
-        { "name": "Dodge", "value": 26 },
-        { "name": "Listen", "value": 40 },
-        { "name": "Move Quietly", "value": 45 },
-        { "name": "Scan", "value": 35 },
-        { "name": "Speak Beastspeech", "value": 30 },
-        { "name": "Speak Praxian", "value": 10 },
-        { "name": "Spirit Combat", "value": 50 },
-        { "name": "Track", "value": 25 },
-        { "name": "Worship (Grandfather Baboon)", "value": 35 },
-        { "name": "Beast Rune", "value": 80 },
-        { "name": "Disorder Rune", "value": 75 },
-        { "name": "Love (family)", "value": 60 }
+        {
+          "name": "Animal Lore",
+          "value": 30
+        },
+        {
+          "name": "Climb",
+          "value": 90
+        },
+        {
+          "name": "Dodge",
+          "value": 26
+        },
+        {
+          "name": "Listen",
+          "value": 40
+        },
+        {
+          "name": "Move Quietly",
+          "value": 45
+        },
+        {
+          "name": "Scan",
+          "value": 35
+        },
+        {
+          "name": "Speak Beastspeech",
+          "value": 30
+        },
+        {
+          "name": "Speak Praxian",
+          "value": 10
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 50
+        },
+        {
+          "name": "Track",
+          "value": 25
+        },
+        {
+          "name": "Worship (Grandfather Baboon)",
+          "value": 35
+        },
+        {
+          "name": "Beast Rune",
+          "value": 80
+        },
+        {
+          "name": "Disorder Rune",
+          "value": 75
+        },
+        {
+          "name": "Love (family)",
+          "value": 60
+        }
       ],
       "hitLocations": [
-        { "key": "rleg", "name": "Right Leg", "range": "01-04", "ap": 1, "hp": 3, "dmg": 0 },
-        { "key": "lleg", "name": "Left Leg", "range": "05-08", "ap": 1, "hp": 3, "dmg": 0 },
-        { "key": "abd", "name": "Abdomen", "range": "09-11", "ap": 1, "hp": 5, "dmg": 0 },
-        { "key": "chest", "name": "Chest", "range": "12", "ap": 1, "hp": 5, "dmg": 0 },
-        { "key": "rarm", "name": "Right Arm", "range": "13-15", "ap": 1, "hp": 3, "dmg": 0 },
-        { "key": "larm", "name": "Left Arm", "range": "16-18", "ap": 1, "hp": 3, "dmg": 0 },
-        { "key": "head", "name": "Head", "range": "19-20", "ap": 1, "hp": 4, "dmg": 0 }
+        {
+          "key": "rleg",
+          "name": "Right Leg",
+          "range": "01-04",
+          "ap": 1,
+          "hp": 3,
+          "dmg": 0
+        },
+        {
+          "key": "lleg",
+          "name": "Left Leg",
+          "range": "05-08",
+          "ap": 1,
+          "hp": 3,
+          "dmg": 0
+        },
+        {
+          "key": "abd",
+          "name": "Abdomen",
+          "range": "09-11",
+          "ap": 1,
+          "hp": 5,
+          "dmg": 0
+        },
+        {
+          "key": "chest",
+          "name": "Chest",
+          "range": "12",
+          "ap": 1,
+          "hp": 5,
+          "dmg": 0
+        },
+        {
+          "key": "rarm",
+          "name": "Right Arm",
+          "range": "13-15",
+          "ap": 1,
+          "hp": 3,
+          "dmg": 0
+        },
+        {
+          "key": "larm",
+          "name": "Left Arm",
+          "range": "16-18",
+          "ap": 1,
+          "hp": 3,
+          "dmg": 0
+        },
+        {
+          "key": "head",
+          "name": "Head",
+          "range": "19-20",
+          "ap": 1,
+          "hp": 4,
+          "dmg": 0
+        }
       ],
-      "notes": "Armor: fur (AP 1).\nSpirit magic: Countermagic 2, Heal 2, Mobility 1, Spirit Screen 2.\nHe's a coward and Vishi says he's of little value. Play up his antics!" },
-    { "name": "High Llama", "kind": "Vishi Dunn's mount",
-      "characteristics": { "STR": 36, "CON": 15, "SIZ": 42, "DEX": 11, "POW": 13 },
-      "attributes": { "hp": 22, "move": 12, "sr": 3, "mp": "", "db": "+4D6", "heal": 3 },
+      "notes": "Armor: fur (AP 1).\nSpirit magic: Countermagic 2, Heal 2, Mobility 1, Spirit Screen 2.\nHe's a coward and Vishi says he's of little value. Play up his antics!"
+    },
+    {
+      "name": "High Llama",
+      "kind": "Vishi Dunn's mount",
+      "characteristics": {
+        "STR": 36,
+        "CON": 15,
+        "SIZ": 42,
+        "DEX": 11,
+        "POW": 13
+      },
+      "attributes": {
+        "hp": 22,
+        "move": 12,
+        "sr": 3,
+        "mp": "",
+        "db": "+4D6",
+        "heal": 3
+      },
       "otherDamage": 0,
       "attacks": [
-        { "name": "Bite", "skill": 35, "dmg": "1D8", "sr": "8", "addDB": false },
-        { "name": "Kick", "skill": 50, "dmg": "1D8", "sr": "8", "addDB": true },
-        { "name": "Rear and Plunge", "skill": 35, "dmg": "2D8", "sr": "8", "addDB": true }
+        {
+          "name": "Bite",
+          "skill": 35,
+          "dmg": "1D8",
+          "sr": "8",
+          "addDB": false
+        },
+        {
+          "name": "Kick",
+          "skill": 50,
+          "dmg": "1D8",
+          "sr": "8",
+          "addDB": true
+        },
+        {
+          "name": "Rear and Plunge",
+          "skill": 35,
+          "dmg": "2D8",
+          "sr": "8",
+          "addDB": true
+        }
       ],
       "skills": [
-        { "name": "Climb", "value": 35 },
-        { "name": "Dodge", "value": 25 },
-        { "name": "Listen", "value": 35 },
-        { "name": "Scent", "value": 20 }
+        {
+          "name": "Climb",
+          "value": 35
+        },
+        {
+          "name": "Dodge",
+          "value": 25
+        },
+        {
+          "name": "Listen",
+          "value": 35
+        },
+        {
+          "name": "Scent",
+          "value": 20
+        }
       ],
       "hitLocations": [
-        { "key": "rhl", "name": "Right Hind Leg", "range": "01-02", "ap": 2, "hp": 7, "dmg": 0 },
-        { "key": "lhl", "name": "Left Hind Leg", "range": "03-04", "ap": 2, "hp": 7, "dmg": 0 },
-        { "key": "hq", "name": "Hindquarters", "range": "05-07", "ap": 2, "hp": 9, "dmg": 0 },
-        { "key": "fq", "name": "Forequarters", "range": "08-10", "ap": 2, "hp": 9, "dmg": 0 },
-        { "key": "rfl", "name": "Right Foreleg", "range": "11-13", "ap": 2, "hp": 7, "dmg": 0 },
-        { "key": "lfl", "name": "Left Foreleg", "range": "14-16", "ap": 2, "hp": 7, "dmg": 0 },
-        { "key": "head", "name": "Head", "range": "17-20", "ap": 2, "hp": 8, "dmg": 0 }
+        {
+          "key": "rhl",
+          "name": "Right Hind Leg",
+          "range": "01-02",
+          "ap": 2,
+          "hp": 7,
+          "dmg": 0
+        },
+        {
+          "key": "lhl",
+          "name": "Left Hind Leg",
+          "range": "03-04",
+          "ap": 2,
+          "hp": 7,
+          "dmg": 0
+        },
+        {
+          "key": "hq",
+          "name": "Hindquarters",
+          "range": "05-07",
+          "ap": 2,
+          "hp": 9,
+          "dmg": 0
+        },
+        {
+          "key": "fq",
+          "name": "Forequarters",
+          "range": "08-10",
+          "ap": 2,
+          "hp": 9,
+          "dmg": 0
+        },
+        {
+          "key": "rfl",
+          "name": "Right Foreleg",
+          "range": "11-13",
+          "ap": 2,
+          "hp": 7,
+          "dmg": 0
+        },
+        {
+          "key": "lfl",
+          "name": "Left Foreleg",
+          "range": "14-16",
+          "ap": 2,
+          "hp": 7,
+          "dmg": 0
+        },
+        {
+          "key": "head",
+          "name": "Head",
+          "range": "17-20",
+          "ap": 2,
+          "hp": 8,
+          "dmg": 0
+        }
       ],
-      "notes": "Armor: hide (AP 2).\nCan bite and kick one or two foes at the same time, or rear and plunge against one foe.\nWhen Vishi charges with his lance, he uses the llama's +4D6 damage bonus instead of his own." }
+      "notes": "Armor: hide (AP 2).\nCan bite and kick one or two foes at the same time, or rear and plunge against one foe.\nWhen Vishi charges with his lance, he uses the llama's +4D6 damage bonus instead of his own."
+    }
   ],
   "background": "A Rider of the Blue Llama clan, with the shaved head, queue and heavy tattoos of the High Llama Tribe. Nearly killed by spirits during his initiation, then apprenticed to the shaman Sabera Spiritrider. Witnessed the summoning of the demigod Jaldon Goldentooth and swore loyalty to the White Bull. Killed a kinsman who opposed allying with Argrath, which earned him the nickname Kinslayer. Helped liberate Pavis, befriended Vasana, and came back to Dragon Pass with her. Intensely loyal to Argrath.",
-  "notes": ""
+  "notes": "",
+  "armor": []
 }

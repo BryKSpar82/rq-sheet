@@ -9,127 +9,577 @@
   "gender": "Female",
   "reputation": 26,
   "ransom": "1,000 L",
-  "characteristics": { "STR": 11, "CON": 12, "SIZ": 15, "DEX": 15, "INT": 16, "POW": 15, "CHA": 17 },
-  "attributes": { "hp": 13, "mp": 25, "mpCur": 25, "db": "+1D4", "scd": "1D6+1", "heal": 2, "dexSR": 2, "sizSR": 1, "move": 8 },
+  "characteristics": {
+    "STR": 11,
+    "CON": 12,
+    "SIZ": 15,
+    "DEX": 15,
+    "INT": 16,
+    "POW": 15,
+    "CHA": 17
+  },
+  "attributes": {
+    "hp": 13,
+    "mp": 25,
+    "mpCur": 25,
+    "db": "+1D4",
+    "scd": "1D6+1",
+    "heal": 2,
+    "dexSR": 2,
+    "sizSR": 1,
+    "move": 8
+  },
   "otherDamage": 0,
   "runes": {
-    "elemental": { "Darkness": 40, "Water": 0, "Earth": 90, "Air": 30, "Fire": 0, "Moon": 0 },
-    "power": { "Fertility": 85, "Death": 15, "Harmony": 50, "Disorder": 50, "Truth": 50, "Illusion": 50, "Stasis": 50, "Movement": 50 },
-    "form": { "Man": 15, "Beast": 85 }
+    "elemental": {
+      "Darkness": 40,
+      "Water": 0,
+      "Earth": 90,
+      "Air": 30,
+      "Fire": 0,
+      "Moon": 0
+    },
+    "power": {
+      "Fertility": 85,
+      "Death": 15,
+      "Harmony": 50,
+      "Disorder": 50,
+      "Truth": 50,
+      "Illusion": 50,
+      "Stasis": 50,
+      "Movement": 50
+    },
+    "form": {
+      "Man": 15,
+      "Beast": 85
+    }
   },
   "passions": [
-    { "name": "Devotion (Ernalda)", "value": 80, "check": false },
-    { "name": "Hate (Lunar Empire)", "value": 60, "check": false },
-    { "name": "Love (Family)", "value": 70, "check": false },
-    { "name": "Loyalty (Argrath)", "value": 60, "check": false },
-    { "name": "Loyalty (Colymar Tribe)", "value": 70, "check": false },
-    { "name": "Loyalty (Ernaldori Clan)", "value": 70, "check": false },
-    { "name": "Loyalty (Feathered Horse Queen)", "value": 60, "check": false },
-    { "name": "Loyalty (Queen Samastina)", "value": 60, "check": false },
-    { "name": "Loyalty (Sartar)", "value": 60, "check": false }
+    {
+      "name": "Devotion (Ernalda)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Hate (Lunar Empire)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Love (Family)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Argrath)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Colymar Tribe)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Ernaldori Clan)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Feathered Horse Queen)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Queen Samastina)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Sartar)",
+      "value": 60,
+      "check": false
+    }
   ],
   "hitLocations": [
-    { "key": "rleg", "name": "Right Leg", "range": "01-04", "ap": 0, "hp": 4, "dmg": 0 },
-    { "key": "lleg", "name": "Left Leg", "range": "05-08", "ap": 0, "hp": 4, "dmg": 0 },
-    { "key": "abd", "name": "Abdomen", "range": "09-11", "ap": 0, "hp": 4, "dmg": 0 },
-    { "key": "chest", "name": "Chest", "range": "12", "ap": 0, "hp": 5, "dmg": 0 },
-    { "key": "rarm", "name": "Right Arm", "range": "13-15", "ap": 0, "hp": 3, "dmg": 0 },
-    { "key": "larm", "name": "Left Arm", "range": "16-18", "ap": 0, "hp": 3, "dmg": 0 },
-    { "key": "head", "name": "Head", "range": "19-20", "ap": 0, "hp": 4, "dmg": 0 }
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 0,
+      "hp": 3,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 0,
+      "hp": 3,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    }
   ],
   "weapons": [
-    { "name": "Dagger", "skill": 35, "dmg": "1D4+2", "sr": "7", "hp": 6, "addDB": true },
-    { "name": "Battle Axe", "skill": 55, "dmg": "1D8+2", "sr": "6", "hp": 8, "addDB": true },
-    { "name": "Medium Shield", "skill": 65, "dmg": "1D4", "sr": "7", "hp": 12, "addDB": true },
-    { "name": "Composite Bow", "skill": 45, "dmg": "1D8+1", "sr": "S/MR", "hp": 7, "addDB": false },
-    { "name": "Spirit Combat", "skill": 70, "dmg": "1D6+1", "sr": "12", "hp": 0, "addDB": false }
+    {
+      "name": "Dagger",
+      "skill": 35,
+      "dmg": "1D4+2",
+      "sr": "7",
+      "hp": 6,
+      "addDB": true
+    },
+    {
+      "name": "Battle Axe",
+      "skill": 55,
+      "dmg": "1D8+2",
+      "sr": "6",
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 65,
+      "dmg": "1D4",
+      "sr": "7",
+      "hp": 12,
+      "addDB": true
+    },
+    {
+      "name": "Composite Bow",
+      "skill": 45,
+      "dmg": "1D8+1",
+      "sr": "S/MR",
+      "hp": 7,
+      "addDB": false
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 70,
+      "dmg": "1D6+1",
+      "sr": "12",
+      "hp": 0,
+      "addDB": false
+    }
   ],
   "skills": [
-    { "cat": "Agility", "mod": 5, "list": [
-      { "name": "Dodge", "value": 35, "check": false },
-      { "name": "Swim", "value": 40, "check": false } ] },
-    { "cat": "Communication", "mod": 10, "list": [
-      { "name": "Dance", "value": 65, "check": false },
-      { "name": "Orate", "value": 60, "check": false },
-      { "name": "Sing", "value": 70, "check": false },
-      { "name": "Speak Earthtongue", "value": 30, "check": false },
-      { "name": "Speak Esrolian", "value": 30, "check": false },
-      { "name": "Speak Heortling", "value": 60, "check": false },
-      { "name": "Speak Old Pavic", "value": 12, "check": false },
-      { "name": "Speak Tarshite", "value": 12, "check": false },
-      { "name": "Speak Tradetalk", "value": 20, "check": false } ] },
-    { "cat": "Knowledge", "mod": 5, "list": [
-      { "name": "Battle", "value": 35, "check": false },
-      { "name": "Cult Lore (Ernalda)", "value": 40, "check": false },
-      { "name": "Customs (Heortling)", "value": 30, "check": false },
-      { "name": "Farm", "value": 30, "check": false },
-      { "name": "First Aid", "value": 50, "check": false },
-      { "name": "Herd", "value": 20, "check": false },
-      { "name": "Homeland Lore (Sartar)", "value": 35, "check": false },
-      { "name": "Manage Household", "value": 35, "check": false },
-      { "name": "Plant Lore", "value": 25, "check": false },
-      { "name": "Read/Write Theyalan", "value": 10, "check": false } ] },
-    { "cat": "Magic", "mod": 10, "list": [
-      { "name": "Meditate", "value": 35, "check": false },
-      { "name": "Spirit Combat", "value": 70, "check": false },
-      { "name": "Worship (Ernalda)", "value": 70, "check": false } ] },
-    { "cat": "Manipulation", "mod": 10, "list": [
-      { "name": "1H Axe", "value": 55, "check": false },
-      { "name": "Dagger", "value": 35, "check": false },
-      { "name": "Composite Bow", "value": 45, "check": false },
-      { "name": "Medium Shield", "value": 65, "check": false } ] },
-    { "cat": "Perception", "mod": 5, "list": [
-      { "name": "Insight (Human)", "value": 35, "check": false },
-      { "name": "Listen", "value": 30, "check": false },
-      { "name": "Scan", "value": 30, "check": false },
-      { "name": "Search", "value": 30, "check": false },
-      { "name": "Track", "value": 10, "check": false } ] },
-    { "cat": "Stealth", "mod": 5, "list": [
-      { "name": "Hide", "value": 15, "check": false },
-      { "name": "Move Quietly", "value": 15, "check": false } ] }
+    {
+      "cat": "Agility",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Swim",
+          "value": 40,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Dance",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Orate",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Sing",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Speak Earthtongue",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Esrolian",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Speak Old Pavic",
+          "value": 12,
+          "check": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 12,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 20,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Battle",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Ernalda)",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Customs (Heortling)",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Sartar)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Manage Household",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Plant Lore",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Read/Write Theyalan",
+          "value": 10,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Worship (Ernalda)",
+          "value": 70,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 10,
+      "list": [
+        {
+          "name": "1H Axe",
+          "value": 55,
+          "check": false
+        },
+        {
+          "name": "Dagger",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Composite Bow",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Medium Shield",
+          "value": 65,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Insight (Human)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Listen",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Track",
+          "value": 10,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 15,
+          "check": false
+        }
+      ]
+    }
   ],
   "spiritMagic": [
-    { "name": "Befuddle", "pts": 2, "notes": "" },
-    { "name": "Heal", "pts": 3, "notes": "Variable, 1–3 points" }
+    {
+      "name": "Befuddle",
+      "pts": 2,
+      "notes": ""
+    },
+    {
+      "name": "Heal",
+      "pts": 3,
+      "notes": "Variable, 1–3 points"
+    }
   ],
   "cults": [
-    { "name": "Ernalda", "rank": "Initiate", "rp": 4, "rpCur": 4,
+    {
+      "name": "Ernalda",
+      "rank": "Initiate",
+      "rp": 4,
+      "rpCur": 4,
       "spells": [
-        { "name": "Charisma", "pts": "1", "rune": "Fertility" },
-        { "name": "Heal Body", "pts": "3", "rune": "Earth" },
-        { "name": "Inviolable", "pts": "1", "rune": "Earth" },
-        { "name": "Summon Earth Elemental", "pts": "1-3", "rune": "Earth" },
-        { "name": "Command Cult Spirit", "pts": "2", "rune": "Earth" },
-        { "name": "Dismiss Magic", "pts": "1+", "rune": "Earth" },
-        { "name": "Divination", "pts": "1+", "rune": "Earth" },
-        { "name": "Extension", "pts": "1+", "rune": "Earth" },
-        { "name": "Find Enemy", "pts": "1", "rune": "Earth" },
-        { "name": "Heal Wound", "pts": "1", "rune": "Earth" },
-        { "name": "Multispell", "pts": "1+", "rune": "Earth" },
-        { "name": "Sanctify", "pts": "1+", "rune": "Earth" },
-        { "name": "Soul Sight", "pts": "1", "rune": "Earth" },
-        { "name": "Spirit Block", "pts": "1+", "rune": "Earth" },
-        { "name": "Summon Cult Spirit", "pts": "1-3", "rune": "Earth" },
-        { "name": "Warding", "pts": "1+", "rune": "Earth" }
+        {
+          "name": "Charisma",
+          "pts": "1",
+          "rune": "Fertility"
+        },
+        {
+          "name": "Heal Body",
+          "pts": "3",
+          "rune": "Earth"
+        },
+        {
+          "name": "Inviolable",
+          "pts": "1",
+          "rune": "Earth"
+        },
+        {
+          "name": "Summon Earth Elemental",
+          "pts": "1-3",
+          "rune": "Earth"
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": "Earth"
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1+",
+          "rune": "Earth"
+        },
+        {
+          "name": "Divination",
+          "pts": "1+",
+          "rune": "Earth"
+        },
+        {
+          "name": "Extension",
+          "pts": "1+",
+          "rune": "Earth"
+        },
+        {
+          "name": "Find Enemy",
+          "pts": "1",
+          "rune": "Earth"
+        },
+        {
+          "name": "Heal Wound",
+          "pts": "1",
+          "rune": "Earth"
+        },
+        {
+          "name": "Multispell",
+          "pts": "1+",
+          "rune": "Earth"
+        },
+        {
+          "name": "Sanctify",
+          "pts": "1+",
+          "rune": "Earth"
+        },
+        {
+          "name": "Soul Sight",
+          "pts": "1",
+          "rune": "Earth"
+        },
+        {
+          "name": "Spirit Block",
+          "pts": "1+",
+          "rune": "Earth"
+        },
+        {
+          "name": "Summon Cult Spirit",
+          "pts": "1-3",
+          "rune": "Earth"
+        },
+        {
+          "name": "Warding",
+          "pts": "1+",
+          "rune": "Earth"
+        }
       ],
-      "notes": "Cult Runes: Earth, Fertility, Harmony. Most spells roll the Earth Rune (her highest cult Rune).\nCharisma rolls Fertility (85%), one of the Runes listed for it.\nCharisma, Heal Body, Inviolable and Summon Earth Elemental are cult spells; the rest are common Rune magic.\nSummoning and commanding a Medium Earth Elemental uses all her Rune points." }
+      "notes": "Cult Runes: Earth, Fertility, Harmony. Most spells roll the Earth Rune (her highest cult Rune).\nCharisma rolls Fertility (85%), one of the Runes listed for it.\nCharisma, Heal Body, Inviolable and Summon Earth Elemental are cult spells; the rest are common Rune magic.\nSummoning and commanding a Medium Earth Elemental uses all her Rune points."
+    }
   ],
   "magicNotes": "Magic Points 25 = 15 (POW) + 10-point magic point storage crystal.",
   "wealth": "160 L, plus 1,050 L in jewelry, vessels and luxury goods",
   "gear": [
-    { "name": "Esrolian bodice and dress", "qty": 1, "enc": 0, "notes": "Worn as armor (AP 0)" },
-    { "name": "Magic point storage crystal", "qty": 1, "enc": 0, "notes": "Holds 10 MP" },
-    { "name": "Jewelry, vessels and luxury goods", "qty": 1, "enc": 0, "notes": "Worth 1,050 L; gifts from Queen Samastina" }
+    {
+      "name": "Magic point storage crystal",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Holds 10 MP",
+      "cat": "magic"
+    },
+    {
+      "name": "Jewelry, vessels and luxury goods",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Worth 1,050 L; gifts from Queen Samastina",
+      "cat": "everyday"
+    }
   ],
   "companions": [
-    { "name": "Earth Elemental (Medium)", "kind": "Summoned with Summon Earth Elemental (2 Rune points)",
-      "characteristics": { "STR": 19, "POW": 17 },
-      "attributes": { "hp": 19, "move": 3, "sr": "", "mp": "", "db": "+1D6", "heal": "" },
+    {
+      "name": "Earth Elemental (Medium)",
+      "kind": "Summoned with Summon Earth Elemental (2 Rune points)",
+      "characteristics": {
+        "STR": 19,
+        "POW": 17
+      },
+      "attributes": {
+        "hp": 19,
+        "move": 3,
+        "sr": "",
+        "mp": "",
+        "db": "+1D6",
+        "heal": ""
+      },
       "otherDamage": 0,
       "attacks": [],
       "hitLocations": [],
-      "notes": "Volume 3 m³. Only exists while summoned; no hit locations, just total HP.\nAbilities: shapes earth (tunnels, pits, ridges), finds buried objects, buries or carries things up to its SIZ, and can carry willing people through the soil.\nAttack: engulfs a foe in a pit. A Medium elemental swallows a victim up to the neck (hit locations 1–18), then closes the pit, doing its damage bonus to each engulfed location. Works only in dirt or rocky soil, once per area. The victim breaks free with a STR vs STR resistance roll.\n\nOther sizes:\nSmall (1 Rune point): STR 10, POW 11, HP 10, no damage bonus, Move 3, 1 m³. Engulfs the legs (locations 1–8).\nLarge (3 Rune points): STR 29, POW 20, HP 29, +3D6 damage bonus, Move 3, 10 m³. Swallows the victim completely." }
+      "notes": "Volume 3 m³. Only exists while summoned; no hit locations, just total HP.\nAbilities: shapes earth (tunnels, pits, ridges), finds buried objects, buries or carries things up to its SIZ, and can carry willing people through the soil.\nAttack: engulfs a foe in a pit. A Medium elemental swallows a victim up to the neck (hit locations 1–18), then closes the pit, doing its damage bonus to each engulfed location. Works only in dirt or rocky soil, once per area. The victim breaks free with a STR vs STR resistance roll.\n\nOther sizes:\nSmall (1 Rune point): STR 10, POW 11, HP 10, no damage bonus, Move 3, 1 m³. Engulfs the legs (locations 1–8).\nLarge (3 Rune points): STR 29, POW 20, HP 29, +3D6 damage bonus, Move 3, 10 m³. Swallows the victim completely."
+    }
   ],
   "background": "Vasana's half-sister: same mother, Vareena, a priestess of Ernalda, but a different father. Went with Vasana to Nochet and won the favor of Queen Samastina. Was at the Battle of Pennel Ford, helped Argrath summon Jaldon, and helped acclaim Kallyr Starbrow as Prince. Helpful and generous to friends, ruthless to enemies.",
-  "notes": ""
+  "notes": "",
+  "armor": [
+    {
+      "name": "Esrolian bodice and dress",
+      "ap": 0,
+      "enc": 0,
+      "covers": [
+        "Right Leg",
+        "Left Leg",
+        "Abdomen",
+        "Chest",
+        "Right Arm",
+        "Left Arm",
+        "Head"
+      ],
+      "notes": "Clothing only"
+    }
+  ]
 }

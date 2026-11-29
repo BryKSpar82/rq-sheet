@@ -515,40 +515,18 @@
   "wealth": "20 L",
   "gear": [
     {
-      "name": "Bronze disk plate cuirass",
-      "qty": 1,
-      "enc": 0,
-      "notes": ""
-    },
-    {
-      "name": "Bronze greaves and vambraces",
-      "qty": 1,
-      "enc": 0,
-      "notes": ""
-    },
-    {
-      "name": "Studded leather skirt",
-      "qty": 1,
-      "enc": 0,
-      "notes": ""
-    },
-    {
-      "name": "Closed helm",
-      "qty": 1,
-      "enc": 0,
-      "notes": "Armor gives −15% Move Quietly while worn"
-    },
-    {
       "name": "Magic point storage crystal",
       "qty": 1,
       "enc": 0,
-      "notes": "Holds 10 MP"
+      "notes": "Holds 10 MP",
+      "cat": "magic"
     },
     {
       "name": "Bronze image of Orlanth",
       "qty": 1,
       "enc": 0,
-      "notes": "+10% Worship (Orlanth)"
+      "notes": "+10% Worship (Orlanth)",
+      "cat": "magic"
     }
   ],
   "companions": [
@@ -650,5 +628,46 @@
     }
   ],
   "background": "Daughter of Farnan, a hero of Starbrow's Rebellion who was killed by the Crimson Bat. Sworn to avenge him against the Lunar Empire; follows Argrath. Carries a bad scar across one side of her face from the Second Battle of Moonbroth, and has returned to her mother's farm to recover.",
-  "notes": ""
+  "notes": "",
+  "armor": [
+    {
+      "name": "Bronze disk plate cuirass",
+      "ap": 5,
+      "enc": 0,
+      "covers": [
+        "Chest"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Bronze greaves and vambraces",
+      "ap": 6,
+      "enc": 0,
+      "covers": [
+        "Right Leg",
+        "Left Leg",
+        "Right Arm",
+        "Left Arm"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Studded leather skirt",
+      "ap": 3,
+      "enc": 0,
+      "covers": [
+        "Abdomen"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Closed helm",
+      "ap": 5,
+      "enc": 0,
+      "covers": [
+        "Head"
+      ],
+      "notes": "Armor gives −15% Move Quietly while worn"
+    }
+  ]
 }
