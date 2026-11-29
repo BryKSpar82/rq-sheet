@@ -11,7 +11,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Renders target unable to attack, can be misdirected to attack allies",
+    "desc": "Win a POW vs. POW roll and the target can't attack or raise the alarm, though it still defends. It treats whoever attacks it as the enemy; it shakes off the spell by rolling over its INT×5.",
     "cost": "250 L",
     "kind": "spirit"
   },
@@ -21,7 +21,7 @@
     "points": "1",
     "range": "Ritual (Enchantment)",
     "limits": "Passive",
-    "desc": "Create magical item that can hold spirit or otherworld creature",
+    "desc": "Ritual: enchants an item so it can hold a bound spirit or other otherworld creature.",
     "cost": "30 L",
     "notes": "Ranged = 50 meters",
     "kind": "spirit"
@@ -33,7 +33,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Chance to hit +5% and +1 damage per MP applied to bladed weapon",
+    "desc": "Cutting or stabbing weapon gets +5% to hit and +1 damage per point; the extra damage is magical. Doesn't stack with Bludgeon or Fireblade.",
     "cost": "50 L per point",
     "notes": "Temporal = 2 mins (10 melee rounds)",
     "kind": "spirit",
@@ -46,7 +46,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Chance to hit +5% and +1 damage per MP applied to blunt weapon",
+    "desc": "Crushing weapon gets +5% to hit and +1 damage per point; the extra damage is magical. Doesn't stack with Bladesharp or Fireblade.",
     "cost": "50 L per point",
     "notes": "Passive = Once Cast no need to concentrate.",
     "kind": "spirit",
@@ -69,7 +69,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Mix",
-    "desc": "Entity may be controlled by caster after success in Spirit Combat",
+    "desc": "After you drive a creature's magic points to 0 in spirit combat, it must obey your commands for the duration (line of sight). One version per kind of entity; a shaman's tool.",
     "cost": "50-150 L",
     "kind": "spirit"
   },
@@ -80,7 +80,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Increases target's DEX by 3",
+    "desc": "+3 DEX: strike rank 1 better and +5% to Agility, Manipulation (including weapons) and Stealth skills.",
     "cost": "125 L",
     "kind": "spirit"
   },
@@ -91,7 +91,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Protects target against future magic cast against it.",
+    "desc": "Shields the target from incoming spells: weaker ones (by 2+ points) are stopped, equal ones cancel out, stronger ones break through. Half as effective against Rune magic.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -103,7 +103,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Creates wall of darkness 10 square meters in area and 10cm thick, can be moved",
+    "desc": "An opaque wall of darkness, 10 m² and 10 cm thick, that you can reshape and move 3 m per round. Blocks sight and light, not other senses.",
     "cost": "200 L",
     "kind": "spirit"
   },
@@ -114,7 +114,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Target loses all faith to achieve goals, attacks at half (or not at all) and surrenders or flees vs superior odds",
+    "desc": "Win a POW vs. POW roll and the target loses heart: attacks at half chance, uses only defensive or healing magic, and flees or surrenders against bad odds. Cancels Fanaticism.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -124,7 +124,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detects substances, detected substance visibly glows. Blocked by thick barriers",
+    "desc": "Finds a chosen substance nearby and makes it glow. Each substance is its own version; blocked by thick barriers.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -134,7 +134,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detect any being intending harm to caster, blocked by thick barriers",
+    "desc": "Gives the direction and distance of anyone meaning you harm, or of one person you concentrate on. Blocked by a meter or more of stone, metal or earth.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -144,7 +144,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detect existence of human sized life, and larger sized life. Blocked by thick barriers",
+    "desc": "Senses living things and their direction and distance, telling human-sized from large (SIZ 22+). Misses tiny creatures; blocked by a meter of stone, metal or earth.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -154,7 +154,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detects enchantments and magically potent objects. Causes objects to glow visibly to everyone. Blocked by thick barriers",
+    "desc": "Finds enchantments and magical objects nearby and makes them glow for everyone to see. Blocked by thick barriers.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -164,7 +164,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detects Spirits, blocked by thick barriers",
+    "desc": "Reveals spirits nearby. Blocked by thick barriers.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -174,7 +174,7 @@
     "points": "2",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detects intended trap, causes area to visibly glow. Blocked by thick barriers",
+    "desc": "Reveals a deliberately set trap by making its area glow. Blocked by thick barriers.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -184,7 +184,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Detects undead, blocked by thick barriers",
+    "desc": "Reveals undead nearby. Blocked by thick barriers.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -204,7 +204,7 @@
     "points": "Variable",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Dispels magic depending on MP invested",
+    "desc": "Knocks down other magic; the more points you put in, the stronger the spells it can remove.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -215,7 +215,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Deals 1D3 damage to random hit location",
+    "desc": "Tears 1D3 damage into a random hit location of the target.",
     "cost": "50 L",
     "kind": "spirit"
   },
@@ -225,7 +225,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Draws spirit away to attack the caster",
+    "desc": "Lures a hostile spirit away from its target so it attacks you instead.",
     "cost": "75 L",
     "kind": "spirit"
   },
@@ -241,7 +241,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Chance to hit -5% and -1 damage per mp applied to targetted sharp or blunt weapon",
+    "desc": "Weakens an enemy weapon: −5% to hit and −1 damage per point. Can cancel out Bladesharp's extra damage.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -257,7 +257,7 @@
     "points": "Variable",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Puts out flames and cools hot materials",
+    "desc": "Puts out fires and cools hot things; bigger fires take more points.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -269,7 +269,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Increases target's to hit by half skill again, may not parry and dodge is halved",
+    "desc": "Target attacks at half again its normal chance, but can't parry and dodges at half. Cancels Demoralize.",
     "cost": "100 L",
     "kind": "spirit"
   },
@@ -280,7 +280,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Telescopic vision",
+    "desc": "Lets the target see distant things as if through a telescope; more points give more magnification.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -302,7 +302,7 @@
     "range": "Touch",
     "duration": "Instant",
     "limits": "Passive",
-    "desc": "Creates missile of fire dealing 3D6 damage, must be cast on arrow or rock",
+    "desc": "Turns an arrow or sling stone into a fiery missile that does 3D6 damage.",
     "cost": "250 L",
     "kind": "spirit"
   },
@@ -313,7 +313,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Active",
-    "desc": "Cast on any edged weapon or spear, replaces normal damage with 3D6",
+    "desc": "An edged weapon or spear bursts into flame and does 3D6 instead of its normal damage. Doesn't stack with Bladesharp or Bludgeon.",
     "cost": "400 L",
     "kind": "spirit"
   },
@@ -324,7 +324,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Increases CHA by 8",
+    "desc": "Boosts the target's CHA by 8.",
     "cost": "100 L",
     "kind": "spirit"
   },
@@ -335,7 +335,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Creates 5-cm-squared glob of glue, variable strength",
+    "desc": "Creates a 5 cm blob of glue; each point makes it harder to pull apart.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -346,7 +346,7 @@
     "points": "Variable",
     "range": "Touch",
     "duration": "Instant",
-    "desc": "Heals damage per MP spent, 6 point spell may restore severed limb",
+    "desc": "Restores hit points to a wounded location, more with each point; a 6-point Heal can even restore a severed limb.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -367,7 +367,7 @@
     "points": "1",
     "range": "Ranged",
     "duration": "Instant",
-    "desc": "Ignite burnable material",
+    "desc": "Sets a flammable object alight.",
     "cost": "50 L",
     "kind": "spirit"
   },
@@ -383,7 +383,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "As Bladesharp/Bludgeon for unarmed attacks",
+    "desc": "Like Bladesharp, but for fists and natural weapons: +5% to hit and +1 damage per point.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -400,7 +400,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Illuminates flat surface, usually a shield",
+    "desc": "Makes a flat surface, usually a shield, glow and light the area around it.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -411,7 +411,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Creates a point of light on an object that may be read by",
+    "desc": "Makes a spot on an object glow brightly enough to read by.",
     "cost": "50 L",
     "kind": "spirit"
   },
@@ -427,7 +427,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "As Darkwall, but one side may be seen through",
+    "desc": "Like Darkwall, but a wall of light that can be seen through from one side. Cancels Darkwall where they overlap.",
     "cost": "300 L",
     "kind": "spirit"
   },
@@ -437,7 +437,7 @@
     "points": "1",
     "range": "Ritual (Enchantment)",
     "limits": "Passive",
-    "desc": "Create enchanted items that can store magic points",
+    "desc": "Ritual: makes an item that stores magic points to draw on later.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -448,7 +448,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Doubles movement rate of target and lowers their SR by 1",
+    "desc": "Doubles the target's movement and improves their strike rank by 1.",
     "cost": "50 L",
     "kind": "spirit"
   },
@@ -459,7 +459,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Creates additional missile at the instant a ranged attack is launched/fired",
+    "desc": "Each point adds an extra magical missile to the one you shoot or throw.",
     "cost": "100 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -476,7 +476,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "As Bladesharp except applied to shield. Also allows +5% to parry per MP",
+    "desc": "Bladesharp for defense: a shield or parrying weapon gets +5% to parry per point.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -498,7 +498,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Extra point of armour per MP",
+    "desc": "Adds 1 point of magical armor to every hit location per point.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -509,7 +509,7 @@
     "points": "Variable",
     "range": "Touch",
     "duration": "Instant",
-    "desc": "Fixes broken items, leaves a scar",
+    "desc": "Mends a broken item, leaving a visible scar; bigger breaks take more points.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -521,7 +521,7 @@
     "range": "Self",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Allows user to see through water as if it was air",
+    "desc": "Lets you see through water as clearly as through air.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -537,7 +537,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Target can see auras, giving indication of POW",
+    "desc": "Shows the auras of beings, giving a sense of how strong their POW is.",
     "cost": "100 L",
     "kind": "spirit"
   },
@@ -553,7 +553,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Causes target to become blurred, causing -5% chance to hit",
+    "desc": "Blurs the target's outline: attacks against them get −5% per point.",
     "cost": "75 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -565,7 +565,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Target's movements become silenced",
+    "desc": "Muffles the target's movements so they make no sound.",
     "cost": "50 L",
     "kind": "spirit"
   },
@@ -575,7 +575,7 @@
     "points": "3",
     "range": "Ranged",
     "duration": "Temporal",
-    "desc": "Target falls into deep sleep",
+    "desc": "Puts the target into a deep sleep.",
     "cost": "300 L",
     "kind": "spirit"
   },
@@ -586,7 +586,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Spell halves movement rate of target, +1 to SR",
+    "desc": "Halves the target's movement and worsens their strike rank by 1.",
     "cost": "50 L",
     "kind": "spirit"
   },
@@ -602,7 +602,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "+15% attack and +3 damage when applied to missile",
+    "desc": "A thrown or fired missile gets +15% to hit and +3 damage.",
     "cost": "75 L",
     "kind": "spirit"
   },
@@ -612,7 +612,7 @@
     "points": "1",
     "range": "Ritual (Enchantment)",
     "limits": "Passive",
-    "desc": "Creates item capable of casting spells with user's MP",
+    "desc": "Ritual: makes an item that holds a spell, which its user can cast with their own magic points.",
     "cost": "30 L",
     "kind": "spirit"
   },
@@ -628,7 +628,7 @@
     "range": "Ranged",
     "duration": "Permanent",
     "limits": "Passive",
-    "desc": "Bind spirits into magical objects or animals (familiars)",
+    "desc": "Binds a spirit into an object or an animal (a familiar).",
     "cost": "150 L",
     "kind": "spirit"
   },
@@ -644,7 +644,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Absorbs damage in Spirit Combat",
+    "desc": "Protects against spirit combat by soaking up spirit damage; more points, more protection.",
     "cost": "50 L per point",
     "kind": "spirit",
     "variable": "Yes"
@@ -656,7 +656,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Increases STR by 8",
+    "desc": "Boosts the target's STR by 8.",
     "cost": "100 L",
     "kind": "spirit"
   },
@@ -666,7 +666,7 @@
     "points": "Variable",
     "range": "Ritual",
     "limits": "Active",
-    "desc": "Summons entity, not under caster's control",
+    "desc": "Ritual: calls a specific kind of spirit or creature, which comes but isn't under your control.",
     "cost": "Variable",
     "kind": "spirit",
     "variable": "Yes"
@@ -688,7 +688,7 @@
     "range": "Touch",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Increases Con by 3",
+    "desc": "Boosts the target's CON by 3.",
     "cost": "100 L",
     "kind": "spirit"
   },
@@ -699,7 +699,7 @@
     "range": "Ranged",
     "duration": "Temporal",
     "limits": "Passive",
-    "desc": "Transfers spirit to middle world, making it visible",
+    "desc": "Pulls a spirit into the Middle World so everyone can see it.",
     "cost": "100 L",
     "kind": "spirit"
   },
