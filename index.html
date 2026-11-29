@@ -1172,21 +1172,24 @@ function spellInfo(sel){
   const L = App.lib[sel.lib] || {};   // library-only spell
   return {name:L.name||sel.lib, pts:L.points||"", kind:(L.kind==="rune"?"Rune magic":"Spirit magic")+" · not on this character", chance:null, libOnly:true};
 }
-function obsidianLink(name){
-  const v = App.cfg.obsVault, f = (App.cfg.obsFolder||"").replace(/^\/+|\/+$/g,"");
-  if(!v) return "";
-  return `obsidian://open?vault=${encodeURIComponent(v)}&file=${encodeURIComponent((f?f+"/":"")+name)}`;
+const KIND_FOLDER = {spirit:"Spirit Magic", rune:"Rune Magic", sorcery:"Sorcery"};
+function obsidianPath(name, L){
+  const f = (App.cfg.obsFolder||"").replace(/^\/+|\/+$/g,"");
+  return [f, KIND_FOLDER[(L&&L.kind)||"spirit"]||"Spirit Magic", name.replace(/[\\/:*?"<>|]/g,"-")].filter(Boolean).join("/");
+}
+function obsidianLink(name, L){
+  const v = App.cfg.obsVault; if(!v) return "";
+  return `obsidian://open?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(obsidianPath(name, L))}`;
 }
 function obsidianNewLink(name, L){
   const v = App.cfg.obsVault, f = (App.cfg.obsFolder||"").replace(/^\/+|\/+$/g,"");
   if(!v) return "";
   const q = x => '"' + String(x).replace(/"/g,'\\"') + '"';
-  const kind = L.kind==="rune" ? "Rune magic" : "Spirit magic";
+  const kind = ({rune:"Rune magic", sorcery:"Sorcery"})[L.kind] || "Spirit magic";
   const props = [["kind",kind], ...["points","range","duration","limits","stackable","cost","page"].filter(k=>L[k]).map(k=>[k,L[k]])];
-  const md = ["---", ...props.map(([k,x])=>`${k}: ${q(x)}`), `tags: [spell, ${L.kind==="rune"?"rune-magic":"spirit-magic"}]`, "---", `# ${name}`, "",
+  const md = ["---", ...props.map(([k,x])=>`${k}: ${q(x)}`), `tags: [spell, ${({rune:"rune-magic", sorcery:"sorcery"})[L.kind]||"spirit-magic"}]`, "---", `# ${name}`, "",
     ...(L.desc?[`> ${L.desc}`,""]:[]), "## Rulebook text", "", "_Paste the rulebook text here._", "", ...(L.notes?["## Notes","",L.notes,""]:[])].join("\n");
-  const file = (f?f+"/":"") + name.replace(/[\\/:*?"<>|]/g,"-");
-  return `obsidian://new?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(file)}&content=${encodeURIComponent(md)}`;
+  return `obsidian://new?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(obsidianPath(name, L))}&content=${encodeURIComponent(md)}`;
 }
 function spellSheet(sel){
   return () => {
@@ -1196,14 +1199,14 @@ function spellSheet(sel){
     const lf = (f, label, ph) => `<div class="fld"><label>${label}</label><input type="text" data-lib="${esc(key)}.${f}" value="${esc(L[f]||"")}" placeholder="${esc(ph||"")}"></div>`;
     const spend = isSpirit ? num(s.pts) + boost : (parseInt(s.pts)||1);
     const facts = [L.points||s.pts ? `${esc(L.points||s.pts)} pt` : "", L.page?`<b>p. ${esc(L.page)}</b>`:"", esc(L.range||""), esc(L.duration||""), esc(L.limits||""), L.stackable?`stackable: ${esc(L.stackable)}`:"", L.cost?`cost ${esc(L.cost)}`:""].filter(Boolean);
-    const dispName = L.name || s.name, obs = obsidianLink(dispName);
+    const dispName = L.name || s.name, obs = obsidianLink(dispName, L);
     let o = `<h3>${esc(dispName)}<small>${esc(s.kind)}</small></h3>
       <div class="hint" style="margin:0 0 10px">${facts.join(" · ")}</div>
       ${L.desc?`<div class="prose" style="margin:0 0 8px;font-size:15px">${esc(L.desc)}</div>`:""}
       ${L.notes?`<div class="prose" style="margin:0 0 12px;font-size:13px;color:var(--muted)">${esc(L.notes)}</div>`:""}
       ${obs?`<div style="display:flex;gap:8px;margin:0 0 10px"><a class="btn" style="flex:1;text-align:center" href="${esc(obs)}">📖 Open rulebook text in Obsidian</a>
         <a class="btn" style="flex:none;text-align:center" href="${esc(obsidianNewLink(dispName, L))}" title="Create a note for this spell">＋ Note</a></div>
-        <p class="hint" style="margin:-4px 0 10px">No note yet? <b>＋ Note</b> creates <i>${esc((App.cfg.obsFolder||"").replace(/\/+$/,""))}/${esc(dispName)}</i> pre-filled with this spell's stats. Use it only for spells without a note, or Obsidian makes a second copy.</p>`:""}`;
+        <p class="hint" style="margin:-4px 0 10px">No note yet? <b>＋ Note</b> creates <i>${esc(obsidianPath(dispName, L))}</i> pre-filled with this spell's stats. Use it only for spells without a note, or Obsidian makes a second copy.</p>`:""}`;
     if(!s.libOnly){
       o += `<div class="card" style="background:var(--panel2);margin-bottom:10px">
         <div class="grid2"><div class="fld"><label>Modifier %</label><input id="spMod" type="number" inputmode="numeric" value="${App.spellMod||""}" placeholder="0"></div>
@@ -1223,7 +1226,7 @@ function spellSheet(sel){
     o += `<details class="libedit"${L.desc?"":" open"}><summary>Edit spell notes <span class="mod">shared by every character</span></summary>
       <div class="grid2">${lf("page","Book page","e.g. 256 core")}${lf("points","Points","e.g. 2 or Variable")}${lf("range","Type / range","Ranged, Touch…")}${lf("duration","Duration","Temporal, Instant…")}
       ${lf("limits","Passive / Active","Passive")}${lf("stackable","Stackable","Yes / No")}${lf("cost","Cost","e.g. 50 L per point")}
-      <div class="fld"><label>Kind</label><select data-lib="${esc(key)}.kind"><option value="spirit" ${L.kind!=="rune"?"selected":""}>Spirit magic</option><option value="rune" ${L.kind==="rune"?"selected":""}>Rune magic</option></select></div></div>
+      <div class="fld"><label>Kind</label><select data-lib="${esc(key)}.kind"><option value="spirit" ${L.kind!=="rune"?"selected":""}>Spirit magic</option><option value="rune" ${L.kind==="rune"?"selected":""}>Rune magic</option><option value="sorcery" ${L.kind==="sorcery"?"selected":""}>Sorcery</option></select></div></div>
       <div class="fld"><label>Short description (your own words)</label><textarea data-lib="${esc(key)}.desc" placeholder="What it does, in a sentence or two">${esc(L.desc||"")}</textarea></div>
       <div class="fld"><label>Notes</label>${`<textarea data-lib="${esc(key)}.notes" style="min-height:60px">${esc(L.notes||"")}</textarea>`}</div></details>
       ${App.cfg.spellLink?`<a class="btn full" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="${esc(App.cfg.spellLink)}" target="_blank" rel="noopener">Open spell database ↗</a>`:""}
