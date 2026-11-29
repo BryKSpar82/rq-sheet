@@ -1,116 +1,711 @@
 {
   "axis mundi": {
-    "page": "39 starter"
+    "page": "39 starter",
+    "kind": "rune",
+    "name": "Axis Mundi"
   },
   "befuddle": {
-    "page": "36 starter"
+    "page": "256 core · 36 starter",
+    "name": "Befuddle",
+    "points": "2",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Renders target unable to attack, can be misdirected to attack allies",
+    "cost": "250 L",
+    "kind": "spirit"
+  },
+  "binding enchantment": {
+    "page": "258 core",
+    "name": "Binding Enchantment",
+    "points": "1",
+    "range": "Ritual (Enchantment)",
+    "limits": "Passive",
+    "desc": "Create magical item that can hold spirit or otherworld creature",
+    "cost": "30 L",
+    "notes": "Ranged = 50 meters",
+    "kind": "spirit"
+  },
+  "bladesharp": {
+    "page": "258 core",
+    "name": "Bladesharp",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Chance to hit +5% and +1 damage per MP applied to bladed weapon",
+    "cost": "50 L per point",
+    "notes": "Temporal = 2 mins (10 melee rounds)",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "bludgeon": {
+    "page": "258 core",
+    "name": "Bludgeon",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Chance to hit +5% and +1 damage per MP applied to blunt weapon",
+    "cost": "50 L per point",
+    "notes": "Passive = Once Cast no need to concentrate.",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "charisma": {
-    "page": "41 starter"
+    "page": "41 starter",
+    "kind": "rune",
+    "name": "Charisma"
   },
   "command cult spirit": {
-    "page": "323 core \u00b7 41 starter"
+    "page": "323 core · 41 starter",
+    "kind": "rune",
+    "name": "Command Cult Spirit"
+  },
+  "control (entity)": {
+    "page": "258 core",
+    "name": "Control (entity)",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Mix",
+    "desc": "Entity may be controlled by caster after success in Spirit Combat",
+    "cost": "50-150 L",
+    "kind": "spirit"
+  },
+  "coordination": {
+    "page": "258 core",
+    "name": "Coordination",
+    "points": "2",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Increases target's DEX by 3",
+    "cost": "125 L",
+    "kind": "spirit"
+  },
+  "countermagic": {
+    "page": "258 core",
+    "name": "Countermagic",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Protects target against future magic cast against it.",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "darkwall": {
+    "page": "259 core",
+    "name": "Darkwall",
+    "points": "2",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Creates wall of darkness 10 square meters in area and 10cm thick, can be moved",
+    "cost": "200 L",
+    "kind": "spirit"
   },
   "demoralize": {
-    "page": "36 starter"
+    "page": "259 core · 36 starter",
+    "name": "Demoralize",
+    "points": "2",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Target loses all faith to achieve goals, attacks at half (or not at all) and surrenders or flees vs superior odds",
+    "cost": "30 L",
+    "kind": "spirit"
+  },
+  "detect (substance)": {
+    "page": "260 core",
+    "name": "Detect (substance)",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detects substances, detected substance visibly glows. Blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
   },
   "detect enemies": {
-    "page": "36 starter"
+    "page": "259 core · 36 starter",
+    "name": "Detect Enemies",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detect any being intending harm to caster, blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
+  },
+  "detect life": {
+    "page": "259 core",
+    "name": "Detect Life",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detect existence of human sized life, and larger sized life. Blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
+  },
+  "detect magic": {
+    "page": "259 core",
+    "name": "Detect Magic",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detects enchantments and magically potent objects. Causes objects to glow visibly to everyone. Blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
   },
   "detect spirit": {
-    "page": "36 starter"
+    "page": "259 core · 36 starter",
+    "name": "Detect Spirit",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detects Spirits, blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
+  },
+  "detect trap": {
+    "page": "260 core",
+    "name": "Detect Trap",
+    "points": "2",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detects intended trap, causes area to visibly glow. Blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
+  },
+  "detect undead": {
+    "page": "260 core",
+    "name": "Detect Undead",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Detects undead, blocked by thick barriers",
+    "cost": "30 L",
+    "kind": "spirit"
   },
   "discorporation": {
-    "page": "42 starter"
+    "page": "42 starter",
+    "kind": "rune",
+    "name": "Discorporation"
   },
   "dismiss magic": {
-    "page": "326 core \u00b7 43 starter"
+    "page": "326 core · 43 starter",
+    "kind": "rune",
+    "name": "Dismiss Magic"
+  },
+  "dispel magic": {
+    "page": "260 core",
+    "name": "Dispel Magic",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Dispels magic depending on MP invested",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "disruption": {
+    "page": "260 core",
+    "name": "Disruption",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Deals 1D3 damage to random hit location",
+    "cost": "50 L",
+    "kind": "spirit"
+  },
+  "distraction": {
+    "page": "260 core",
+    "name": "Distraction",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Draws spirit away to attack the caster",
+    "cost": "75 L",
+    "kind": "spirit"
   },
   "divination": {
-    "page": "327 core \u00b7 43 starter"
+    "page": "327 core · 43 starter",
+    "kind": "rune",
+    "name": "Divination"
+  },
+  "dullblade": {
+    "page": "261 core",
+    "name": "Dullblade",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Chance to hit -5% and -1 damage per mp applied to targetted sharp or blunt weapon",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "extension": {
-    "page": "328 core \u00b7 43 starter"
+    "page": "328 core · 43 starter",
+    "kind": "rune",
+    "name": "Extension"
+  },
+  "extinguish": {
+    "page": "261 core",
+    "name": "Extinguish",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Puts out flames and cools hot materials",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "fanaticism": {
+    "page": "261 core",
+    "name": "Fanaticism",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Increases target's to hit by half skill again, may not parry and dodge is halved",
+    "cost": "100 L",
+    "kind": "spirit"
   },
   "farsee": {
-    "page": "36 starter"
+    "page": "261 core · 36 starter",
+    "name": "Farsee",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Telescopic vision",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "fearless": {
-    "page": "43 starter"
+    "page": "43 starter",
+    "kind": "rune",
+    "name": "Fearless"
   },
   "find enemy": {
-    "page": "328 core \u00b7 43 starter"
+    "page": "328 core · 43 starter",
+    "kind": "rune",
+    "name": "Find Enemy"
+  },
+  "firearrow": {
+    "page": "261 core",
+    "name": "Firearrow",
+    "points": "2",
+    "range": "Touch",
+    "duration": "Instant",
+    "limits": "Passive",
+    "desc": "Creates missile of fire dealing 3D6 damage, must be cast on arrow or rock",
+    "cost": "250 L",
+    "kind": "spirit"
+  },
+  "fireblade": {
+    "page": "262 core",
+    "name": "Fireblade",
+    "points": "4",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Active",
+    "desc": "Cast on any edged weapon or spear, replaces normal damage with 3D6",
+    "cost": "400 L",
+    "kind": "spirit"
   },
   "glamour": {
-    "page": "36 starter"
+    "page": "262 core · 36 starter",
+    "name": "Glamour",
+    "points": "2",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Increases CHA by 8",
+    "cost": "100 L",
+    "kind": "spirit"
+  },
+  "glue": {
+    "page": "262 core",
+    "name": "Glue",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Creates 5-cm-squared glob of glue, variable strength",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "heal": {
-    "page": "36 starter"
+    "page": "262 core · 36 starter",
+    "name": "Heal",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Instant",
+    "desc": "Heals damage per MP spent, 6 point spell may restore severed limb",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "heal body": {
-    "page": "44 starter"
+    "page": "44 starter",
+    "kind": "rune",
+    "name": "Heal Body"
   },
   "heal wound": {
-    "page": "330 core \u00b7 44 starter"
+    "page": "330 core · 44 starter",
+    "kind": "rune",
+    "name": "Heal Wound"
+  },
+  "ignite": {
+    "page": "262 core",
+    "name": "Ignite",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Instant",
+    "desc": "Ignite burnable material",
+    "cost": "50 L",
+    "kind": "spirit"
   },
   "inviolable": {
-    "page": "44 starter"
+    "page": "44 starter",
+    "kind": "rune",
+    "name": "Inviolable"
+  },
+  "ironhand": {
+    "page": "262 core",
+    "name": "Ironhand",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "As Bladesharp/Bludgeon for unarmed attacks",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "ironhoof": {
-    "page": "262 core"
+    "page": "262 core",
+    "kind": "spirit",
+    "name": "Ironhoof"
+  },
+  "lantern": {
+    "page": "263 core",
+    "name": "Lantern",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Illuminates flat surface, usually a shield",
+    "cost": "30 L",
+    "kind": "spirit"
+  },
+  "light": {
+    "page": "263 core",
+    "name": "Light",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Creates a point of light on an object that may be read by",
+    "cost": "50 L",
+    "kind": "spirit"
   },
   "lightning": {
-    "page": "46 starter"
+    "page": "46 starter",
+    "kind": "rune",
+    "name": "Lightning"
+  },
+  "lightwall": {
+    "page": "263 core",
+    "name": "Lightwall",
+    "points": "4",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "As Darkwall, but one side may be seen through",
+    "cost": "300 L",
+    "kind": "spirit"
+  },
+  "magic point enchantment": {
+    "page": "263 core",
+    "name": "Magic Point Enchantment",
+    "points": "1",
+    "range": "Ritual (Enchantment)",
+    "limits": "Passive",
+    "desc": "Create enchanted items that can store magic points",
+    "cost": "30 L",
+    "kind": "spirit"
   },
   "mobility": {
-    "page": "36 starter"
+    "page": "263 core · 36 starter",
+    "name": "Mobility",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Doubles movement rate of target and lowers their SR by 1",
+    "cost": "50 L",
+    "kind": "spirit"
   },
   "multimissile": {
-    "page": "36 starter"
+    "page": "263 core · 36 starter",
+    "name": "Multimissile",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Creates additional missile at the instant a ranged attack is launched/fired",
+    "cost": "100 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "multispell": {
-    "page": "335 core \u00b7 47 starter"
+    "page": "335 core · 47 starter",
+    "kind": "rune",
+    "name": "Multispell"
+  },
+  "parry": {
+    "page": "263 core",
+    "name": "Parry",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "As Bladesharp except applied to shield. Also allows +5% to parry per MP",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "passage": {
-    "page": "47 starter"
+    "page": "47 starter",
+    "kind": "rune",
+    "name": "Passage"
   },
   "path watch": {
-    "page": "47 starter"
+    "page": "47 starter",
+    "kind": "rune",
+    "name": "Path Watch"
+  },
+  "protection": {
+    "page": "263 core",
+    "name": "Protection",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Extra point of armour per MP",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "repair": {
+    "page": "264 core",
+    "name": "Repair",
+    "points": "Variable",
+    "range": "Touch",
+    "duration": "Instant",
+    "desc": "Fixes broken items, leaves a scar",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "rivereyes": {
+    "page": "264 core",
+    "name": "Rivereyes",
+    "points": "1",
+    "range": "Self",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Allows user to see through water as if it was air",
+    "cost": "30 L",
+    "kind": "spirit"
   },
   "sanctify": {
-    "page": "338 core \u00b7 48 starter"
+    "page": "338 core · 48 starter",
+    "kind": "rune",
+    "name": "Sanctify"
   },
   "second sight": {
-    "page": "37 starter"
+    "page": "264 core · 37 starter",
+    "name": "Second Sight",
+    "points": "3",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Target can see auras, giving indication of POW",
+    "cost": "100 L",
+    "kind": "spirit"
   },
   "shield": {
-    "page": "49 starter"
+    "page": "49 starter",
+    "kind": "rune",
+    "name": "Shield"
+  },
+  "shimmer": {
+    "page": "264 core",
+    "name": "Shimmer",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Causes target to become blurred, causing -5% chance to hit",
+    "cost": "75 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "silence": {
+    "page": "264 core",
+    "name": "Silence",
+    "points": "1",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Target's movements become silenced",
+    "cost": "50 L",
+    "kind": "spirit"
+  },
+  "sleep": {
+    "page": "264 core",
+    "name": "Sleep",
+    "points": "3",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "desc": "Target falls into deep sleep",
+    "cost": "300 L",
+    "kind": "spirit"
   },
   "slow": {
-    "page": "36 starter"
+    "page": "264 core · 36 starter",
+    "name": "Slow",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Spell halves movement rate of target, +1 to SR",
+    "cost": "50 L",
+    "kind": "spirit"
   },
   "soul sight": {
-    "page": "340 core \u00b7 49 starter"
+    "page": "340 core · 49 starter",
+    "kind": "rune",
+    "name": "Soul Sight"
+  },
+  "speedart": {
+    "page": "264 core",
+    "name": "Speedart",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "+15% attack and +3 damage when applied to missile",
+    "cost": "75 L",
+    "kind": "spirit"
+  },
+  "spell matrix enchantment": {
+    "page": "265 core",
+    "name": "Spell Matrix Enchantment",
+    "points": "1",
+    "range": "Ritual (Enchantment)",
+    "limits": "Passive",
+    "desc": "Creates item capable of casting spells with user's MP",
+    "cost": "30 L",
+    "kind": "spirit"
   },
   "spell trading": {
-    "page": "49 starter"
+    "page": "49 starter",
+    "kind": "rune",
+    "name": "Spell Trading"
   },
   "spirit binding": {
-    "page": "37 starter"
+    "page": "265 core · 37 starter",
+    "name": "Spirit Binding",
+    "points": "1",
+    "range": "Ranged",
+    "duration": "Permanent",
+    "limits": "Passive",
+    "desc": "Bind spirits into magical objects or animals (familiars)",
+    "cost": "150 L",
+    "kind": "spirit"
   },
   "spirit block": {
-    "page": "341 core \u00b7 49 starter"
+    "page": "341 core · 49 starter",
+    "kind": "rune",
+    "name": "Spirit Block"
   },
   "spirit screen": {
-    "page": "37 starter"
+    "page": "265 core · 37 starter",
+    "name": "Spirit Screen",
+    "points": "Variable",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Absorbs damage in Spirit Combat",
+    "cost": "50 L per point",
+    "kind": "spirit",
+    "variable": "Yes"
+  },
+  "strength": {
+    "page": "265 core",
+    "name": "Strength",
+    "points": "2",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Increases STR by 8",
+    "cost": "100 L",
+    "kind": "spirit"
+  },
+  "summon (entity)": {
+    "page": "265 core",
+    "name": "Summon (entity)",
+    "points": "Variable",
+    "range": "Ritual",
+    "limits": "Active",
+    "desc": "Summons entity, not under caster's control",
+    "cost": "Variable",
+    "kind": "spirit",
+    "variable": "Yes"
   },
   "summon cult spirit": {
-    "page": "342 core \u00b7 49 starter"
+    "page": "342 core · 49 starter",
+    "kind": "rune",
+    "name": "Summon Cult Spirit"
   },
   "summon earth elemental": {
-    "page": "50 starter"
+    "page": "50 starter",
+    "kind": "rune",
+    "name": "Summon Earth Elemental"
+  },
+  "vigor": {
+    "page": "267 core",
+    "name": "Vigor",
+    "points": "2",
+    "range": "Touch",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Increases Con by 3",
+    "cost": "100 L",
+    "kind": "spirit"
+  },
+  "visibility": {
+    "page": "267 core",
+    "name": "Visibility",
+    "points": "2",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "limits": "Passive",
+    "desc": "Transfers spirit to middle world, making it visible",
+    "cost": "100 L",
+    "kind": "spirit"
   },
   "warding": {
-    "page": "347 core \u00b7 51 starter"
+    "page": "347 core · 51 starter",
+    "kind": "rune",
+    "name": "Warding"
   }
 }
