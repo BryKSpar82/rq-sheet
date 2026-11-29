@@ -414,15 +414,20 @@
       "name": "Seven Mothers",
       "rank": "Initiate",
       "rp": 3,
-      "rpCur": 1,
+      "rpCur": 3,
       "spells": [
         {
           "name": "Command Cult Spirit",
           "pts": "2",
           "rune": "Magic Rune"
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1",
+          "rune": "Magic Rune"
         }
       ],
-      "notes": "Ranged, Temporal, Nonstackable (pg. 324)"
+      "notes": "Command Cult Spirit (pg. 324)\nDismiss  Magic (pg. 326-327)"
     }
   ],
   "magicNotes": "",
