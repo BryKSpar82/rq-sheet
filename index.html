@@ -1228,7 +1228,9 @@ function spellSheet(sel){
       ${lf("limits","Passive / Active","Passive")}${lf("stackable","Stackable","Yes / No")}${lf("cost","Cost","e.g. 50 L per point")}
       <div class="fld"><label>Kind</label><select data-lib="${esc(key)}.kind"><option value="spirit" ${L.kind!=="rune"?"selected":""}>Spirit magic</option><option value="rune" ${L.kind==="rune"?"selected":""}>Rune magic</option><option value="sorcery" ${L.kind==="sorcery"?"selected":""}>Sorcery</option></select></div></div>
       <div class="fld"><label>Short description (your own words)</label><textarea data-lib="${esc(key)}.desc" placeholder="What it does, in a sentence or two">${esc(L.desc||"")}</textarea></div>
-      <div class="fld"><label>Notes</label>${`<textarea data-lib="${esc(key)}.notes" style="min-height:60px">${esc(L.notes||"")}</textarea>`}</div></details>
+      <div class="fld"><label>Notes</label>${`<textarea data-lib="${esc(key)}.notes" style="min-height:60px">${esc(L.notes||"")}</textarea>`}</div>
+      ${App.lib[key]?`<button class="btn dng full" style="margin-top:10px" data-act="delLibSpell" data-key="${esc(key)}">Delete “${esc(dispName)}” from the spell library</button>
+      <p class="hint">Removes it from the shared library only. Characters who know it keep it.</p>`:""}</details>
       ${App.cfg.spellLink?`<a class="btn full" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="${esc(App.cfg.spellLink)}" target="_blank" rel="noopener">Open spell database ↗</a>`:""}
       ${obs?"":`<p class="hint">Tip: set your Obsidian vault in ⚙ Settings to get a button that opens the full rulebook text.</p>`}`;
     return o;
@@ -1321,6 +1323,9 @@ const ACTS = {
   createLibSpell(){ const n=$("#nsName").value.trim(); if(!n) return; const k=libKey(n);
     App.lib[k] = Object.assign({name:n, kind:$("#nsKind").value}, App.lib[k]||{}); libMarkDirty(); App.libQ=""; render();
     App.spellSel={lib:k}; openSheet(spellSheet(App.spellSel)); },
+  delLibSpell(el){ const k=el.dataset.key, sh=$("#sheet");
+    if(sh.dataset.confirmDel!==k){ sh.dataset.confirmDel=k; el.textContent="Tap again to confirm delete"; setTimeout(()=>{ if(sh.dataset.confirmDel===k) delete sh.dataset.confirmDel; },4000); return; }
+    delete sh.dataset.confirmDel; const n=(App.lib[k]||{}).name||k; delete App.lib[k]; libMarkDirty(); closeSheet(); render(); toastMsg(`${n} removed from the library. Tap ☁ to save.`); },
   addSpellToChar(el){ const k=el.dataset.key, L=App.lib[k], c=App.char;
     if(L.kind==="rune"){ const ci=num($("#addCult").value); c.cults[ci].spells.push({name:L.name||k, pts:L.points||"1", rune:$("#addRune").value.trim()}); }
     else c.spiritMagic.push({name:L.name||k, pts:Math.max(1,num($("#addPts").value)), notes:""});
