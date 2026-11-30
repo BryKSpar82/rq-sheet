@@ -425,9 +425,14 @@
           "name": "Dismiss Magic",
           "pts": "1",
           "rune": "Magic Rune"
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "1",
+          "rune": ""
         }
       ],
-      "notes": "Command Cult Spirit (pg. 324)\nDismiss  Magic (pg. 326-327)"
+      "notes": ""
     }
   ],
   "magicNotes": "",
