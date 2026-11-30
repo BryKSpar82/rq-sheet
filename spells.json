@@ -5,10 +5,10 @@
     "page": "39 starter",
     "points": "1",
     "range": "Ritual",
-    "stackable": "Yes",
     "limits": "Passive",
     "desc": "creates a holy sanctuary 10 meters in radius",
-    "runes": "Man, Death"
+    "runes": "Magic",
+    "cults": "Daka Fal, Waha"
   },
   "befuddle": {
     "page": "256 core · 36 starter",
