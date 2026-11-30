@@ -62,7 +62,11 @@
     "page": "41 starter",
     "kind": "rune",
     "name": "Charisma",
-    "runes": "Fertility (Life), Illusion, Beast"
+    "runes": "Fertility, Illusion, Beast",
+    "range": "Ranged",
+    "duration": "Temporal",
+    "stackable": "No",
+    "cults": "Ernalda, Yinkin"
   },
   "command cult spirit": {
     "page": "323 core · 41 starter",
