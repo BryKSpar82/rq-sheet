@@ -182,6 +182,7 @@ button.stat:active,.row.roll:active,.wrow .pct:active,.pside:active{background:#
 }
 .pg{font:600 11px var(--sans);color:var(--bronze2);background:#2f2617;border-radius:5px;padding:1px 5px;vertical-align:2px}
 .btn[disabled]{opacity:.45}
+.pg.elder{background:#1f2a36;color:#9cc0d4}
 a.btn{color:var(--ink);text-decoration:none}
 details.libedit{margin-top:6px}
 details.libedit summary{cursor:pointer;font:700 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--bronze);padding:8px 0;list-style:revert}
@@ -1158,6 +1159,10 @@ function locSheet(base, i){
   };
 }
 /* Find a library spell on the current character: returns a selector usable for casting, or null */
+function bestRune(list){
+  if(!App.char || !list) return null;
+  return String(list).split(/[,\/]| or /).map(x=>findRune(x.trim())).filter(Boolean).sort((a,b)=>b.value-a.value)[0] || null;
+}
 function findCharSpell(key){
   const c = App.char; if(!c) return null;
   const i = c.spiritMagic.findIndex(m=>libKey(m.name)===key); if(i>=0) return {kind:"spirit", i};
@@ -1167,7 +1172,7 @@ function findCharSpell(key){
 function spellInfo(sel){
   const c = App.char;
   if(sel.kind==="spirit"){ const m = c.spiritMagic[sel.i]; return {name:m.name, pts:m.pts, kind:"Spirit magic", chance:num(c.characteristics.POW)*5, chanceLabel:"POW×5", notes:m.notes}; }
-  if(sel.kind==="rune"){ const k = c.cults[sel.ci], sp = k.spells[sel.si], r = findRune(sp.rune);
+  if(sel.kind==="rune"){ const k = c.cults[sel.ci], sp = k.spells[sel.si], r = findRune(sp.rune) || bestRune((App.lib[libKey(sp.name)]||{}).runes);
     return {name:sp.name, pts:sp.pts, kind:`Rune magic · ${k.name}`, chance: r?r.value:null, chanceLabel: r?`${r.name} Rune`:"set a Rune in edit mode", cult:sel.ci}; }
   const L = App.lib[sel.lib] || {};   // library-only spell
   return {name:L.name||sel.lib, pts:L.points||"", kind:(L.kind==="rune"?"Rune magic":"Spirit magic")+" · not on this character", chance:null, libOnly:true};
@@ -1186,7 +1191,7 @@ function obsidianNewLink(name, L){
   if(!v) return "";
   const q = x => '"' + String(x).replace(/"/g,'\\"') + '"';
   const kind = ({rune:"Rune magic", sorcery:"Sorcery"})[L.kind] || "Spirit magic";
-  const props = [["kind",kind], ...["points","range","duration","limits","stackable","cost","page"].filter(k=>L[k]).map(k=>[k,L[k]])];
+  const props = [["kind",kind], ...["points","range","duration","limits","stackable","cost","runes","elder","page"].filter(k=>L[k]).map(k=>[k,L[k]])];
   const md = ["---", ...props.map(([k,x])=>`${k}: ${q(x)}`), `tags: [spell, ${({rune:"rune-magic", sorcery:"sorcery"})[L.kind]||"spirit-magic"}]`, "---", `# ${name}`, "",
     ...(L.desc?[`> ${L.desc}`,""]:[]), "## Rulebook text", "", "_Paste the rulebook text here._", "", ...(L.notes?["## Notes","",L.notes,""]:[])].join("\n");
   return `obsidian://new?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(obsidianPath(name, L))}&content=${encodeURIComponent(md)}`;
@@ -1198,7 +1203,7 @@ function spellSheet(sel){
     const target = s.chance==null ? null : Math.max(0, s.chance + mod);
     const lf = (f, label, ph) => `<div class="fld"><label>${label}</label><input type="text" data-lib="${esc(key)}.${f}" value="${esc(L[f]||"")}" placeholder="${esc(ph||"")}"></div>`;
     const spend = isSpirit ? num(s.pts) + boost : (parseInt(s.pts)||1);
-    const facts = [L.points||s.pts ? `${esc(L.points||s.pts)} pt` : "", L.page?`<b>p. ${esc(L.page)}</b>`:"", esc(L.range||""), esc(L.duration||""), esc(L.limits||""), L.stackable?`stackable: ${esc(L.stackable)}`:"", L.cost?`cost ${esc(L.cost)}`:""].filter(Boolean);
+    const facts = [L.points||s.pts ? `${esc(L.points||s.pts)} pt` : "", L.page?`<b>p. ${esc(L.page)}</b>`:"", esc(L.range||""), esc(L.duration||""), esc(L.limits||""), L.stackable?`stackable: ${esc(L.stackable)}`:"", L.cost?`cost ${esc(L.cost)}`:"", L.runes?`Runes: ${esc(L.runes)}`:"", L.elder?`<span class="pg elder">Elder race: ${esc(L.elder)}</span>`:""].filter(Boolean);
     const dispName = L.name || s.name, obs = obsidianLink(dispName, L);
     let o = `<h3>${esc(dispName)}<small>${esc(s.kind)}</small></h3>
       <div class="hint" style="margin:0 0 10px">${facts.join(" · ")}</div>
@@ -1219,13 +1224,14 @@ function spellSheet(sel){
     } else if(c){
       const rune = L.kind==="rune";
       o += `<div class="card" style="background:var(--panel2);margin-bottom:10px">
-        ${rune ? (c.cults.length ? `<div class="grid2"><div class="fld"><label>Cult</label><select id="addCult">${c.cults.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join("")}</select></div><div class="fld"><label>Rune used</label><input id="addRune" placeholder="e.g. Air"></div></div>` : `<p class="hint" style="margin:0">Add a cult on the Magic tab (✎) before adding Rune spells.</p>`)
+        ${rune ? (c.cults.length ? `<div class="grid2"><div class="fld"><label>Cult</label><select id="addCult">${c.cults.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join("")}</select></div><div class="fld"><label>Rune used</label><input id="addRune" placeholder="e.g. Air" value="${esc((bestRune(L.runes)||{}).name||"")}"></div></div>` : `<p class="hint" style="margin:0">Add a cult on the Magic tab (✎) before adding Rune spells.</p>`)
                : `<div class="fld"><label>Points known</label><input id="addPts" type="number" inputmode="numeric" value="${/^\d+$/.test(L.points||"")?L.points:1}"></div>`}
         ${(!rune || c.cults.length) ? `<button class="btn pri full" style="margin-top:10px" data-act="addSpellToChar" data-key="${esc(key)}">+ Add to ${esc(c.name)}</button>` : ""}</div>`;
     }
     o += `<details class="libedit"${L.desc?"":" open"}><summary>Edit spell notes <span class="mod">shared by every character</span></summary>
       <div class="grid2">${lf("page","Book page","e.g. 256 core")}${lf("points","Points","e.g. 2 or Variable")}${lf("range","Type / range","Ranged, Touch…")}${lf("duration","Duration","Temporal, Instant…")}
       ${lf("limits","Passive / Active","Passive")}${lf("stackable","Stackable","Yes / No")}${lf("cost","Cost","e.g. 50 L per point")}
+      ${lf("runes","Runes (Rune magic)","e.g. Air, Movement")}${lf("elder","Elder race (if limited)","e.g. Centaur, Troll")}
       <div class="fld"><label>Kind</label><select data-lib="${esc(key)}.kind"><option value="spirit" ${L.kind!=="rune"?"selected":""}>Spirit magic</option><option value="rune" ${L.kind==="rune"?"selected":""}>Rune magic</option><option value="sorcery" ${L.kind==="sorcery"?"selected":""}>Sorcery</option></select></div></div>
       <div class="fld"><label>Short description (your own words)</label><textarea data-lib="${esc(key)}.desc" placeholder="What it does, in a sentence or two">${esc(L.desc||"")}</textarea></div>
       <div class="fld"><label>Notes</label>${`<textarea data-lib="${esc(key)}.notes" style="min-height:60px">${esc(L.notes||"")}</textarea>`}</div>
@@ -1240,17 +1246,17 @@ function spellSheet(sel){
 /* ============ spell library view ============ */
 function renderLib(){
   const q = (App.libQ||"").toLowerCase(), f = App.libFilter||"all", c = App.char;
-  const entries = Object.entries(App.lib).filter(([k,L])=> (f==="all" || (L.kind||"spirit")===f) && (!q || k.includes(q) || String(L.desc||"").toLowerCase().includes(q)))
+  const entries = Object.entries(App.lib).filter(([k,L])=> (f==="all" || (f==="elder" ? !!L.elder : (L.kind||"spirit")===f)) && (!q || k.includes(q) || String(L.desc||"").toLowerCase().includes(q)))
     .sort((a,b)=>(a[1].name||a[0]).localeCompare(b[1].name||b[0]));
   const chip = (v,l) => `<button class="cov ${f===v?'on':''}" data-act="libFilter" data-f="${v}">${l}</button>`;
   let s = `<div class="search"><input id="libq" type="search" placeholder="Search spells or descriptions…" value="${esc(App.libQ||"")}" autocomplete="off"></div>
-    <div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">${chip("all","All")}${chip("spirit","Spirit magic")}${chip("rune","Rune magic")}<span style="flex:1"></span><button class="btn sm" data-act="newLibSpell">+ New spell</button></div>
+    <div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">${chip("all","All")}${chip("spirit","Spirit")}${chip("rune","Rune")}${chip("elder","Elder races")}<span style="flex:1"></span><button class="btn sm" data-act="newLibSpell">+ New spell</button></div>
     <div class="card" id="libList" style="padding:4px 12px">`;
   if(!entries.length) s += `<p class="hint">No spells match.</p>`;
   for(const [k,L] of entries){
     const has = c && findCharSpell(k);
-    s += `<div class="row roll lib" data-act="libSpell" data-key="${esc(k)}"><span class="nm"><b style="font-weight:600">${esc(L.name||k)}</b>${has?` <span class="pg" style="background:#24361f;color:#a9d79f">✓ known</span>`:""}${L.page?` <span class="pg">p.${esc(L.page)}</span>`:""}
-      <br><small style="color:var(--muted)">${esc([L.points?`${L.points} pt`:"", L.range, L.duration, L.limits].filter(Boolean).join(" · "))}</small>
+    s += `<div class="row roll lib" data-act="libSpell" data-key="${esc(k)}"><span class="nm"><b style="font-weight:600">${esc(L.name||k)}</b>${has?` <span class="pg" style="background:#24361f;color:#a9d79f">✓ known</span>`:""}${L.elder?` <span class="pg elder">${esc(L.elder)}</span>`:""}${L.page?` <span class="pg">p.${esc(L.page)}</span>`:""}
+      <br><small style="color:var(--muted)">${esc([L.points?`${L.points} pt`:"", L.range, L.duration, L.limits, L.runes?`Runes: ${L.runes}`:""].filter(Boolean).join(" · "))}</small>
       ${L.desc?`<br><small style="color:#cfc4b2">${esc(L.desc)}</small>`:""}</span></div>`;
   }
   return s + `</div><p class="hint" style="text-align:center">${entries.length} of ${Object.keys(App.lib).length} spells · tap one for details</p>`;
