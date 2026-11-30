@@ -1,9 +1,13 @@
 {
   "axis mundi": {
-    "page": "39 starter",
-    "kind": "rune",
     "name": "Axis Mundi",
-    "runes": "Man, Death"
+    "kind": "rune",
+    "page": "39 starter",
+    "points": "1",
+    "range": "Ritual",
+    "stackable": "Yes",
+    "limits": "Passive",
+    "desc": "creates a holy sanctuary 10 meters in radius"
   },
   "befuddle": {
     "page": "256 core · 36 starter",
@@ -56,13 +60,13 @@
   "charisma": {
     "page": "41 starter",
     "kind": "rune",
-    "name": "Charisma"
+    "name": "Charisma",
+    "runes": "Life, Illusion, Beast"
   },
   "command cult spirit": {
     "page": "323 core · 41 starter",
     "kind": "rune",
-    "name": "Command Cult Spirit",
-    "runes": "Any cult Rune"
+    "name": "Command Cult Spirit"
   },
   "control (entity)": {
     "page": "258 core",
@@ -193,14 +197,12 @@
   "discorporation": {
     "page": "42 starter",
     "kind": "rune",
-    "name": "Discorporation",
-    "runes": "Man, Death"
+    "name": "Discorporation"
   },
   "dismiss magic": {
     "page": "326 core · 43 starter",
     "kind": "rune",
-    "name": "Dismiss Magic",
-    "runes": "Any cult Rune"
+    "name": "Dismiss Magic"
   },
   "dispel magic": {
     "page": "260 core",
@@ -236,8 +238,7 @@
   "divination": {
     "page": "327 core · 43 starter",
     "kind": "rune",
-    "name": "Divination",
-    "runes": "Any cult Rune"
+    "name": "Divination"
   },
   "dullblade": {
     "page": "261 core",
@@ -254,8 +255,7 @@
   "extension": {
     "page": "328 core · 43 starter",
     "kind": "rune",
-    "name": "Extension",
-    "runes": "Any cult Rune"
+    "name": "Extension"
   },
   "extinguish": {
     "page": "261 core",
@@ -294,14 +294,12 @@
   "fearless": {
     "page": "43 starter",
     "kind": "rune",
-    "name": "Fearless",
-    "runes": "Air"
+    "name": "Fearless"
   },
   "find enemy": {
     "page": "328 core · 43 starter",
     "kind": "rune",
-    "name": "Find Enemy",
-    "runes": "Any cult Rune"
+    "name": "Find Enemy"
   },
   "firearrow": {
     "page": "261 core",
@@ -362,14 +360,12 @@
   "heal body": {
     "page": "44 starter",
     "kind": "rune",
-    "name": "Heal Body",
-    "runes": "Earth, Fertility, Harmony"
+    "name": "Heal Body"
   },
   "heal wound": {
     "page": "330 core · 44 starter",
     "kind": "rune",
-    "name": "Heal Wound",
-    "runes": "Any cult Rune"
+    "name": "Heal Wound"
   },
   "ignite": {
     "page": "262 core",
@@ -384,8 +380,7 @@
   "inviolable": {
     "page": "44 starter",
     "kind": "rune",
-    "name": "Inviolable",
-    "runes": "Earth, Fertility, Harmony"
+    "name": "Inviolable"
   },
   "ironhand": {
     "page": "262 core",
@@ -429,8 +424,7 @@
   "lightning": {
     "page": "46 starter",
     "kind": "rune",
-    "name": "Lightning",
-    "runes": "Air"
+    "name": "Lightning"
   },
   "lightwall": {
     "page": "263 core",
@@ -479,8 +473,7 @@
   "multispell": {
     "page": "335 core · 47 starter",
     "kind": "rune",
-    "name": "Multispell",
-    "runes": "Any cult Rune"
+    "name": "Multispell"
   },
   "parry": {
     "page": "263 core",
@@ -497,14 +490,12 @@
   "passage": {
     "page": "47 starter",
     "kind": "rune",
-    "name": "Passage",
-    "runes": "Movement"
+    "name": "Passage"
   },
   "path watch": {
     "page": "47 starter",
     "kind": "rune",
-    "name": "Path Watch",
-    "runes": "Movement"
+    "name": "Path Watch"
   },
   "protection": {
     "page": "263 core",
@@ -543,8 +534,7 @@
   "sanctify": {
     "page": "338 core · 48 starter",
     "kind": "rune",
-    "name": "Sanctify",
-    "runes": "Any cult Rune"
+    "name": "Sanctify"
   },
   "second sight": {
     "page": "264 core · 37 starter",
@@ -560,8 +550,7 @@
   "shield": {
     "page": "49 starter",
     "kind": "rune",
-    "name": "Shield",
-    "runes": "Any cult Rune (e.g. Air, Movement)"
+    "name": "Shield"
   },
   "shimmer": {
     "page": "264 core",
@@ -610,8 +599,7 @@
   "soul sight": {
     "page": "340 core · 49 starter",
     "kind": "rune",
-    "name": "Soul Sight",
-    "runes": "Any cult Rune"
+    "name": "Soul Sight"
   },
   "speedart": {
     "page": "264 core",
@@ -637,8 +625,7 @@
   "spell trading": {
     "page": "49 starter",
     "kind": "rune",
-    "name": "Spell Trading",
-    "runes": "Harmony"
+    "name": "Spell Trading"
   },
   "spirit binding": {
     "page": "265 core · 37 starter",
@@ -654,8 +641,7 @@
   "spirit block": {
     "page": "341 core · 49 starter",
     "kind": "rune",
-    "name": "Spirit Block",
-    "runes": "Any cult Rune"
+    "name": "Spirit Block"
   },
   "spirit screen": {
     "page": "265 core · 37 starter",
@@ -694,14 +680,12 @@
   "summon cult spirit": {
     "page": "342 core · 49 starter",
     "kind": "rune",
-    "name": "Summon Cult Spirit",
-    "runes": "Any cult Rune"
+    "name": "Summon Cult Spirit"
   },
   "summon earth elemental": {
     "page": "50 starter",
     "kind": "rune",
-    "name": "Summon Earth Elemental",
-    "runes": "Earth, Fertility, Harmony"
+    "name": "Summon Earth Elemental"
   },
   "vigor": {
     "page": "267 core",
@@ -728,7 +712,6 @@
   "warding": {
     "page": "347 core · 51 starter",
     "kind": "rune",
-    "name": "Warding",
-    "runes": "Any cult Rune"
+    "name": "Warding"
   }
 }
