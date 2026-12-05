@@ -20,7 +20,7 @@
   "attributes": {
     "hp": 19,
     "mp": 15,
-    "mpCur": 10,
+    "mpCur": 15,
     "db": "+1D4",
     "scd": "1D6+1",
     "heal": 3,
@@ -423,7 +423,33 @@
       ]
     }
   ],
-  "spiritMagic": [],
+  "spiritMagic": [
+    {
+      "name": "Detect Life",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Heal",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Mobility",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Speedart",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Strength",
+      "pts": 2,
+      "notes": ""
+    }
+  ],
   "cults": [],
   "magicNotes": "",
   "wealth": "",
