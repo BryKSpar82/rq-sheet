@@ -469,9 +469,38 @@
     }
   ],
   "magicNotes": "",
-  "wealth": "",
+  "wealth": "500 L in coin, jewels, and booty:",
   "ransom": "1,000 L",
-  "gear": [],
+  "gear": [
+    {
+      "name": "Find Magic Matrix",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Small stone figurine of a crested dragonewt containing a Find Magic matrix (costs 1 Rune point to use, finds magic within Rune spell range unless shielded by 3 meters of soil, stone, etc.). When used it causes any magic or enchanted items to glow.",
+      "cat": "magic"
+    },
+    {
+      "name": "Writing implements and materisl",
+      "qty": 1,
+      "enc": 0,
+      "notes": "",
+      "cat": "everyday"
+    },
+    {
+      "name": "tin disk carved with calendar",
+      "qty": 1,
+      "enc": 0,
+      "notes": "",
+      "cat": "everyday"
+    },
+    {
+      "name": "letter of introduction from the Knowledge Temple in Nochet.",
+      "qty": 1,
+      "enc": 0,
+      "notes": "",
+      "cat": "everyday"
+    }
+  ],
   "armor": [
     {
       "name": "Linothorax hauberk",
