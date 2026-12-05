@@ -417,19 +417,19 @@
       "rpCur": 3,
       "spells": [
         {
-          "name": "Command Cult Spirit",
+          "name": "Madness",
           "pts": "2",
-          "rune": "Magic Rune"
+          "rune": "Moon"
         },
         {
-          "name": "Dismiss Magic",
-          "pts": "1",
-          "rune": "Magic Rune"
+          "name": "Mindblast",
+          "pts": "2",
+          "rune": "Moon"
         },
         {
-          "name": "Command Cult Spirit",
-          "pts": "1",
-          "rune": ""
+          "name": "Summon Elemental (type)",
+          "pts": "1–3",
+          "rune": "Moon"
         }
       ],
       "notes": ""
