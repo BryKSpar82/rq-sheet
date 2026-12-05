@@ -562,9 +562,31 @@
     }
   ],
   "magicNotes": "",
-  "wealth": "",
+  "wealth": "42 L",
   "ransom": "250 L",
-  "gear": [],
+  "gear": [
+    {
+      "name": "Finely Made Composit bow",
+      "qty": 1,
+      "enc": 0,
+      "notes": "(+1 hit points, contains 2-point Multimissile spell matrix).",
+      "cat": "magic"
+    },
+    {
+      "name": "Snares",
+      "qty": 1,
+      "enc": 0,
+      "notes": "",
+      "cat": "everyday"
+    },
+    {
+      "name": "Furs",
+      "qty": 1,
+      "enc": 0,
+      "notes": "worth 120 L",
+      "cat": "everyday"
+    }
+  ],
   "armor": [
     {
       "name": "Leather Hunter Garb",
@@ -590,7 +612,127 @@
       "notes": ""
     }
   ],
-  "companions": [],
+  "companions": [
+    {
+      "name": "Rurik",
+      "kind": "Shadowcat",
+      "characteristics": {
+        "STR": "8",
+        "CON": "15",
+        "SIZ": "6",
+        "DEX": "26",
+        "POW": "9"
+      },
+      "attributes": {
+        "hp": 14,
+        "move": 10,
+        "sr": 3,
+        "mp": 0,
+        "db": "0",
+        "heal": 3
+      },
+      "otherDamage": 0,
+      "attacks": [
+        {
+          "name": "Claw (x2)",
+          "skill": 50,
+          "dmg": "1D6",
+          "sr": "7",
+          "addDB": false
+        },
+        {
+          "name": "Bite",
+          "skill": 40,
+          "dmg": "1D6",
+          "sr": "7",
+          "addDB": false
+        },
+        {
+          "name": "Rip",
+          "skill": 80,
+          "dmg": "3D6",
+          "sr": "7",
+          "addDB": false
+        }
+      ],
+      "skills": [
+        {
+          "name": "Dodge",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Hide",
+          "value": 75,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 90,
+          "check": false
+        }
+      ],
+      "hitLocations": [
+        {
+          "key": "rhl",
+          "name": "Right Hind Leg",
+          "range": "01-02",
+          "ap": 0,
+          "hp": 4,
+          "dmg": 0
+        },
+        {
+          "key": "lhl",
+          "name": "Left Hind Leg",
+          "range": "03-04",
+          "ap": 0,
+          "hp": 4,
+          "dmg": 0
+        },
+        {
+          "key": "hq",
+          "name": "Hindquarters",
+          "range": "05-07",
+          "ap": 0,
+          "hp": 6,
+          "dmg": 0
+        },
+        {
+          "key": "fq",
+          "name": "Forequarters",
+          "range": "08-10",
+          "ap": 0,
+          "hp": 6,
+          "dmg": 0
+        },
+        {
+          "key": "rfl",
+          "name": "Right Foreleg",
+          "range": "11-13",
+          "ap": 0,
+          "hp": 4,
+          "dmg": 0
+        },
+        {
+          "key": "lfl",
+          "name": "Left Foreleg",
+          "range": "14-16",
+          "ap": 0,
+          "hp": 4,
+          "dmg": 0
+        },
+        {
+          "key": "head",
+          "name": "Head",
+          "range": "17-20",
+          "ap": 0,
+          "hp": 5,
+          "dmg": 0
+        }
+      ],
+      "notes": "First attacks with both claws and bite simultaneously, If both claws hit, Rurik hangs on and rips with its hind claws on the next round, while continuing to bite"
+    }
+  ],
   "background": "",
   "notes": "",
   "sorcery": {
