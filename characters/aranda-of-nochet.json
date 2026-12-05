@@ -566,9 +566,45 @@
     }
   ],
   "magicNotes": "",
-  "wealth": "",
+  "wealth": "710 L",
   "ransom": "1000 L",
-  "gear": [],
+  "gear": [
+    {
+      "name": "12 point magic storage crystal ",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Can be refilled by donating magic points",
+      "cat": "magic"
+    },
+    {
+      "name": "Riding Horse",
+      "qty": 2,
+      "enc": 0,
+      "notes": "",
+      "cat": "everyday"
+    },
+    {
+      "name": "Noble clothing",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Worth 60 L",
+      "cat": "everyday"
+    },
+    {
+      "name": "Coins",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Worth 200 L",
+      "cat": "everyday"
+    },
+    {
+      "name": "Jewelry, Vessels, and other Luxury goods",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Worth 450 L",
+      "cat": "everyday"
+    }
+  ],
   "armor": [
     {
       "name": "Segmented bronze hauberk",
@@ -603,7 +639,7 @@
     }
   ],
   "companions": [],
-  "background": "",
+  "background": "Proudly continuing in her grandmother and mother's footsteps, Aranda is a proud Initiate of Babeester Gor. Even though she is a noble of Esrolia, the scars that race across her body prove that she is no dilettante. Seeking glory and adventure Aranda has fought in countless battles. She now travels Dragon Pass seeking causes to wield her axe for, guided by her goddess.",
   "notes": "",
   "sorcery": {
     "runes": "",
