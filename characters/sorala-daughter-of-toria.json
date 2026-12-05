@@ -20,7 +20,7 @@
   "attributes": {
     "hp": 11,
     "mp": 13,
-    "mpCur": 10,
+    "mpCur": 13,
     "db": "+1D4",
     "scd": "1D6+1",
     "heal": 2,
