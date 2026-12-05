@@ -143,7 +143,65 @@
       "dmg": 0
     }
   ],
-  "weapons": [],
+  "weapons": [
+    {
+      "name": "Battle Axe (1H)",
+      "skill": 100,
+      "dmg": "1D8+2",
+      "sr": 6,
+      "hp": 8,
+      "enc": 2
+    },
+    {
+      "name": "Battle Axe (2H)",
+      "skill": 60,
+      "dmg": "1D8+2",
+      "sr": 6,
+      "hp": 8,
+      "enc": 2
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 85,
+      "dmg": "1D4",
+      "sr": 6,
+      "hp": 12,
+      "enc": 2
+    },
+    {
+      "name": "Self Bow",
+      "skill": 25,
+      "dmg": "1D6+1",
+      "sr": "S/MR",
+      "hp": 5,
+      "dbMode": "none",
+      "enc": 2
+    },
+    {
+      "name": "Throwing Axe",
+      "skill": 30,
+      "dmg": "1D6",
+      "sr": "S/MR",
+      "hp": 6,
+      "dbMode": "half",
+      "enc": 1
+    },
+    {
+      "name": "Short Spear",
+      "skill": 25,
+      "dmg": "1D6+1",
+      "sr": "5",
+      "hp": 10,
+      "enc": 2
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 40,
+      "dmg": "1D6",
+      "sr": "12",
+      "hp": 0
+    }
+  ],
   "skills": [
     {
       "cat": "Agility",
