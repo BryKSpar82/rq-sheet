@@ -165,42 +165,48 @@
     },
     {
       "name": "Battle Axe",
-      "skill": 30,
-      "dmg": "1D6",
+      "skill": 35,
+      "dmg": "1D8+2",
       "sr": 6,
       "hp": 8,
-      "addDB": true
+      "addDB": true,
+      "enc": 2
     },
     {
       "name": "Medium Shield",
-      "skill": 30,
-      "dmg": "1D6",
-      "sr": 6,
-      "hp": 8,
-      "addDB": true
+      "skill": 50,
+      "dmg": "1D4",
+      "sr": "6",
+      "hp": 12,
+      "addDB": true,
+      "enc": 2
     },
     {
       "name": "Sling",
-      "skill": 30,
-      "dmg": "1D6",
-      "sr": 6,
-      "hp": 8,
-      "addDB": true
+      "skill": 45,
+      "dmg": "1D8",
+      "sr": "S/MR",
+      "hp": 0,
+      "addDB": true,
+      "enc": 1,
+      "range": "5m-80m"
     },
     {
       "name": "Thrown Axe",
-      "skill": 30,
+      "skill": 65,
       "dmg": "1D6",
-      "sr": 6,
-      "hp": 8,
-      "addDB": true
+      "sr": "S/MR",
+      "hp": 6,
+      "addDB": true,
+      "enc": 1,
+      "range": "20m"
     },
     {
       "name": "Spirit Combat",
-      "skill": 30,
+      "skill": 40,
       "dmg": "1D6",
-      "sr": 6,
-      "hp": 8,
+      "sr": "12",
+      "hp": 0,
       "addDB": true
     }
   ],
