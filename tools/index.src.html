@@ -102,6 +102,9 @@ button.stat:active,.row.roll:active,.wrow .pct:active,.pside:active{background:#
 .unt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 4px 2px;padding-top:10px;border-top:1px dashed var(--line)}
 .xp{flex:none;height:34px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#15120e;color:var(--muted);font:700 11px var(--sans)}
 .xp.on{background:var(--bronze);border-color:var(--bronze);color:#1b140b}
+.mv{flex:none;display:flex;flex-direction:column;gap:2px}
+.mv button{width:30px;height:20px;padding:0;border:1px solid var(--line);border-radius:5px;background:#15120e;color:var(--muted);font-size:9px;line-height:1}
+.mv button:disabled{opacity:.25}
 .chk svg{width:16px;height:16px}
 
 /* runes */
@@ -705,6 +708,7 @@ function inp(path, opts={}){
 function ta(path, ph){ return `<textarea data-path="${path}" placeholder="${esc(ph||'')}">${esc(getP(App.char,path))}</textarea>`; }
 function chk(path){ const on = !!getP(App.char,path); return `<button class="chk ${on?'on':''}" data-act="toggle" data-path="${path}" aria-label="experience check">${on?ICON.check:''}</button>`; }
 function addBtn(path, label){ return E() ? `<button class="btn add" data-act="add" data-path="${path}">+ ${label}</button>` : ""; }
+function mvBtns(path, i, len){ return `<span class="mv"><button data-act="move" data-path="${path}" data-i="${i}" data-d="-1" aria-label="move up" ${i?"":"disabled"}>▲</button><button data-act="move" data-path="${path}" data-i="${i}" data-d="1" aria-label="move down" ${i<len-1?"":"disabled"}>▼</button></span>`; }
 function delBtn(path, i){ return `<button class="del" data-act="del" data-path="${path}" data-i="${i}" aria-label="remove">✕</button>`; }
 function rollAttrs(label, target){ return `data-act="roll" data-label="${esc(label)}" data-target="${num(target)}"`; }
 
@@ -920,7 +924,7 @@ function tabSkills(c){
     s += `<div class="card skcat"><h2>${esc(g.cat)}<span class="sp"></span>${E()?`<span class="hint" style="margin:0">mod</span><input type="number" inputmode="numeric" data-path="skills.${gi}.mod" data-num value="${esc(g.mod)}" style="width:64px">`:`<span class="mod">${num(g.mod)>=0?"+":""}${num(g.mod)}%</span>`}</h2>`;
     g.list.forEach((k,i)=>{
       const p = `skills.${gi}.list.${i}`, nc = noCheck(k);
-      s += E() ? `<div class="row ed">${inp(p+".name")}${inp(p+".value",{num:1,cls:"n"})}<button class="xp ${nc?'':'on'}" data-act="toggleNC" data-path="${p}" aria-label="experience box on/off">XP</button>${delBtn(`skills.${gi}.list`,i)}</div>`
+      s += E() ? `<div class="row ed">${mvBtns(`skills.${gi}.list`,i,g.list.length)}${inp(p+".name")}${inp(p+".value",{num:1,cls:"n"})}<button class="xp ${nc?'':'on'}" data-act="toggleNC" data-path="${p}" aria-label="experience box on/off">XP</button>${delBtn(`skills.${gi}.list`,i)}</div>`
         : (()=>{ const a = adjSkill(c, g.cat, k.name, k.value); return `<div class="row roll sk" data-name="${esc(k.name.toLowerCase())}" ${rollAttrs(penLabel(k.name,a), a.v)}>${nc?'<span class="nochk"></span>':chk(p+".check")}<span class="nm">${esc(k.name)}</span><span class="vl">${penVal(a, k.value)}</span></div>`; })();
     });
     if(!E() && App.showAll){
@@ -1478,6 +1482,8 @@ const ACTS = {
   save(){ save(); },
   add(el){ const p=el.dataset.path; const key=p.split(".").pop(); const arr=getP(App.char,p); arr.push((TPL[key]||TPL.list)()); markDirty(); render(); },
   del(el){ const arr=getP(App.char, el.dataset.path); arr.splice(num(el.dataset.i),1); markDirty(); render(); },
+  move(el){ const arr=getP(App.char, el.dataset.path), i=num(el.dataset.i), j=i+num(el.dataset.d);
+    if(j<0 || j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; markDirty(); render(); },
   recalc(){ const c=App.char, ch=c.characteristics; for(const k in ch) ch[k]=num(ch[k]);
     const hp=D.hp(ch); Object.assign(c.attributes,{hp, mp:ch.POW, db:D.db(ch), scd:D.scd(ch), heal:D.heal(ch), dexSR:D.dexSR(ch), sizSR:D.sizSR(ch)});
     if(num(c.attributes.mpCur)>ch.POW || !c.attributes.mpCur) c.attributes.mpCur=ch.POW;
