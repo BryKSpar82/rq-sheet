@@ -197,7 +197,7 @@
     {
       "name": "Spirit Combat",
       "skill": 40,
-      "dmg": "1D6",
+      "dmg": "1D6+1",
       "sr": "12",
       "hp": 0
     }
@@ -209,17 +209,17 @@
       "list": [
         {
           "name": "Dodge",
-          "value": 20,
+          "value": 62,
           "check": false
         },
         {
           "name": "Jump",
-          "value": 30,
+          "value": 53,
           "check": false
         },
         {
           "name": "Ride (horse)",
-          "value": 5,
+          "value": 45,
           "check": false
         }
       ]
@@ -378,7 +378,7 @@
           "check": false
         },
         {
-          "name": "1H Spear ",
+          "name": "1H Spear",
           "value": 25,
           "check": false
         },
@@ -404,7 +404,7 @@
       "mod": 5,
       "list": [
         {
-          "name": "Insight (Human)",
+          "name": "Insight (human)",
           "value": 35,
           "check": false
         },
@@ -422,7 +422,7 @@
     },
     {
       "cat": "Stealth",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
           "name": "Hide",
@@ -459,7 +459,7 @@
       "name": "Babeester Gor",
       "rank": "Initiate",
       "rp": 3,
-      "rpCur": 1,
+      "rpCur": 3,
       "spells": [
         {
           "name": "Ban",

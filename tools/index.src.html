@@ -976,13 +976,14 @@ function tabMagic(c){
     } else {
       s += `<h3>${esc(k.name)}</h3><div class="rank">${esc(k.rank)}</div>
         <div class="tracker" style="margin-top:8px"><span class="lbl">Rune points</span>
-        <button class="tb" data-act="inc" data-path="cults.${ci}.rpCur" data-d="-1" data-min="0">−</button><b>${num(k.rpCur)}<small style="font-size:14px;color:var(--muted)">/${num(k.rp)}</small></b><button class="tb" data-act="inc" data-path="cults.${ci}.rpCur" data-d="1" data-maxp="cults.${ci}.rp">+</button></div>
+        <button class="tb" data-act="inc" data-path="cults.${ci}.rpCur" data-d="-1" data-min="0">−</button><b>${num(k.rpCur)}<small style="font-size:14px;color:var(--muted)">/${num(k.rp)}</small></b><button class="tb" data-act="inc" data-path="cults.${ci}.rpCur" data-d="1" data-maxp="cults.${ci}.rp">+</button>
+        <button class="btn sm" data-act="fill" data-path="cults.${ci}.rpCur" data-from="cults.${ci}.rp">Refill</button></div>
         <h2 style="margin-top:14px">Rune Spells<span class="sp"></span><span class="mod">tap a spell</span></h2>`;
       if(!k.spells.length) s += `<p class="hint">None yet.</p>`;
       k.spells.forEach((sp,si)=>{
         const r = findRune(sp.rune), pg = (App.lib[libKeyFor(sp.name,"rune")]||{}).page;
-        s += r ? `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(sp.pts)} pt · ${esc(r.name)} ${r.value}%</small></span><span class="vl">${r.value}<small>%</small></span></div>`
-          : `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(sp.pts)} pt${sp.rune?` · ${esc(sp.rune)}`:""}</small></span></div>`;
+        s += r ? `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(rpLabel(sp))} pt · ${esc(r.name)} ${r.value}%</small></span><span class="vl">${r.value}<small>%</small></span></div>`
+          : `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(rpLabel(sp))} pt${sp.rune?` · ${esc(sp.rune)}`:""}</small></span></div>`;
       });
       s += `<div class="prose">${esc(k.notes)}</div>`;
     }
@@ -1272,6 +1273,9 @@ function obsidianNewLink(name, L){
     ...(L.desc?[`> ${L.desc}`,""]:[]), "## Rulebook text", "", "_Paste the rulebook text here._", "", ...(L.notes?["## Notes","",L.notes,""]:[])].join("\n");
   return `obsidian://new?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(obsidianPath(name, L))}&content=${encodeURIComponent(md)}`;
 }
+/* Points label for a cult's Rune spell: adds "+" when the library marks the spell stackable (1 → 1+) */
+function rpLabel(sp){ const L = App.lib[libKeyFor(sp.name,"rune")]||{}, p = String(sp.pts??"").trim();
+  return /^yes/i.test(String(L.stackable||"")) && /^\d+$/.test(p) ? p+"+" : p; }
 /* Rune points control: fixed for non-stackable spells, a picker for ranged costs (e.g. 1–3), a box (min = cost) when stackable */
 function rpInfo(L, s){
   const pts = String(L.points || s.pts || "1"), m = pts.match(/(\d+)\s*[–-]\s*(\d+)/);
@@ -1544,7 +1548,11 @@ document.addEventListener("input", e=>{
     libSet(k, f, el.value); return; }
   if(!el.dataset.path || !App.char) return;
   let v = el.type==="checkbox" ? el.checked : el.dataset.num!==undefined ? (el.value===""?0:num(el.value)) : el.value;
+  const curP = /^cults\.\d+\.rp$/.test(el.dataset.path) ? el.dataset.path+"Cur" : el.dataset.path==="attributes.mp" ? "attributes.mpCur" : null;
+  const wasFull = curP && num(getP(App.char, curP)) >= num(getP(App.char, el.dataset.path));
   setP(App.char, el.dataset.path, v);
+  /* Editing a max (Rune points, MP): a full pool stays full; otherwise current is capped at the new max */
+  if(curP) setP(App.char, curP, wasFull ? num(v) : Math.min(num(getP(App.char, curP)), num(v)));
   if(el.dataset.pair){ const other = Math.max(0, 100 - num(v)); setP(App.char, el.dataset.pair, other); const o=document.querySelector(`[data-path="${el.dataset.pair}"]`); if(o) o.value=other; }
   markDirty();
   if(el.dataset.path==="name") renderHeader();
