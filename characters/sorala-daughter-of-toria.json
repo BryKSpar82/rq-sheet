@@ -100,7 +100,7 @@
       "key": "rleg",
       "name": "Right Leg",
       "range": "01-04",
-      "ap": 0,
+      "ap": 3,
       "hp": 4,
       "dmg": 0
     },
@@ -108,7 +108,7 @@
       "key": "lleg",
       "name": "Left Leg",
       "range": "05-08",
-      "ap": 0,
+      "ap": 3,
       "hp": 4,
       "dmg": 0
     },
@@ -153,7 +153,57 @@
       "dmg": 0
     }
   ],
-  "weapons": [],
+  "weapons": [
+    {
+      "name": "Broadsword",
+      "skill": 70,
+      "dmg": "1D8",
+      "sr": "5",
+      "hp": 12,
+      "addDB": true,
+      "enc": 1
+    },
+    {
+      "name": "Battle Axe",
+      "skill": 30,
+      "dmg": "1D6",
+      "sr": 6,
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 30,
+      "dmg": "1D6",
+      "sr": 6,
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Sling",
+      "skill": 30,
+      "dmg": "1D6",
+      "sr": 6,
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Thrown Axe",
+      "skill": 30,
+      "dmg": "1D6",
+      "sr": 6,
+      "hp": 8,
+      "addDB": true
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 30,
+      "dmg": "1D6",
+      "sr": 6,
+      "hp": 8,
+      "addDB": true
+    }
+  ],
   "skills": [
     {
       "cat": "Agility",
