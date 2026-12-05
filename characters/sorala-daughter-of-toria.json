@@ -157,7 +157,7 @@
     {
       "name": "Broadsword",
       "skill": 70,
-      "dmg": "1D8",
+      "dmg": "1D8+1",
       "sr": "5",
       "hp": 12,
       "addDB": true,
@@ -294,13 +294,18 @@
           "check": false
         },
         {
+          "name": "Bureaucracy",
+          "value": 50,
+          "check": false
+        },
+        {
           "name": "Cult Lore (Lhankor Mhy)",
           "value": 30,
           "check": false
         },
         {
           "name": "Customs (Esrolian)",
-          "value": 0,
+          "value": 35,
           "check": false
         },
         {
@@ -321,7 +326,7 @@
           "check": false
         },
         {
-          "name": "Homeland (Esrolia)",
+          "name": "Homeland Lore (Esrolia)",
           "value": 40,
           "check": false
         },
@@ -447,7 +452,7 @@
       "name": "Lhankor Mhy",
       "rank": "Initiate",
       "rp": 3,
-      "rpCur": 1,
+      "rpCur": 3,
       "spells": [
         {
           "name": "Analyze Magic",
@@ -469,7 +474,7 @@
     }
   ],
   "magicNotes": "",
-  "wealth": "500 L in coin, jewels, and booty:",
+  "wealth": "500 L in coin, jewels, and booty",
   "ransom": "1,000 L",
   "gear": [
     {
@@ -480,7 +485,7 @@
       "cat": "magic"
     },
     {
-      "name": "Writing implements and materisl",
+      "name": "Writing implements and materials",
       "qty": 1,
       "enc": 0,
       "notes": "",
