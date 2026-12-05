@@ -1,0 +1,69 @@
+# RuneQuest Phone Sheet: project notes
+
+Notes for whoever (human or Claude) works on this repo next. Read this before changing anything.
+
+## What this is
+A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG), used by Bryan (GM) and his brother over Discord. It's a single static page hosted on **GitHub Pages** from the `main` branch root: https://brykspar82.github.io/rq-sheet/
+
+## Files
+| Path | What it is |
+|---|---|
+| `tools/index.src.html` | **The source of the whole app** (HTML + CSS + JS in one file). Edit this. |
+| `tools/build.py` | Builds `index.html` from the source and embeds `characters/*.json` as demo data. |
+| `index.html` | **Generated. Never edit by hand.** Run `python3 tools/build.py` after changing the source. |
+| `characters/*.json` | One file per character (the file name is the character id, e.g. `vasana.json`). |
+| `spells.json` | Shared spell library for all characters (Spirit, Rune, Sorcery). |
+| `manifest.webmanifest`, `icon*` | "Add to Home Screen" support. |
+| `README.md` | Setup and usage guide for Bryan. |
+
+## How saving works (important when committing)
+- Each phone/browser saves straight to this repo through the GitHub contents API, using a fine-grained token (Contents: read/write, this repo only) stored in that browser. **Bryan and his brother save from the sheet all the time**, so the repo changes underneath you.
+- **Always `git fetch` + rebase onto `origin/main` right before committing, and push to `main`.** Never force-push.
+- Character saves send the whole character file. The spell library saves only the fields that were edited (an edit log), re-applied to a freshly fetched `spells.json`, so devices can't undo each other's spell edits. Don't go back to saving the whole library.
+- Drafts are kept in localStorage per device; a banner offers "Keep my changes / Use GitHub version" if a character changed on GitHub since.
+
+## Character file (main fields)
+`name, player, homeland, occupation, cultName, clan, age, gender, reputation, ransom`,
+`characteristics {STR CON SIZ DEX INT POW CHA}`,
+`attributes {hp, mp, mpCur, db, scd (spirit combat dmg), heal, dexSR, sizSR, move}`, `otherDamage`,
+`runes {elemental{Darkness Water Earth Air Fire Moon}, power{Fertility Death Harmony Disorder Truth Illusion Stasis Movement}, form{Man Beast}}`,
+`passions[{name,value,check}]`,
+`hitLocations[{key,name,range,ap,hp,dmg}]`: keys `rleg lleg abd chest rarm larm head` (human); `rhl lhl hq fq rfl lfl head` (four-legged); centaur = four-legged keys + chest/arms/head. Unknown keys still work in the list but have no spot on the body diagram.
+`armor[{name,ap,enc,covers[location names],notes}]`,
+`weapons[{name,skill,dmg,sr,hp,enc,range,dbMode}]`,
+`skills[{cat,mod,list[{name,value,check,noCheck?}]}]`,
+`spiritMagic[{name,pts,notes}]`, `cults[{name,rank,rp,rpCur,spells[{name,pts,rune}],notes}]`,
+`sorcery{runes,techniques,spells[{name,pct,pts,intensity}],notes}`,
+`gear[{name,qty,enc,notes,cat: "magic"|"everyday"}]`, `wealth`,
+`companions[...]` (mounts, elementals, allies; own characteristics/attributes/attacks/skills/hitLocations),
+`bg{...}` (Background & Family worksheet), `background`, `notes`.
+
+## Spell library (`spells.json`)
+Keyed by lowercase spell name (trailing numbers stripped). If the same name exists in more than one magic type, the extra versions are keyed `"<name> (rune)"` / `"<name> (sorcery)"`. Use `libKeyFor(name, kind)` in code.
+Fields: `name, kind (spirit|rune|sorcery), points, range, duration, stackable, ritual, uses (Reusable|One-use), limits (Passive|Active), technique, runes, cults, elder, cost, page, desc, notes`.
+Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self / Special (+ detail); Duration = Instant / Temporal / Permanent / Special (+ detail); Stackable = Yes/No; Ritual = Yes / Yes (enchantment). Pages look like `"333 core · 46 starter"`. Common Rune spells: `cults: "All (common Rune magic)"`, `runes: "Any cult Rune (Magic)"` (17 spells, per the core book; Bryan chose all 17).
+
+## Copyright rules (keep these)
+- The repo is public. **Never put rulebook text in the repo**: no spell write-ups, no family-history or homeland/occupation tables, no adventure text. Stats needed to play a character, page numbers and short summaries written in our own words are fine.
+- Full spell text lives privately in Bryan's Obsidian vault **RuneQuest** (`D:\RuneQuest`), folder `z_spells/` with subfolders `Spirit Magic/`, `Rune Magic/`, `Sorcery/`, one note per spell named after it. The sheet's 📖 and ＋ Note buttons build `obsidian://` links to those paths.
+
+## Rules conventions already built in
+- Skill values are totals (category modifier already included, as on the premade sheets). The modifier shown per category is used only for the "All skills" untrained list.
+- No experience box by default: Lore skills, Alchemy, Library Use, Customs (own homeland). Per-skill XP toggle in edit mode.
+- Weapon SR = the printed total (DEX SR + SIZ SR + weapon SR).
+- Damage bonus per weapon: Full (melee), Half (thrown, sling: +1D4→+1D2, +1D6→+1D3, +2D6→+1D6, +3D6→+1D6+1D3), None (bows, crossbows). Guessed from the weapon name if unset. Weapons named "Spirit Combat" use `attributes.scd` automatically.
+- Encumbrance: max = average of STR and CON, no higher than STR. Dodge −1% per ENC carried up to max, −5% per point over; over max also −1 MOV and −5% to Agility, Manipulation, Stealth and weapon skills. Armor and weapons live on the Combat tab and count toward ENC from there; don't also list them under Gear.
+- Rune points: non-stackable spells spend exactly their cost; cost ranges (1–3) get a picker; stackable spells can't go below base cost.
+- d100 results: critical ≤ 1/20, special ≤ 1/5, 01–05 always succeeds, 96–00 always fails, fumble = top 1/20 of the failure range.
+- "Recalculate from characteristics" fills HP, MP, damage bonus, spirit combat damage, healing rate, strike ranks, and human hit-location HP (verified against the premades; one premade, Yanioth, has a misprint).
+
+## Working with Bryan
+- He's learning RQG and likes to understand the why, so explain briefly when fixing things.
+- Premade-character checks: compare his entry against screenshots of the two printed pages and list every difference before fixing. Common slips: weapon SR not totaled, missing Attacks-table lines (incl. Spirit Combat), Lore/Customs skills missing the category modifier, base damage missing a "+1".
+- Test changes at phone width (390 px) before pushing.
+
+## Ideas parked for later
+- **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes.
+- **Characteristics roller** for creating characters from scratch (after the premades).
+- **Starter-mode switch** to hide advanced rules. Decided against for now; they'll just ignore those rules early on.
+- **Worn / Carried checkboxes** for armor and gear. Decided against for now.
