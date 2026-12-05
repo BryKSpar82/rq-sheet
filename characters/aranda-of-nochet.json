@@ -205,26 +205,11 @@
   "skills": [
     {
       "cat": "Agility",
-      "mod": 0,
+      "mod": 5,
       "list": [
-        {
-          "name": "Boat",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Climb",
-          "value": 40,
-          "check": false
-        },
         {
           "name": "Dodge",
           "value": 20,
-          "check": false
-        },
-        {
-          "name": "Drive",
-          "value": 5,
           "check": false
         },
         {
@@ -233,233 +218,204 @@
           "check": false
         },
         {
-          "name": "Ride",
+          "name": "Ride (horse)",
           "value": 5,
-          "check": false
-        },
-        {
-          "name": "Swim",
-          "value": 15,
           "check": false
         }
       ]
     },
     {
       "cat": "Communication",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
-          "name": "Act",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Art",
-          "value": 5,
-          "check": false
-        },
-        {
           "name": "Bargain",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Charm",
-          "value": 15,
+          "value": 25,
           "check": false
         },
         {
           "name": "Dance",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Disguise",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Fast Talk",
-          "value": 5,
+          "value": 35,
           "check": false
         },
         {
           "name": "Intimidate",
-          "value": 15,
+          "value": 45,
           "check": false
         },
         {
           "name": "Intrigue",
-          "value": 5,
+          "value": 25,
           "check": false
         },
         {
           "name": "Orate",
-          "value": 10,
+          "value": 55,
           "check": false
         },
         {
           "name": "Sing",
-          "value": 10,
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Speak Earthtongue",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Speak Esrolian",
+          "value": 65,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 30,
+          "check": false,
+          "noCheck": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 12,
+          "check": false,
+          "noCheck": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 35,
           "check": false
         }
       ]
     },
     {
       "cat": "Knowledge",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
           "name": "Animal Lore",
-          "value": 5,
+          "value": 20,
           "check": false
         },
         {
           "name": "Battle",
-          "value": 10,
+          "value": 35,
           "check": false
         },
         {
-          "name": "Customs",
+          "name": "Cult Lore (Babeester Gor)",
           "value": 25,
-          "check": false
+          "check": false,
+          "noCheck": true
+        },
+        {
+          "name": "Customs (Esrolian)",
+          "value": 40,
+          "check": false,
+          "noCheck": true
         },
         {
           "name": "Farm",
-          "value": 10,
+          "value": 40,
           "check": false
         },
         {
           "name": "First Aid",
-          "value": 10,
+          "value": 20,
           "check": false
         },
         {
-          "name": "Herd",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Homeland Lore",
-          "value": 30,
-          "check": false
+          "name": "Homeland Lore (Esrolia)",
+          "value": 35,
+          "check": false,
+          "noCheck": true
         },
         {
           "name": "Manage Household",
-          "value": 10,
+          "value": 45,
           "check": false
         },
         {
-          "name": "Mineral Lore",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Peaceful Cut",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Plant Lore",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Speak Own Language",
-          "value": 50,
-          "check": false
-        },
-        {
-          "name": "Speak Tradetalk",
-          "value": 0,
-          "check": false
-        },
-        {
-          "name": "Survival",
+          "name": "Read/Write Theyalan",
           "value": 15,
-          "check": false
-        },
-        {
-          "name": "Track",
-          "value": 5,
-          "check": false
+          "check": false,
+          "noCheck": true
         }
       ]
     },
     {
       "cat": "Magic",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
           "name": "Meditate",
-          "value": 0,
-          "check": false
-        },
-        {
-          "name": "Prepare Corpse",
           "value": 10,
           "check": false
         },
         {
           "name": "Spirit Combat",
-          "value": 20,
+          "value": 40,
           "check": false
         },
         {
-          "name": "Worship",
-          "value": 5,
+          "name": "Worship (Babeester Gor)",
+          "value": 30,
           "check": false
         }
       ]
     },
     {
       "cat": "Manipulation",
-      "mod": 0,
+      "mod": 10,
       "list": [
         {
-          "name": "Conceal",
-          "value": 5,
+          "name": "1H Axe",
+          "value": 100,
           "check": false
         },
         {
-          "name": "Devise",
-          "value": 5,
+          "name": "2H Axe",
+          "value": 60,
           "check": false
         },
         {
-          "name": "Play Instrument",
-          "value": 0,
+          "name": "1H Spear ",
+          "value": 25,
           "check": false
         },
         {
-          "name": "Sleight",
-          "value": 5,
+          "name": "Axe, Throwing",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Self Bow",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Medium Shield",
+          "value": 85,
           "check": false
         }
       ]
     },
     {
       "cat": "Perception",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
           "name": "Insight (Human)",
-          "value": 20,
+          "value": 35,
           "check": false
         },
         {
           "name": "Listen",
-          "value": 25,
+          "value": 30,
           "check": false
         },
         {
           "name": "Scan",
-          "value": 25,
-          "check": false
-        },
-        {
-          "name": "Search",
-          "value": 25,
+          "value": 40,
           "check": false
         }
       ]
@@ -470,12 +426,12 @@
       "list": [
         {
           "name": "Hide",
-          "value": 10,
+          "value": 15,
           "check": false
         },
         {
           "name": "Move Quietly",
-          "value": 10,
+          "value": 15,
           "check": false
         }
       ]
