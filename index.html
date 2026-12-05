@@ -182,6 +182,7 @@ button.stat:active,.row.roll:active,.wrow .pct:active,.pside:active{background:#
 }
 .pg{font:600 11px var(--sans);color:var(--bronze2);background:#2f2617;border-radius:5px;padding:1px 5px;vertical-align:2px}
 .btn[disabled]{opacity:.45}
+.fixedpts{font:600 20px var(--serif);padding:6px 2px}.fixedpts small{font:13px var(--sans);color:var(--muted)}
 .pg.elder{background:#1f2a36;color:#9cc0d4}
 .pg.kind-spirit{background:#2a2433;color:#c9b6e4}.pg.kind-rune{background:#33261a;color:#e6b86c}.pg.kind-sorcery{background:#1d2e2a;color:#8fd1bd}
 a.btn{color:var(--ink);text-decoration:none}
@@ -1224,6 +1225,20 @@ function obsidianNewLink(name, L){
     ...(L.desc?[`> ${L.desc}`,""]:[]), "## Rulebook text", "", "_Paste the rulebook text here._", "", ...(L.notes?["## Notes","",L.notes,""]:[])].join("\n");
   return `obsidian://new?vault=${encodeURIComponent(v)}&file=${encodeURIComponent(obsidianPath(name, L))}&content=${encodeURIComponent(md)}`;
 }
+/* Rune points control: fixed for non-stackable spells, a picker for ranged costs (e.g. 1–3), a box (min = cost) when stackable */
+function rpInfo(L, s){
+  const pts = String(L.points || s.pts || "1"), m = pts.match(/(\d+)\s*[–-]\s*(\d+)/);
+  const base = parseInt(pts) || 1, st = String(L.stackable||"").toLowerCase();
+  if(m) return {mode:"range", lo:+m[1], hi:+m[2], base:+m[1]};
+  if(st.startsWith("no")) return {mode:"fixed", base};
+  return {mode:"stack", base};
+}
+function rpControl(L, s){
+  const r = rpInfo(L, s), cur = num(App.spellRP) || r.base;
+  if(r.mode==="fixed") return `<div class="fld"><label>Rune points</label><div class="fixedpts">${r.base} <small>(not stackable)</small></div><input type="hidden" id="spRP" value="${r.base}"></div>`;
+  if(r.mode==="range") return `<div class="fld"><label>Rune points</label><select id="spRP">${Array.from({length:r.hi-r.lo+1},(_,i)=>r.lo+i).map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v}</option>`).join("")}</select></div>`;
+  return `<div class="fld"><label>Rune points (stackable)</label><input id="spRP" type="number" inputmode="numeric" min="${r.base}" value="${Math.max(r.base, cur)}"></div>`;
+}
 function spellSheet(sel){
   return () => {
     const c = App.char, s = spellInfo(sel), key = sel.lib || libKey(s.name), L = App.lib[key] || {};
@@ -1243,7 +1258,7 @@ function spellSheet(sel){
     if(!s.libOnly){
       o += `<div class="card" style="background:var(--panel2);margin-bottom:10px">
         <div class="grid2"><div class="fld"><label>Modifier %</label><input id="spMod" type="number" inputmode="numeric" value="${App.spellMod||""}" placeholder="0"></div>
-        ${isSpirit?`<div class="fld"><label>Boost (extra MP)</label><input id="spBoost" type="number" inputmode="numeric" value="${App.spellBoost||""}" placeholder="0"></div>`:`<div class="fld"><label>Rune points to spend</label><input id="spRP" type="number" inputmode="numeric" value="${App.spellRP||parseInt(s.pts)||1}"></div>`}</div>
+        ${isSpirit?`<div class="fld"><label>Boost (extra MP)</label><input id="spBoost" type="number" inputmode="numeric" value="${App.spellBoost||""}" placeholder="0"></div>`:rpControl(L, s)}</div>
         <div class="grid2" style="margin-top:10px">
           <button class="btn pri" data-act="castSpell" ${target==null?"disabled":""}>Cast ${target==null?"":`(${target}%)`}</button>
           <button class="btn" data-act="spendSpell">Spend ${isSpirit?`${spend} MP`:`RP`}</button></div>
@@ -1379,7 +1394,8 @@ const ACTS = {
     if(sel.kind==="spirit"){ const boost = num(($("#spBoost")||{}).value); App.spellBoost = ($("#spBoost")||{}).value||"";
       const n = num(s.pts) + boost; if(num(c.attributes.mpCur) < n){ toastMsg(`Not enough Magic Points (${num(c.attributes.mpCur)} left).`); return; }
       c.attributes.mpCur = num(c.attributes.mpCur) - n; toastMsg(`Spent ${n} MP · ${c.attributes.mpCur} left`);
-    } else { const k = c.cults[sel.ci], n = Math.max(1, num($("#spRP").value)); App.spellRP = $("#spRP").value;
+    } else { const k = c.cults[sel.ci], r = rpInfo(App.lib[libKey(s.name)]||{}, s);
+      let n = Math.max(r.base, num($("#spRP").value)); if(r.mode==="fixed") n = r.base; if(r.mode==="range") n = Math.min(r.hi, Math.max(r.lo, n)); App.spellRP = String(n);
       if(num(k.rpCur) < n){ toastMsg(`Not enough Rune points (${num(k.rpCur)} left).`); return; }
       k.rpCur = num(k.rpCur) - n; toastMsg(`Spent ${n} Rune point${n>1?"s":""} · ${k.rpCur} left`); }
     markDirty(); render(); refreshSheet(); },
