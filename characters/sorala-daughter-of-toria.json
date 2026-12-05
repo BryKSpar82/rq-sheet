@@ -439,7 +439,47 @@
   "wealth": "",
   "ransom": "1,000 L",
   "gear": [],
-  "armor": [],
+  "armor": [
+    {
+      "name": "Linothorax hauberk",
+      "ap": 3,
+      "enc": 1,
+      "covers": [
+        "Abdomen",
+        "Chest"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Cuirboilli greaves",
+      "ap": 3,
+      "enc": 1,
+      "covers": [
+        "Left Leg",
+        "Right Leg"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Cuirboilli vambraces",
+      "ap": 3,
+      "enc": 1,
+      "covers": [
+        "Right Arm",
+        "Left Arm"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Full helmet",
+      "ap": 6,
+      "enc": 2,
+      "covers": [
+        "Head"
+      ],
+      "notes": "-5% to Move Quietly while worn."
+    }
+  ],
   "companions": [],
   "background": "",
   "notes": "",
