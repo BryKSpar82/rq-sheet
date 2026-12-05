@@ -163,7 +163,7 @@
       "name": "Kopis",
       "skill": 80,
       "dmg": "1D8+1",
-      "sr": "2",
+      "sr": "6",
       "hp": 12,
       "addDB": true,
       "enc": 1
@@ -172,7 +172,7 @@
       "name": "Large Shield (Wood)",
       "skill": 90,
       "dmg": "1D6",
-      "sr": "3",
+      "sr": "7",
       "hp": 16,
       "addDB": true,
       "enc": 3
@@ -181,9 +181,54 @@
       "name": "Dagger",
       "skill": 45,
       "dmg": "1D4+2",
-      "sr": "4",
+      "sr": "8",
       "hp": 6,
       "addDB": true,
+      "enc": 0
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 35,
+      "dmg": "1D4",
+      "sr": "7",
+      "hp": 12,
+      "addDB": true,
+      "enc": 0
+    },
+    {
+      "name": "Javelin (held)",
+      "skill": 45,
+      "dmg": "1D6+1",
+      "sr": "6",
+      "hp": 10,
+      "addDB": true,
+      "enc": 0
+    },
+    {
+      "name": "Javelin (thrown)",
+      "skill": 30,
+      "dmg": "1D10+1D2",
+      "sr": "1/MR",
+      "hp": 8,
+      "addDB": false,
+      "enc": 0
+    },
+    {
+      "name": "Composite Bow",
+      "skill": 50,
+      "dmg": "1D8+1",
+      "sr": "S/MR",
+      "hp": 7,
+      "addDB": false,
+      "enc": 0
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 45,
+      "dmg": "1D6+1",
+      "sr": "12",
+      "hp": 0,
+      "addDB": false,
       "enc": 0
     }
   ],
@@ -257,17 +302,17 @@
         },
         {
           "name": "Celestial Lore",
-          "value": 10,
+          "value": 15,
           "check": false
         },
         {
           "name": "Cult Lore (Seven Mothers)",
-          "value": 20,
+          "value": 25,
           "check": false
         },
         {
           "name": "Customs (Lunar Tarsh)",
-          "value": 35,
+          "value": 40,
           "check": false
         },
         {
@@ -304,6 +349,11 @@
         {
           "name": "Spirit Combat",
           "value": 45,
+          "check": false
+        },
+        {
+          "name": "Worship (Seven Mothers)",
+          "value": 30,
           "check": false
         }
       ]
@@ -365,12 +415,7 @@
         },
         {
           "name": "Search",
-          "value": 25,
-          "check": false
-        },
-        {
-          "name": "Track",
-          "value": 5,
+          "value": 30,
           "check": false
         }
       ]
@@ -428,7 +473,7 @@
         },
         {
           "name": "Summon Fire Elemental (small)",
-          "pts": "1–3",
+          "pts": "1",
           "rune": "Moon"
         },
         {
@@ -490,9 +535,9 @@
       "notes": ""
     }
   ],
-  "magicNotes": "Small Fire Elemental",
+  "magicNotes": "",
   "wealth": "125 L in coin and booty",
-  "ransom": "500",
+  "ransom": "500 L",
   "gear": [
     {
       "name": "Magic item: spell matrix for Heal 2 in the form of a belt buckle depicting a fat, grinning dwarf.",
@@ -511,7 +556,7 @@
         "CON": "",
         "SIZ": "",
         "DEX": "",
-        "POW": 10
+        "POW": 11
       },
       "attributes": {
         "hp": 10,
@@ -525,7 +570,7 @@
       "attacks": [],
       "skills": [],
       "hitLocations": [],
-      "notes": "Volume 1 m³. Only exists while summoned; no hit locations, just total HP.\nAbilities: Ignites any flammable object it touches, heats metal (eventually melting it), bakes stone, sets fires, and burns people. It floats through the air at the same rate it moves on the ground.\nAttacks: It engulfs its victims in flame, surrounding one human-sized victim. Roll 3D6 in damage to general hit points. If unsuccessful, the victim suffers half that damage. Armor provides no protection, but Protection and Shield spells do."
+      "notes": "Volume 1 m³. Only exists while summoned; no hit locations, just total HP.\nAbilities: Ignites any flammable object it touches, heats metal (eventually melting it), bakes stone, sets fires, and burns people. It floats through the air at the same rate it moves on the ground.\nAttacks: It engulfs its victims in flame, surrounding one human-sized victim. At the end of each round they're engulfed, roll 3D6 against the victim's CON on the resistance table: if the elemental wins, the victim takes the 3D6 to general hit points; if not, half that. Armor provides no protection, but Protection and Shield spells do."
     }
   ],
   "background": "From a long line of Lunar Tarshite soldiers from Dunstop. Vostor's Grandfather fought and died for the Red Emperor at the Battle of Grizzly Peak. Vostor's Father Pyjeem followed General Fazzur Wideread, but died with great glory in the Hendriking Campaign when Vostor was still a child. At adulthood, Vostor joined the Dunstop Foot. He was nearly killed by Harrek the Berserk, gaining the terrible scars across his face and arm. Was almost assassinaated by King Pharandros as part of the purge of officers who were loyal to Fazzur. He deserted and sought allies amongst his former enemies in Sartar.",
@@ -581,7 +626,7 @@
       "notes": ""
     },
     {
-      "name": "Closed  Plate Helm",
+      "name": "Closed Plate Helm",
       "ap": 5,
       "enc": 1,
       "covers": [
