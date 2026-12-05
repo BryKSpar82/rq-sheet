@@ -442,7 +442,32 @@
     }
   ],
   "spiritMagic": [],
-  "cults": [],
+  "cults": [
+    {
+      "name": "Lhankor Mhy",
+      "rank": "Initiate",
+      "rp": 3,
+      "rpCur": 1,
+      "spells": [
+        {
+          "name": "Analyze Magic",
+          "pts": "1",
+          "rune": "Truth"
+        },
+        {
+          "name": "Clairvoyance",
+          "pts": "2",
+          "rune": "Truth"
+        },
+        {
+          "name": "Knowledge",
+          "pts": "2",
+          "rune": "Truth"
+        }
+      ],
+      "notes": ""
+    }
+  ],
   "magicNotes": "",
   "wealth": "",
   "ransom": "1,000 L",
