@@ -531,13 +531,23 @@
   "background": "",
   "notes": "",
   "bg": {
-    "history": {},
+    "history": {
+      "1582": {
+        "roll": 8,
+        "event": "",
+        "killed": false,
+        "result": ""
+      }
+    },
     "family": {
       "aunts": [],
       "siblings": [],
       "children": []
     },
-    "holdings": {}
+    "holdings": {},
+    "homeland": "",
+    "favGP": "Grandfather",
+    "favGPOcc": "Soldier"
   },
   "armor": [
     {
