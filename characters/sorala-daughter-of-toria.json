@@ -1,30 +1,30 @@
 {
-  "name": "SORALA DAUGHTER OF TORIA",
+  "name": "Sorala Daughter of Toria",
   "player": "",
-  "homeland": "",
-  "occupation": "",
-  "cultName": "",
-  "clan": "",
-  "age": "",
-  "gender": "",
-  "reputation": 5,
+  "homeland": "Esrolia",
+  "occupation": "Scribe",
+  "cultName": "Lhankor Mhy",
+  "clan": "Hulta",
+  "age": "21",
+  "gender": "Female",
+  "reputation": 0,
   "characteristics": {
-    "STR": 10,
-    "CON": 10,
-    "SIZ": 10,
-    "DEX": 10,
-    "INT": 10,
-    "POW": 10,
-    "CHA": 10
+    "STR": 13,
+    "CON": 11,
+    "SIZ": 12,
+    "DEX": 17,
+    "INT": 20,
+    "POW": 13,
+    "CHA": 15
   },
   "attributes": {
-    "hp": 10,
-    "mp": 10,
+    "hp": 11,
+    "mp": 13,
     "mpCur": 10,
-    "db": "0",
-    "scd": "1D6",
+    "db": "+1D4",
+    "scd": "1D6+1",
     "heal": 2,
-    "dexSR": 3,
+    "dexSR": 1,
     "sizSR": 2,
     "move": 8
   },
@@ -33,34 +33,75 @@
     "elemental": {
       "Darkness": 0,
       "Water": 0,
-      "Earth": 0,
-      "Air": 0,
-      "Fire": 0,
+      "Earth": 35,
+      "Air": 40,
+      "Fire": 60,
       "Moon": 0
     },
     "power": {
       "Fertility": 50,
       "Death": 50,
-      "Harmony": 50,
-      "Disorder": 50,
-      "Truth": 50,
-      "Illusion": 50,
+      "Harmony": 75,
+      "Disorder": 25,
+      "Truth": 95,
+      "Illusion": 5,
       "Stasis": 50,
       "Movement": 50
     },
     "form": {
-      "Man": 50,
-      "Beast": 50
+      "Man": 75,
+      "Beast": 25
     }
   },
-  "passions": [],
+  "passions": [
+    {
+      "name": "Devotion (Lhankor Mhy)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Hate (Lunar Empire)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Honor",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Argrath)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Hulta Clan)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Nochet)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Queen Samastina)",
+      "value": 70,
+      "check": false
+    }
+  ],
   "hitLocations": [
     {
       "key": "rleg",
       "name": "Right Leg",
       "range": "01-04",
       "ap": 0,
-      "hp": 3,
+      "hp": 4,
       "dmg": 0
     },
     {
@@ -68,7 +109,7 @@
       "name": "Left Leg",
       "range": "05-08",
       "ap": 0,
-      "hp": 3,
+      "hp": 4,
       "dmg": 0
     },
     {
@@ -76,7 +117,7 @@
       "name": "Abdomen",
       "range": "09-11",
       "ap": 0,
-      "hp": 3,
+      "hp": 4,
       "dmg": 0
     },
     {
@@ -84,7 +125,7 @@
       "name": "Chest",
       "range": "12",
       "ap": 0,
-      "hp": 3,
+      "hp": 5,
       "dmg": 0
     },
     {
@@ -108,7 +149,7 @@
       "name": "Head",
       "range": "19-20",
       "ap": 0,
-      "hp": 3,
+      "hp": 4,
       "dmg": 0
     }
   ],
@@ -396,7 +437,7 @@
   "cults": [],
   "magicNotes": "",
   "wealth": "",
-  "ransom": "",
+  "ransom": "1,000 L",
   "gear": [],
   "armor": [],
   "companions": [],
