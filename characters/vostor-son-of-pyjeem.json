@@ -430,6 +430,61 @@
           "name": "Summon Fire Elemental (small)",
           "pts": "1–3",
           "rune": "Moon"
+        },
+        {
+          "name": "Summon Cult Spirit",
+          "pts": "1–3",
+          "rune": ""
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Extension",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Find Enemy",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Heal Wound",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Multispell",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Sanctify",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Soul Sight",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Spirit Block",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Warding",
+          "pts": "1",
+          "rune": ""
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": ""
         }
       ],
       "notes": ""
