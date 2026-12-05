@@ -553,5 +553,30 @@
       "children": []
     },
     "holdings": {}
+  },
+  "sorcery": {
+    "runes": "Truth",
+    "techniques": "Command",
+    "spells": [
+      {
+        "name": "Logician",
+        "pct": 55,
+        "pts": 3,
+        "intensity": "+2 per point"
+      },
+      {
+        "name": "Reveal Rune",
+        "pct": 55,
+        "pts": 2,
+        "intensity": "+1 per point"
+      },
+      {
+        "name": "Solace of the Logical Mind",
+        "pct": 15,
+        "pts": 2,
+        "intensity": "+1 per point"
+      }
+    ],
+    "notes": "Spellcasting chance can be raised with ritual preparation or meditation. Extra magic points increase range, duration, etc."
   }
 }
