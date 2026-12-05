@@ -116,7 +116,7 @@
       "key": "abd",
       "name": "Abdomen",
       "range": "09-11",
-      "ap": 0,
+      "ap": 3,
       "hp": 4,
       "dmg": 0
     },
@@ -124,7 +124,7 @@
       "key": "chest",
       "name": "Chest",
       "range": "12",
-      "ap": 0,
+      "ap": 3,
       "hp": 5,
       "dmg": 0
     },
@@ -132,7 +132,7 @@
       "key": "rarm",
       "name": "Right Arm",
       "range": "13-15",
-      "ap": 0,
+      "ap": 3,
       "hp": 3,
       "dmg": 0
     },
@@ -140,7 +140,7 @@
       "key": "larm",
       "name": "Left Arm",
       "range": "16-18",
-      "ap": 0,
+      "ap": 3,
       "hp": 3,
       "dmg": 0
     },
@@ -148,7 +148,7 @@
       "key": "head",
       "name": "Head",
       "range": "19-20",
-      "ap": 0,
+      "ap": 6,
       "hp": 4,
       "dmg": 0
     }
