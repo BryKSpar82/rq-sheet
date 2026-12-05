@@ -90,7 +90,7 @@
       "key": "rleg",
       "name": "Right Leg",
       "range": "01-04",
-      "ap": 0,
+      "ap": 6,
       "hp": 5,
       "dmg": 0
     },
@@ -98,7 +98,7 @@
       "key": "lleg",
       "name": "Left Leg",
       "range": "05-08",
-      "ap": 0,
+      "ap": 6,
       "hp": 5,
       "dmg": 0
     },
@@ -106,7 +106,7 @@
       "key": "abd",
       "name": "Abdomen",
       "range": "09-11",
-      "ap": 0,
+      "ap": 6,
       "hp": 5,
       "dmg": 0
     },
@@ -114,7 +114,7 @@
       "key": "chest",
       "name": "Chest",
       "range": "12",
-      "ap": 0,
+      "ap": 6,
       "hp": 6,
       "dmg": 0
     },
@@ -122,7 +122,7 @@
       "key": "rarm",
       "name": "Right Arm",
       "range": "13-15",
-      "ap": 0,
+      "ap": 6,
       "hp": 4,
       "dmg": 0
     },
@@ -130,7 +130,7 @@
       "key": "larm",
       "name": "Left Arm",
       "range": "16-18",
-      "ap": 0,
+      "ap": 6,
       "hp": 4,
       "dmg": 0
     },
@@ -138,7 +138,7 @@
       "key": "head",
       "name": "Head",
       "range": "19-20",
-      "ap": 0,
+      "ap": 5,
       "hp": 5,
       "dmg": 0
     }
@@ -429,7 +429,39 @@
   "wealth": "",
   "ransom": "1000 L",
   "gear": [],
-  "armor": [],
+  "armor": [
+    {
+      "name": "Segmented bronze hauberk",
+      "ap": 6,
+      "enc": 5,
+      "covers": [
+        "Abdomen",
+        "Chest"
+      ],
+      "notes": "-50% to Move Quietly while worn."
+    },
+    {
+      "name": "Bronze greaves and vambraces",
+      "ap": 6,
+      "enc": 4,
+      "covers": [
+        "Right Leg",
+        "Left Leg",
+        "Right Arm",
+        "Left Arm"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Closed Helm",
+      "ap": 5,
+      "enc": 1,
+      "covers": [
+        "Head"
+      ],
+      "notes": ""
+    }
+  ],
   "companions": [],
   "background": "",
   "notes": "",
