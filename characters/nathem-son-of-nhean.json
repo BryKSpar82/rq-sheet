@@ -246,17 +246,17 @@
         },
         {
           "name": "Speak Old Pavic",
-          "value": 0,
+          "value": 10,
           "check": false
         },
         {
           "name": "Speak Tarshite",
-          "value": 0,
+          "value": 50,
           "check": false
         },
         {
           "name": "Speak Tradetalk",
-          "value": 0,
+          "value": 10,
           "check": false
         }
       ]
