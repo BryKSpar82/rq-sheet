@@ -207,7 +207,8 @@
       "dmg": "1D6",
       "sr": "12",
       "hp": 0,
-      "addDB": true
+      "addDB": true,
+      "dbMode": "none"
     }
   ],
   "skills": [
