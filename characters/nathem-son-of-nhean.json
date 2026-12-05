@@ -1,0 +1,475 @@
+{
+  "name": "Nathem Son of Nhean",
+  "player": "",
+  "homeland": "Old Tarsh",
+  "occupation": "Hunter",
+  "cultName": "Odayla",
+  "clan": "Hendarli",
+  "age": "34",
+  "gender": "Male",
+  "reputation": 0,
+  "characteristics": {
+    "STR": 14,
+    "CON": 18,
+    "SIZ": 14,
+    "DEX": 17,
+    "INT": 12,
+    "POW": 15,
+    "CHA": 12
+  },
+  "attributes": {
+    "hp": 19,
+    "mp": 15,
+    "mpCur": 10,
+    "db": "+1D4",
+    "scd": "1D6+1",
+    "heal": 3,
+    "dexSR": 1,
+    "sizSR": 2,
+    "move": 8
+  },
+  "otherDamage": 0,
+  "runes": {
+    "elemental": {
+      "Darkness": 20,
+      "Water": 0,
+      "Earth": 50,
+      "Air": 60,
+      "Fire": 0,
+      "Moon": 0
+    },
+    "power": {
+      "Fertility": 35,
+      "Death": 65,
+      "Harmony": 30,
+      "Disorder": 70,
+      "Truth": 50,
+      "Illusion": 50,
+      "Stasis": 10,
+      "Movement": 90
+    },
+    "form": {
+      "Man": 25,
+      "Beast": 75
+    }
+  },
+  "passions": [
+    {
+      "name": "Honor",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (clan)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Hendarli Tribe)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Shaker Temple)",
+      "value": 80,
+      "check": false
+    }
+  ],
+  "hitLocations": [
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 1,
+      "hp": 7,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 1,
+      "hp": 7,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 1,
+      "hp": 7,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 1,
+      "hp": 8,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 1,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 3,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 1,
+      "hp": 7,
+      "dmg": 0
+    }
+  ],
+  "weapons": [
+    {
+      "name": "Composite Bow",
+      "skill": 70,
+      "dmg": "1D8+1",
+      "sr": "S/MR",
+      "hp": 8,
+      "enc": 2,
+      "range": "100",
+      "dbMode": "none"
+    },
+    {
+      "name": "Battle Axe",
+      "skill": 45,
+      "dmg": "1D8+2",
+      "sr": 6,
+      "hp": 8,
+      "enc": 2
+    },
+    {
+      "name": "Dagger",
+      "skill": 35,
+      "dmg": "1D4+2",
+      "sr": "7",
+      "hp": 6
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 40,
+      "dmg": "1D4",
+      "sr": 6,
+      "hp": 12,
+      "enc": 2
+    },
+    {
+      "name": "Broadsword",
+      "skill": 30,
+      "dmg": "1D8+1",
+      "sr": "5",
+      "hp": 12,
+      "enc": 1
+    },
+    {
+      "name": "Javelin, Held",
+      "skill": 25,
+      "dmg": "1D6",
+      "sr": "5",
+      "hp": 8,
+      "enc": 1
+    },
+    {
+      "name": "Javelin, Thrown",
+      "skill": 30,
+      "dmg": "1D10",
+      "sr": "5",
+      "hp": 8
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 35,
+      "dmg": "1D6",
+      "sr": "12",
+      "hp": 0
+    }
+  ],
+  "skills": [
+    {
+      "cat": "Agility",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 49,
+          "check": false
+        },
+        {
+          "name": "Ride",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Dance",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Sing",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Esrolian",
+          "value": 13,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Speak Old Pavic",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 0,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 0,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Animal Lore",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Battle",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Odayla)",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Customs (Tarshite)",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Tarsh)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Peaceful Cut",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Survival",
+          "value": 60,
+          "check": false,
+          "noCheck": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Worship (Odayla)",
+          "value": 30,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 10,
+      "list": [
+        {
+          "name": "1H Axe",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Broadsword",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Dagger",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "1H Spear",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Composite Bow",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Javelin",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Medium Shield",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Conceal",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Listen",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Track",
+          "value": 50,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 45,
+          "check": false
+        }
+      ]
+    }
+  ],
+  "spiritMagic": [],
+  "cults": [],
+  "magicNotes": "",
+  "wealth": "",
+  "ransom": "250 L",
+  "gear": [],
+  "armor": [
+    {
+      "name": "Leather Hunter Garb",
+      "ap": 1,
+      "enc": 3,
+      "covers": [
+        "Chest",
+        "Abdomen",
+        "Left Leg",
+        "Right Leg",
+        "Right Arm",
+        "Head"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Cuirboili hunter's Vambrace (left arm only)",
+      "ap": 3,
+      "enc": 1,
+      "covers": [
+        "Left Arm"
+      ],
+      "notes": ""
+    }
+  ],
+  "companions": [],
+  "background": "",
+  "notes": "",
+  "sorcery": {
+    "runes": "",
+    "techniques": "",
+    "spells": [],
+    "notes": ""
+  },
+  "bg": {
+    "history": {},
+    "family": {
+      "aunts": [],
+      "siblings": [],
+      "children": []
+    },
+    "holdings": {}
+  }
+}
