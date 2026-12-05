@@ -20,7 +20,7 @@
   "attributes": {
     "hp": 14,
     "mp": 14,
-    "mpCur": 10,
+    "mpCur": 14,
     "db": "+1D4",
     "scd": "1D6+1",
     "heal": 3,
@@ -437,7 +437,23 @@
       ]
     }
   ],
-  "spiritMagic": [],
+  "spiritMagic": [
+    {
+      "name": "Bladesharp",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Demoralize",
+      "pts": 2,
+      "notes": ""
+    },
+    {
+      "name": "Vigor",
+      "pts": 2,
+      "notes": ""
+    }
+  ],
   "cults": [],
   "magicNotes": "",
   "wealth": "",
