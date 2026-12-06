@@ -136,6 +136,13 @@ details.recap summary span{font:600 12px var(--sans);color:var(--muted);margin-r
 .pside span{font-size:13px;color:var(--muted)}
 .pside b{font:600 20px var(--serif)}
 .pside.hi b{color:var(--bronze2)}
+details.common{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:2px 10px;background:var(--panel2)}
+details.common summary{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);padding:10px 0;cursor:pointer}
+details.common summary small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+details.common .row:first-of-type{border-top:1px solid var(--line)}
+.fold{margin-bottom:10px}
+.fold summary{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);padding:8px 2px;cursor:pointer}
+.fold summary small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
 .defbar{display:flex;align-items:center;gap:8px;margin:-4px 0 6px;font-size:13px;color:var(--muted)}
 .defbar span{flex:1}
 .pchk{display:grid;place-items:center;background:var(--panel2);padding-left:8px}
@@ -441,7 +448,16 @@ App.lib = {}; App.libSha = null; App.libDirty = false; App.libEdits = {};
 const LIB_FILE = "spells.json";
 const libKey = n => String(n||"").toLowerCase().replace(/\s+\d+$/,"").trim();
 /* library key for a spell of a given kind: same-named spells of other kinds live under "<name> (<kind>)" */
-const libKeyFor = (n, kind) => { const k = libKey(n); return (kind && App.lib[`${k} (${kind})`]) ? `${k} (${kind})` : k; };
+const LIB_PLACEHOLDER = /\((type|substance|species|entity|weapon|metal|body part|animal|elemental|humanoid|discorporate spirit)\)$/;
+const libKeyFor = (n, kind) => { const k = libKey(n);
+  if(kind && App.lib[`${k} (${kind})`]) return `${k} (${kind})`;
+  if(App.lib[k]) return k;
+  /* A spell entered with its own detail, e.g. "Summon Elemental (Air)" or "Detect (Gold)", uses the library's
+     general entry ("summon elemental (type)", "detect (substance)"); the character keeps the detailed name. */
+  const m = /^(.*?)\s*\(([^)]*)\)$/.exec(k);
+  if(m){ const cand = Object.keys(App.lib).filter(x => x.startsWith(m[1]+" (") && (!kind || (App.lib[x].kind||"spirit")===kind));
+    if(cand.length) return cand.find(x=>LIB_PLACEHOLDER.test(x)) || cand[0]; }
+  return k; };
 function libLSKey(){ return "rq:lib:"+(online()?App.cfg.owner+"/"+App.cfg.repo:"demo"); }
 function applyLibEdits(base, edits){
   const lib = JSON.parse(JSON.stringify(base||{}));
@@ -835,6 +851,7 @@ function tabChar(c){
   const idf = (label, path, wide) => `<div class="idf ${wide?'wide':''}"><label>${label}</label>${E()?inp(path):`<span>${esc(getP(c,path))||"—"}</span>`}</div>`;
   let s = `<button class="btn full" style="margin-bottom:12px" data-act="openBG">📜 Background & Family worksheet</button><div class="card"><h2>Adventurer</h2><div class="idgrid">
     ${E()?idf("Name","name",true):""}${idf("Player","player")}${idf("Homeland","homeland")}${idf("Occupation","occupation")}${idf("Cult","cultName")}
+    ${E()?`<div class="idf wide"><label>Folder (groups characters in the list)</label><input data-path="folder" list="folderList" value="${esc(c.folder||"")}" placeholder="e.g. Premades"><datalist id="folderList">${allFolders().map(f=>`<option value="${esc(f)}">`).join("")}</datalist></div>`:""}
     ${idf("Clan / Tribe","clan")}${idf("Age","age")}${idf("Gender","gender")}${(c.ransom||E())?idf("Ransom","ransom"):""}
     <div class="idf"><label>Reputation</label>${E()?inp("reputation",{num:1}):`<button class="btn sm" ${rollAttrs("Reputation",c.reputation)}>${esc(c.reputation)}%</button>`}</div>
   </div></div>`;
@@ -911,7 +928,7 @@ function tabCombat(c){
   c.weapons.forEach((w,i)=>{
     if(E()){
       s += `<div class="wed"><div class="full">${inp(`weapons.${i}.name`)}${delBtn("weapons",i)}</div>
-        <div><label>Skill %</label>${inp(`weapons.${i}.skill`,{num:1})}</div><div><label>Damage</label>${isSpiritCombat(w)?`<div class="fixedpts" style="font-size:16px">${esc(c.attributes.scd||"—")} <small>(Spirit Dmg)</small></div>`:inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
+        <div><label>Skill %</label>${inp(`weapons.${i}.skill`,{num:1})}</div><div><label>Damage</label>${isSpiritCombat(w)?`<div class="fixedpts" style="font-size:16px">${esc(c.attributes.scd||"—")} <small>(Spirit combat damage: change it on the Character tab)</small></div>`:inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
         <div><label>HP</label>${inp(`weapons.${i}.hp`,{num:1})}</div><div><label>ENC</label>${inp(`weapons.${i}.enc`,{num:1,dec:1})}</div><div><label>Range</label>${inp(`weapons.${i}.range`,{ph:"missile"})}</div>
         <div class="db" style="grid-column:1/-1"><label style="margin:0">Damage bonus</label><select data-path="weapons.${i}.dbMode" data-rr2>${[["full","Full (melee)"],["half","Half (thrown, sling)"],["none","None (bow, crossbow)"]].map(([v,l])=>`<option value="${v}" ${dbModeOf(w)===v?"selected":""}>${l}</option>`).join("")}</select></div></div>`;
     } else {
@@ -1023,7 +1040,7 @@ function tabMagic(c){
   if(!c.spiritMagic.length && !E()) s += `<p class="hint">None yet.</p>`;
   c.spiritMagic.forEach((m,i)=>{
     s += E() ? `<div class="row ed" style="flex-wrap:wrap">${inp(`spiritMagic.${i}.name`)}${inp(`spiritMagic.${i}.pts`,{num:1,cls:"n"})}${delBtn("spiritMagic",i)}${inp(`spiritMagic.${i}.notes`,{ph:"notes"})}</div>`
-      : `<div class="row roll" data-act="spell" data-kind="spirit" data-i="${i}"><span class="nm">${esc(m.name)}${(App.lib[libKey(m.name)]||{}).page?` <span class="pg">p.${esc(App.lib[libKey(m.name)].page)}</span>`:""}${m.notes?`<br><small style="color:var(--muted)">${esc(m.notes)}</small>`:""}</span><span class="vl">${esc(m.pts)}<small> pt</small></span></div>`;
+      : `<div class="row roll" data-act="spell" data-kind="spirit" data-i="${i}"><span class="nm">${esc(m.name)}${(App.lib[libKeyFor(m.name,"spirit")]||{}).page?` <span class="pg">p.${esc(App.lib[libKeyFor(m.name,"spirit")].page)}</span>`:""}${m.notes?`<br><small style="color:var(--muted)">${esc(m.notes)}</small>`:""}</span><span class="vl">${esc(m.pts)}<small> pt</small></span></div>`;
   });
   s += addBtn("spiritMagic","Add spirit spell") + `</div>`;
 
@@ -1042,11 +1059,18 @@ function tabMagic(c){
         <button class="btn sm" data-act="fill" data-path="cults.${ci}.rpCur" data-from="cults.${ci}.rp">Refill</button></div>
         <h2 style="margin-top:14px">Rune Spells<span class="sp"></span><span class="mod">tap a spell</span></h2>`;
       if(!k.spells.length) s += `<p class="hint">None yet.</p>`;
-      k.spells.forEach((sp,si)=>{
+      const spellRow = (sp,si)=>{
         const r = findRune(sp.rune), pg = (App.lib[libKeyFor(sp.name,"rune")]||{}).page;
-        s += r ? `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(rpLabel(sp))} pt · ${esc(r.name)} ${r.value}%</small></span><span class="vl">${r.value}<small>%</small></span></div>`
+        return r ? `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(rpLabel(sp))} pt · ${esc(r.name)} ${r.value}%</small></span><span class="vl">${r.value}<small>%</small></span></div>`
           : `<div class="row roll" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}"><span class="nm">${esc(sp.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}<br><small style="color:var(--muted)">${esc(rpLabel(sp))} pt${sp.rune?` · ${esc(sp.rune)}`:""}</small></span></div>`;
-      });
+      };
+      /* the cult's own spells first, then the common Rune spells (library cults "All (common Rune magic)") in a folding box */
+      const isCommon = sp => /common/i.test(String((App.lib[libKeyFor(sp.name,"rune")]||{}).cults||""));
+      const own = [], common = []; k.spells.forEach((sp,si)=> (isCommon(sp)?common:own).push([sp,si]));
+      if(k.spells.length && !own.length) s += `<p class="hint">No cult spells yet.</p>`;
+      own.forEach(([sp,si])=> s += spellRow(sp,si));
+      if(common.length){ const open = LS.get("rq:commonOpen", true);
+        s += `<details class="common" ${open?"open":""} data-ls="rq:commonOpen"><summary>Common Rune Magic <small>${common.length} spells</small></summary>${common.map(([sp,si])=>spellRow(sp,si)).join("")}</details>`; }
       s += `<div class="prose">${esc(k.notes)}</div>`;
     }
     s += `</div>`;
@@ -1502,8 +1526,8 @@ function spellSheet(sel){
     const lf = (f, label, ph) => `<div class="fld"><label>${label}</label><input type="text" data-lib="${esc(key)}.${f}" value="${esc(L[f]||"")}" placeholder="${esc(ph||"")}"></div>`;
     const spend = isSpirit ? num(s.pts) + boost : (parseInt(s.pts)||1);
     const facts = [L.points||s.pts ? `${esc(L.points||s.pts)} pt` : "", L.page?`<b>p. ${esc(L.page)}</b>`:"", (L.ritual && /^ritual/i.test(L.range||"")) ? "" : esc(L.range||""), esc(L.duration||""), esc(L.limits||""), L.stackable?`stackable: ${esc(L.stackable)}`:"", L.ritual?`ritual${/enchant/i.test(L.ritual)?" (enchantment)":""}`:"", L.uses==="One-use"?"one-use":"", L.technique?`technique: ${esc(L.technique)}`:"", L.cost?`cost ${esc(L.cost)}`:"", L.runes?`Runes: ${esc(L.runes)}`:"", L.cults?`Cults: ${esc(L.cults)}`:"", L.elder?`<span class="pg elder">Elder race: ${esc(L.elder)}</span>`:""].filter(Boolean);
-    const dispName = L.name || s.name, obs = obsidianLink(dispName, L);
-    let o = `<h3>${esc(dispName)}<small>${esc(s.kind)}</small></h3>
+    const dispName = L.name || s.name, obs = obsidianLink(dispName, L), shown = s.libOnly ? dispName : s.name;
+    let o = `<h3>${esc(shown)}<small>${esc(s.kind)}${L.name && L.name.toLowerCase()!==String(shown).toLowerCase()?` · spell book: ${esc(L.name)}`:""}</small></h3>
       <div class="hint" style="margin:0 0 10px">${facts.join(" · ")}</div>
       ${L.desc?`<div class="prose" style="margin:0 0 8px;font-size:15px">${esc(L.desc)}</div>`:""}
       ${L.notes?`<div class="prose" style="margin:0 0 12px;font-size:13px;color:var(--muted)">${esc(L.notes)}</div>`:""}
@@ -1566,13 +1590,20 @@ function renderLib(){
   }
   return s + `</div><p class="hint" style="text-align:center">${entries.length} of ${Object.keys(App.lib).length} spells · tap one for details</p>`;
 }
+/* Folders: each character's "folder" field groups the character list (premades, Bryan's, his brother's…) */
+const folderOf = id => { const c = id===App.id && App.char ? App.char : App.roster[id]; return String((c&&c.folder)||"").trim(); };
+function allFolders(){ const f = new Set(App.ids.map(folderOf).filter(Boolean)); if(App.char && App.char.folder) f.add(String(App.char.folder).trim()); return [...f].sort((a,b)=>a.localeCompare(b)); }
 function pickerSheet(){
   return () => {
-    let s = `<h3>Characters</h3><p class="hint" style="margin:0 0 10px">${online()?`Repo: ${esc(App.cfg.owner)}/${esc(App.cfg.repo)}`:"Demo mode — set up GitHub in Settings to share sheets."}</p><div class="stack">`;
+    let s = `<h3>Characters</h3><p class="hint" style="margin:0 0 10px">${online()?`Repo: ${esc(App.cfg.owner)}/${esc(App.cfg.repo)}`:"Demo mode — set up GitHub in Settings to share sheets."}</p>`;
     if(!App.ids.length) s += `<p class="hint">No characters found yet.</p>`;
-    for(const id of App.ids){ const c = App.roster[id];
-      s += `<button class="pick ${id===App.id?'cur':''}" data-act="openChar" data-id="${esc(id)}"><div><b>${esc(c?c.name:id)}</b><small>${esc(c?[c.player,c.occupation].filter(Boolean).join(" · "):id+".json")}</small></div></button>`; }
-    s += `</div><div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="home">🏠 Campaign home</button><button class="btn" data-act="party">🛡 Party view</button><button class="btn" data-act="newChar">+ New character</button>
+    const pick = id => { const c = id===App.id && App.char ? App.char : App.roster[id];
+      return `<button class="pick ${id===App.id?'cur':''}" data-act="openChar" data-id="${esc(id)}"><div><b>${esc(c?c.name:id)}</b><small>${esc(c?[c.player,c.occupation].filter(Boolean).join(" · "):id+".json")}</small></div></button>`; };
+    const groups = [["", App.ids.filter(id=>!folderOf(id))], ...allFolders().map(f=>[f, App.ids.filter(id=>folderOf(id)===f)])].filter(([,ids])=>ids.length);
+    if(groups.length===1 && !groups[0][0]) s += `<div class="stack">${groups[0][1].map(pick).join("")}</div>`;
+    else for(const [f, ids] of groups){ const key = "rq:fold:"+(f||"(none)"), open = LS.get(key, true) || ids.includes(App.id);
+      s += `<details class="fold" ${open?"open":""} data-ls="${esc(key)}"><summary>${esc(f||"No folder")}<small>${ids.length}</small></summary><div class="stack">${ids.map(pick).join("")}</div></details>`; }
+    s += `<div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="home">🏠 Campaign home</button><button class="btn" data-act="party">🛡 Party view</button><button class="btn" data-act="newChar">+ New character</button>
       <button class="btn" data-act="openLib">📚 Spell library</button><button class="btn" data-act="settings">⚙ Settings</button><button class="btn" data-act="export">⇪ Export / import</button></div>`;
     return s;
   };
@@ -1744,10 +1775,12 @@ const ACTS = {
     if(await campUpdate(f=>{ f.messages = f.messages.filter(y=>y.id!==id); }, "Delete a message")){ render(); toastMsg("Message deleted."); } },
   async campRefresh(){ const keep = App.campDirty ? campGM(App.camp) : null; App.msg=""; await loadCamp(); if(keep) Object.assign(App.camp, keep);
     await refreshPartyChars(); render(); toastMsg("Up to date ✓"); },
-  newChar(){ openSheet(()=>`<h3>New character</h3><div class="fld"><label>Name</label><input id="ncName" placeholder="e.g. Vorna Bluehair"></div><button class="btn pri full" style="margin-top:10px" data-act="createChar">Create</button><p class="hint">Starts with typical base skill values. Fill it in with ✎, then tap ☁ to save it to GitHub.</p>`); },
+  newChar(){ openSheet(()=>`<h3>New character</h3><div class="fld"><label>Name</label><input id="ncName" placeholder="e.g. Vorna Bluehair"></div>
+    <div class="fld"><label>Folder</label><input id="ncFolder" list="ncFolders" value="${esc(LS.get("rq:lastFolder",""))}" placeholder="e.g. My characters"><datalist id="ncFolders">${allFolders().map(f=>`<option value="${esc(f)}">`).join("")}</datalist></div><button class="btn pri full" style="margin-top:10px" data-act="createChar">Create</button><p class="hint">Starts with typical base skill values. Fill it in with ✎, then tap ☁ to save it to GitHub.</p>`); },
   createChar(){ const name=$("#ncName").value.trim(); if(!name) return;
     let id = name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "character"; let n=2, base=id; while(App.ids.includes(id)) id = base+"-"+(n++);
-    App.id=id; App.sha=null; App.char=normalize(blankChar(name)); App.roster[id]=App.char; App.ids.push(id); App.edit=true; App.tab="char"; App.view="sheet"; App.conflict=null; App.msg="";
+    const folder = ($("#ncFolder")||{}).value?.trim()||""; LS.set("rq:lastFolder", folder);
+    App.id=id; App.sha=null; App.char=normalize(blankChar(name)); if(folder) App.char.folder = folder; App.roster[id]=App.char; App.ids.push(id); App.edit=true; App.tab="char"; App.view="sheet"; App.conflict=null; App.msg="";
     markDirty(); closeSheet(); render(); toastMsg("Created. Tip: the 📜 Background & Family worksheet walks through creation with the book."); },
   settings(){ openSheet(settingsSheet()); },
   async saveSettings(){ const v = id => $(id).value.trim();
@@ -1802,6 +1835,7 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{ if(e.target.tagName==="SELECT" && e.target.dataset.lib){ const t=e.target, k=t.dataset.lib.slice(0,t.dataset.lib.lastIndexOf(".")), f=t.dataset.lib.slice(t.dataset.lib.lastIndexOf(".")+1); libSet(k, f, t.value); if(App.view==="lib") render(); } });
 document.addEventListener("change", e=>{ if(e.target.dataset && e.target.dataset.rr!==undefined && App.view==="bg"){ const y=window.scrollY; render(); window.scrollTo(0,y); } });
+document.addEventListener("toggle", e=>{ const d = e.target; if(d.dataset && d.dataset.ls) LS.set(d.dataset.ls, d.open); }, true);
 document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id==="exprIn") ACTS.exprRoll(); if(e.target.id==="pctIn") ACTS.pctRoll(); if(e.target.id==="ncName") ACTS.createChar(); if(e.target.id==="typeIn") document.querySelector('[data-act=learnTyped]')?.click(); } });
 
 /* ============ start ============ */

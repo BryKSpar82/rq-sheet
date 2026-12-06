@@ -25,7 +25,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 - Drafts are kept in localStorage per device; a banner offers "Keep my changes / Use GitHub version" if a character changed on GitHub since.
 
 ## Character file (main fields)
-`name, player, homeland, occupation, cultName, clan, age, gender, reputation, ransom`,
+`name, player, homeland, occupation, cultName, clan, age, gender, reputation, ransom, folder` (folder groups the character list; the 12 premades are in "Premades"),
 `characteristics {STR CON SIZ DEX INT POW CHA}`,
 `attributes {hp, mp, mpCur, db, scd (spirit combat dmg), heal, dexSR, sizSR, move}`, `otherDamage`,
 `runes {elemental{Darkness Water Earth Air Fire Moon}, power{Fertility Death Harmony Disorder Truth Illusion Stasis Movement}, form{Man Beast}}`,
@@ -49,6 +49,7 @@ The sheet opens to this page (`?char=<id>` still opens a character directly). Fi
 ## Spell library (`spells.json`)
 Keyed by lowercase spell name (trailing numbers stripped). If the same name exists in more than one magic type, the extra versions are keyed `"<name> (rune)"` / `"<name> (sorcery)"`. Use `libKeyFor(name, kind)` in code.
 Fields: `name, kind (spirit|rune|sorcery), points, range, duration, stackable, ritual, uses (Reusable|One-use), limits (Passive|Active), technique, runes, cults, elder, cost, page, desc, notes`.
+A character's spell can carry its own detail, e.g. "Summon Elemental (Air)" or "Detect (Gold)": `libKeyFor` falls back to the library's general entry ("summon elemental (type)", "detect (substance)") without changing the library. On the Magic tab, common Rune spells (library `cults` contains "common") sit in their own folding box under the cult's own spells.
 Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self / Special (+ detail); Duration = Instant / Temporal / Permanent / Special (+ detail); Stackable = Yes/No; Ritual = Yes / Yes (enchantment). Pages look like `"333 core · 46 starter"`. Common Rune spells: `cults: "All (common Rune magic)"`, `runes: "Any cult Rune (Magic)"` (17 spells, per the core book; Bryan chose all 17).
 
 ## Copyright rules (keep these)

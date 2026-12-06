@@ -4,7 +4,7 @@
   "homeland": "Sartar",
   "occupation": "Mercenary",
   "cultName": "Storm Bull",
-  "clan": "",
+  "clan": "Zethnoring Clan, Locaem Tribe",
   "age": "21",
   "gender": "Male",
   "reputation": 14,
@@ -158,7 +158,7 @@
       "name": "Battle Axe (1H)",
       "skill": 100,
       "dmg": "1D8+2",
-      "sr": "8",
+      "sr": "7",
       "hp": 8,
       "enc": 2
     },
@@ -166,8 +166,9 @@
       "name": "Broadsword",
       "skill": 85,
       "dmg": "1D8+1",
-      "sr": "8",
-      "hp": 12
+      "sr": "6",
+      "hp": 12,
+      "enc": 1
     },
     {
       "name": "Dagger",
@@ -214,7 +215,7 @@
     {
       "name": "Spirit Combat",
       "skill": 40,
-      "dmg": "1D6+3",
+      "dmg": "1D6",
       "sr": "12",
       "hp": 0,
       "dbMode": "full"
@@ -293,7 +294,7 @@
         },
         {
           "name": "Speak Tradetalk",
-          "value": 20,
+          "value": 15,
           "check": false
         }
       ]
@@ -305,6 +306,11 @@
         {
           "name": "Battle",
           "value": 70,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Storm Bull)",
+          "value": 40,
           "check": false
         },
         {
@@ -335,11 +341,6 @@
         {
           "name": "Survival",
           "value": 45,
-          "check": false
-        },
-        {
-          "name": "Cult Lore (Storm Bull)",
-          "value": 40,
           "check": false
         }
       ]
@@ -579,7 +580,7 @@
           "rune": "Beast"
         },
         {
-          "name": "Summon Elemental (type)",
+          "name": "Summon Elemental (Air)",
           "pts": "1–3",
           "rune": "Death"
         }
@@ -648,8 +649,8 @@
   ],
   "companions": [
     {
-      "name": "Small Air Elemental",
-      "kind": "",
+      "name": "Air",
+      "kind": "Small Air Elemental",
       "characteristics": {
         "STR": 10,
         "CON": "",
@@ -663,13 +664,13 @@
         "sr": 0,
         "mp": 0,
         "db": "0",
-        "heal": 2
+        "heal": 0
       },
       "otherDamage": 0,
       "attacks": [],
       "skills": [],
       "hitLocations": [],
-      "notes": "Volume: m³. Only exists while summoned; no hit locations, just total HP.\nHit Points: 1D6+6\nSTR: 1D6+6\nPOW: 3D6\nAbilities: Can carry objects or people with total SIZ equal to or less than elemental's STR. It can create a breeze or a small whirlwind. Can increase a sailing ship's speed by filling the sails. May blow arrows or other missile weapons off course.\nAttacks: A person caught in the elemental is tossed up to the top of their height and then dropped. Damage is 1D6+1D6 per 3m of fall. They can resist with a STR resistance roll agains STR "
+      "notes": "About 1 m³. Exists only while summoned; no hit locations, just total HP.\nRoll when summoned: HP 1D6+6, STR 1D6+6, POW 3D6 (the numbers above are averages).\nCan do: carry people or things whose total SIZ is no more than its STR; stir up a breeze or a small whirlwind; fill a ship's sails to speed it up; push arrows and other missiles off course.\nAttack: sweeps a victim up to the top of the elemental and drops them, for falling damage (1D6 + 1D6 per 3 m). The victim resists with their STR against the elemental's STR on the resistance table."
     }
   ],
   "background": "Covered in the scars of many battles, Mago's eyes are full of a fierce intelligence. He comes from a long line of warriors that all worship the Storm Bull. He is always ready to battle Chaos or the Lunar empire.",
@@ -688,5 +689,6 @@
       "children": []
     },
     "holdings": {}
-  }
+  },
+  "folder": "Premades"
 }
