@@ -14,13 +14,13 @@
     "SIZ": 12,
     "DEX": 13,
     "INT": 18,
-    "POW": 16,
+    "POW": 18,
     "CHA": 17
   },
   "attributes": {
     "hp": 12,
     "mp": 16,
-    "mpCur": 10,
+    "mpCur": 16,
     "db": "0",
     "scd": "1D6+3",
     "heal": 2,
@@ -186,208 +186,145 @@
   "skills": [
     {
       "cat": "Agility",
-      "mod": 0,
+      "mod": 5,
       "list": [
         {
-          "name": "Boat",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Climb",
-          "value": 40,
-          "check": false
-        },
-        {
           "name": "Dodge",
-          "value": 20,
-          "check": false
-        },
-        {
-          "name": "Drive",
-          "value": 5,
+          "value": 31,
           "check": false
         },
         {
           "name": "Jump",
-          "value": 30,
+          "value": 44,
           "check": false
         },
         {
-          "name": "Ride",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Swim",
-          "value": 15,
+          "name": "Ride (horse)",
+          "value": 70,
           "check": false
         }
       ]
     },
     {
       "cat": "Communication",
-      "mod": 0,
+      "mod": 15,
       "list": [
         {
-          "name": "Act",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Art",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Bargain",
-          "value": 5,
-          "check": false
-        },
-        {
           "name": "Charm",
-          "value": 15,
+          "value": 40,
           "check": false
         },
         {
           "name": "Dance",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Disguise",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Fast Talk",
-          "value": 5,
+          "value": 55,
           "check": false
         },
         {
           "name": "Intimidate",
-          "value": 15,
-          "check": false
-        },
-        {
-          "name": "Intrigue",
-          "value": 5,
+          "value": 40,
           "check": false
         },
         {
           "name": "Orate",
-          "value": 10,
+          "value": 50,
           "check": false
         },
         {
           "name": "Sing",
-          "value": 10,
-          "check": false
-        }
-      ]
-    },
-    {
-      "cat": "Knowledge",
-      "mod": 0,
-      "list": [
-        {
-          "name": "Animal Lore",
-          "value": 5,
+          "value": 65,
           "check": false
         },
         {
-          "name": "Battle",
-          "value": 10,
+          "name": "Speak Earthtongue",
+          "value": 40,
           "check": false
         },
         {
-          "name": "Customs",
-          "value": 25,
-          "check": false
+          "name": "Speak Pentan",
+          "value": 33,
+          "check": false,
+          "noCheck": false
         },
         {
-          "name": "Farm",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "First Aid",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Herd",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Homeland Lore",
-          "value": 30,
-          "check": false
-        },
-        {
-          "name": "Manage Household",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Mineral Lore",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Peaceful Cut",
-          "value": 10,
-          "check": false
-        },
-        {
-          "name": "Plant Lore",
-          "value": 5,
-          "check": false
-        },
-        {
-          "name": "Speak Own Language",
-          "value": 50,
+          "name": "Speak Pure Horse Tongue",
+          "value": 65,
           "check": false
         },
         {
           "name": "Speak Tradetalk",
           "value": 0,
           "check": false
-        },
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 10,
+      "list": [
         {
-          "name": "Survival",
-          "value": 15,
+          "name": "Animal Lore",
+          "value": 40,
           "check": false
         },
         {
-          "name": "Track",
-          "value": 5,
+          "name": "Battle",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Maran Gor)",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Customs (Pony Breeders)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Grazelands)",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Manage Household",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Read/Write Theyalan",
+          "value": 20,
+          "check": false,
+          "noCheck": true
+        },
+        {
+          "name": "Survival",
+          "value": 35,
           "check": false
         }
       ]
     },
     {
       "cat": "Magic",
-      "mod": 0,
+      "mod": 10,
       "list": [
         {
           "name": "Meditate",
-          "value": 0,
-          "check": false
-        },
-        {
-          "name": "Prepare Corpse",
-          "value": 10,
+          "value": 25,
           "check": false
         },
         {
           "name": "Spirit Combat",
-          "value": 20,
+          "value": 55,
           "check": false
         },
         {
-          "name": "Worship",
+          "name": "Worship (Maran Gor)",
           "value": 5,
           "check": false
         }
@@ -395,51 +332,61 @@
     },
     {
       "cat": "Manipulation",
-      "mod": 0,
+      "mod": 15,
       "list": [
         {
-          "name": "Conceal",
-          "value": 5,
+          "name": "Dagger",
+          "value": 40,
           "check": false
         },
         {
-          "name": "Devise",
-          "value": 5,
+          "name": "1H Spear",
+          "value": 35,
           "check": false
         },
         {
-          "name": "Play Instrument",
-          "value": 0,
+          "name": "1H Mace",
+          "value": 100,
           "check": false
         },
         {
-          "name": "Sleight",
-          "value": 5,
+          "name": "Small Shield",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Play Instrument (Stringed)",
+          "value": 45,
           "check": false
         }
       ]
     },
     {
       "cat": "Perception",
-      "mod": 0,
+      "mod": 10,
       "list": [
         {
           "name": "Insight (Human)",
-          "value": 20,
+          "value": 30,
           "check": false
         },
         {
           "name": "Listen",
-          "value": 25,
+          "value": 35,
           "check": false
         },
         {
           "name": "Scan",
-          "value": 25,
+          "value": 35,
           "check": false
         },
         {
           "name": "Search",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Track",
           "value": 25,
           "check": false
         }
@@ -447,16 +394,16 @@
     },
     {
       "cat": "Stealth",
-      "mod": 0,
+      "mod": 15,
       "list": [
         {
           "name": "Hide",
-          "value": 10,
+          "value": 25,
           "check": false
         },
         {
           "name": "Move Quietly",
-          "value": 10,
+          "value": 25,
           "check": false
         }
       ]
