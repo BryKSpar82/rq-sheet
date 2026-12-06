@@ -3,7 +3,7 @@
   "player": "",
   "homeland": "Prax",
   "occupation": "Bandit",
-  "cultName": "",
+  "cultName": "Yelmalio",
   "clan": "Sable Rider Tribe",
   "age": "21",
   "gender": "Male",
@@ -172,7 +172,7 @@
       "skill": 30,
       "dmg": "1D4+2",
       "sr": 6,
-      "hp": 8
+      "hp": 6
     },
     {
       "name": "Javelin (Held)",
@@ -390,7 +390,7 @@
       "mod": 5,
       "list": [
         {
-          "name": "Insight (Human)",
+          "name": "Insight (human)",
           "value": 25,
           "check": false
         },
@@ -410,7 +410,7 @@
           "check": false
         },
         {
-          "name": "Tack",
+          "name": "Track",
           "value": 45,
           "check": false
         }
@@ -568,7 +568,7 @@
   ],
   "magicNotes": "",
   "wealth": "58 L",
-  "ransom": "0 L",
+  "ransom": "None",
   "gear": [
     {
       "name": "Raiding Booty",
