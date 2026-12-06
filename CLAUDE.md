@@ -29,7 +29,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `characteristics {STR CON SIZ DEX INT POW CHA}`,
 `attributes {hp, mp, mpCur, db, scd (spirit combat dmg), heal, dexSR, sizSR, move}`, `otherDamage`,
 `runes {elemental{Darkness Water Earth Air Fire Moon}, power{Fertility Death Harmony Disorder Truth Illusion Stasis Movement}, form{Man Beast}}`,
-`passions[{name,value,check}]`,
+`runeChecks{<rune name>: true}` (experience checks on runes), `passions[{name,value,check}]`,
 `hitLocations[{key,name,range,ap,hp,dmg}]`: keys `rleg lleg abd chest rarm larm head` (human); `rhl lhl hq fq rfl lfl head` (four-legged); centaur = four-legged keys + chest/arms/head. Unknown keys still work in the list but have no spot on the body diagram.
 `armor[{name,ap,enc,covers[location names],notes}]`,
 `weapons[{name,skill,dmg,sr,hp,enc,range,dbMode}]`,
@@ -62,6 +62,8 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Damage bonus per weapon: Full (melee), Half (thrown, sling: +1D4→+1D2, +1D6→+1D3, +2D6→+1D6, +3D6→+1D6+1D3), None (bows, crossbows). Guessed from the weapon name if unset. Weapons named "Spirit Combat" use `attributes.scd` automatically.
 - Encumbrance: max = average of STR and CON, no higher than STR. Dodge −1% per ENC carried up to max, −5% per point over; over max also −1 MOV and −5% to Agility, Manipulation, Stealth and weapon skills. Armor and weapons live on the Combat tab and count toward ENC from there; don't also list them under Gear.
 - Rune points: non-stackable spells spend exactly their cost; cost ranges (1–3) get a picker; stackable spells can't go below base cost.
+- Magic Points: editing POW moves MP max by the same amount (so extra points Bryan adds for magic items stay); a full pool stays full when the max changes (MP, Rune points, Recalculate).
+- Defense card (Combat tab): first dodge or parry in a round at full skill, each later one a further −20% (one shared count per character, this device only, not saved); "New round" resets it.
 - d100 results: critical ≤ 1/20, special ≤ 1/5, 01–05 always succeeds, 96–00 always fails, fumble = top 1/20 of the failure range.
 - "Recalculate from characteristics" fills HP, MP, damage bonus, spirit combat damage, healing rate, strike ranks, and human hit-location HP (verified against the premades; one premade, Yanioth, has a misprint).
 

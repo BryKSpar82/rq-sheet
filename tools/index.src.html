@@ -136,6 +136,10 @@ details.recap summary span{font:600 12px var(--sans);color:var(--muted);margin-r
 .pside span{font-size:13px;color:var(--muted)}
 .pside b{font:600 20px var(--serif)}
 .pside.hi b{color:var(--bronze2)}
+.defbar{display:flex;align-items:center;gap:8px;margin:-4px 0 6px;font-size:13px;color:var(--muted)}
+.defbar span{flex:1}
+.pchk{display:grid;place-items:center;background:var(--panel2);padding-left:8px}
+.pchk.r{padding:0 8px 0 0}
 .pmid{width:10px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
 .psplit{height:5px;display:flex}
 .psplit i{background:var(--bronze)}
@@ -851,7 +855,7 @@ function tabChar(c){
   for(const [k,col,ab] of ELEMENTS){
     const v = num(c.runes.elemental[k]); const label = k==="Fire"?"Fire / Sky":k;
     s += E() ? `<div class="row ed"><span class="glyph" style="background:${col}">${ab}</span><span class="nm">${label}</span>${inp("runes.elemental."+k,{num:1,cls:"n"})}</div>`
-      : `<button class="row roll" ${rollAttrs(label,v)}><span class="glyph" style="background:${col};opacity:${v?1:.35}">${ab}</span><span class="nm">${label}<div class="bar"><i style="width:${Math.min(v,100)}%;background:${col}"></i></div></span><span class="vl">${v}<small>%</small></span></button>`;
+      : `<div class="row roll" ${rollAttrs(label,v)}>${chk("runeChecks."+k)}<span class="glyph" style="background:${col};opacity:${v?1:.35}">${ab}</span><span class="nm">${label}<div class="bar"><i style="width:${Math.min(v,100)}%;background:${col}"></i></div></span><span class="vl">${v}<small>%</small></span></div>`;
   }
   s += `</div>`;
 
@@ -860,7 +864,7 @@ function tabChar(c){
     for(const [a,b] of list){
       const va=num(c.runes[group][a]), vb=num(c.runes[group][b]);
       o += E() ? `<div class="pair ed"><label>${a}</label><input type="number" inputmode="numeric" data-path="runes.${group}.${a}" data-num data-pair="runes.${group}.${b}" value="${va}"><input type="number" inputmode="numeric" data-path="runes.${group}.${b}" data-num data-pair="runes.${group}.${a}" value="${vb}"><label style="text-align:right">${b}</label></div>`
-        : `<div><div class="pair"><button class="pside ${va>vb?'hi':''}" ${rollAttrs(a,va)}><span>${a}</span><b>${va}%</b></button><div class="pmid"></div><button class="pside r ${vb>va?'hi':''}" ${rollAttrs(b,vb)}><span>${b}</span><b>${vb}%</b></button></div>
+        : `<div><div class="pair"><span class="pchk">${chk("runeChecks."+a)}</span><button class="pside ${va>vb?'hi':''}" ${rollAttrs(a,va)}><span>${a}</span><b>${va}%</b></button><div class="pmid"></div><button class="pside r ${vb>va?'hi':''}" ${rollAttrs(b,vb)}><span>${b}</span><b>${vb}%</b></button><span class="pchk r">${chk("runeChecks."+b)}</span></div>
            <div class="psplit" style="margin:-6px 6px 10px"><i style="width:${va+vb?va/(va+vb)*100:50}%"></i><u></u></div></div>`;
     }
     return o + `</div>`;
@@ -923,18 +927,29 @@ function tabCombat(c){
 
 /* Dodge and Parry on the Combat tab, so defending doesn't mean a trip to Skills.
    Dodge comes from the Agility skill list (untrained: DEX×2 + Agility modifier); parries from melee weapons and shields. */
+/* Defenses used this round, per character (this device only, not saved). The first dodge or parry is at full skill;
+   each one after that in the same round is a further −20%. */
+App.defRound = {};
+const defPen = () => 20 * num(App.defRound[App.id]);
+const defAttrs = (label, v) => { const p = defPen(), n = num(App.defRound[App.id]);
+  return rollAttrs(p ? `${label} (${ordinal(n+1)} defense, −${p}%)` : label, Math.max(0, v - p)) + ' data-def="1"'; };
+const ordinal = n => n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10] || "th"));
+const defVal = (a, raw) => { const p = defPen(); return p ? `<span style="color:var(--warn)">${Math.max(0, a.v - p)}</span><small>%</small>` : penVal(a, raw); };
 function defenseCard(c){
-  let s = `<div class="card"><h2>Defense<span class="sp"></span><span class="mod">tap to roll</span></h2>`;
+  const n = num(App.defRound[App.id]), p = defPen();
+  let s = `<div class="card"><h2>Defense<span class="sp"></span><span class="mod">tap to roll</span></h2>
+    <div class="defbar"><span>${n ? `Defenses this round: <b>${n}</b> · next at <b style="color:var(--warn)">−${p}%</b>` : "First dodge or parry this round: full skill"}</span>
+    ${n?`<button class="btn sm" data-act="defUndo" aria-label="one fewer">−1</button><button class="btn sm pri" data-act="defReset">New round</button>`:""}</div>`;
   let found = null;
   c.skills.forEach((g,gi)=> g.list.forEach((k,i)=>{ if(!found && /^dodge\b/i.test(String(k.name).trim())) found = {g, gi, k, i}; }));
   if(found){ const {g, gi, k, i} = found, a = adjSkill(c, g.cat, k.name, k.value);
-    s += `<div class="row roll sk" ${rollAttrs(penLabel("Dodge",a), a.v)}>${noCheck(k)?'<span class="nochk"></span>':chk(`skills.${gi}.list.${i}.check`)}<span class="nm">Dodge</span><span class="vl">${penVal(a, k.value)}</span></div>`;
+    s += `<div class="row roll sk" ${defAttrs(penLabel("Dodge",a), a.v)}>${noCheck(k)?'<span class="nochk"></span>':chk(`skills.${gi}.list.${i}.check`)}<span class="nm">Dodge</span><span class="vl">${defVal(a, k.value)}</span></div>`;
   } else { const ag = c.skills.find(g=>/^agility/i.test(g.cat)), v0 = Math.max(0, num(c.characteristics.DEX)*2 + num(ag&&ag.mod)), a = adjSkill(c, "Agility", "Dodge", v0);
-    s += `<div class="row roll sk dim" ${rollAttrs(penLabel("Dodge (untrained)",a), a.v)}><span class="nochk"></span><span class="nm">Dodge <small style="color:var(--muted)">untrained</small></span><span class="vl">${penVal(a, v0)}</span></div>`; }
+    s += `<div class="row roll sk dim" ${defAttrs(penLabel("Dodge (untrained)",a), a.v)}><span class="nochk"></span><span class="nm">Dodge <small style="color:var(--muted)">untrained</small></span><span class="vl">${defVal(a, v0)}</span></div>`; }
   const parry = c.weapons.filter(w => !isSpiritCombat(w) && !/MR/i.test(String(w.sr)) && !/thrown/i.test(w.name||"") && dbModeOf(w)!=="none" && num(w.skill));
   parry.forEach(w=>{ const a = adjWeapon(c, w);
-    s += `<div class="row roll" ${rollAttrs(penLabel(`Parry: ${w.name}`,a), a.v)}><span class="nochk"></span><span class="nm">Parry: ${esc(w.name)}${num(w.hp)?` <small style="color:var(--muted)">HP ${esc(w.hp)}</small>`:""}</span><span class="vl">${penVal(a, w.skill)}</span></div>`; });
-  s += `<p class="hint">A parry blocks damage up to the weapon's or shield's HP; anything over that gets through to the hit location. Each dodge or parry after the first in a round is −20%.</p></div>`;
+    s += `<div class="row roll" ${defAttrs(penLabel(`Parry: ${w.name}`,a), a.v)}><span class="nochk"></span><span class="nm">Parry: ${esc(w.name)}${num(w.hp)?` <small style="color:var(--muted)">HP ${esc(w.hp)}</small>`:""}</span><span class="vl">${defVal(a, w.skill)}</span></div>`; });
+  s += `<p class="hint">A parry blocks damage up to the weapon's or shield's HP; anything over that gets through to the hit location. Each dodge or parry after the first in a round is a further −20%; tapping one counts it. Tap New round when the round ends.</p></div>`;
   return s;
 }
 
@@ -1228,7 +1243,7 @@ function renderParty(){
     const max=num(c.attributes.hp), cur=hpNow(c), col = cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--good)";
     const wounds = c.hitLocations.filter(l=>num(l.dmg)>0).map(l=>`${esc(l.name)} ${num(l.hp)-num(l.dmg)}/${esc(l.hp)}`);
     const rp = c.cults.map(k=>`${num(k.rpCur)}/${num(k.rp)}`).join(", ");
-    const checks = c.skills.reduce((a,g)=>a+g.list.filter(k=>k.check).length,0) + c.passions.filter(p=>p.check).length;
+    const checks = c.skills.reduce((a,g)=>a+g.list.filter(k=>k.check).length,0) + c.passions.filter(p=>p.check).length + Object.values(c.runeChecks||{}).filter(Boolean).length;
     s += `<button class="pc" data-act="openChar" data-id="${esc(id)}">${bodySVG(c,true)}<div class="info"><h3>${esc(c.name)}</h3><div class="sub">${esc([c.player,c.occupation,c.cultName].filter(Boolean).join(" · "))}</div>
       <div class="line"><span>HP</span><b style="color:${col}">${cur} / ${max}</b></div><div class="hpbar" style="margin:4px 0"><i style="width:${max?Math.max(0,Math.min(100,cur/max*100)):0}%;background:${col}"></i></div>
       <div class="line"><span>Magic Points</span><b>${num(c.attributes.mpCur)} / ${num(c.attributes.mp)}</b></div>
@@ -1596,7 +1611,10 @@ function diceSheet(){
 /* ============ actions ============ */
 const ACTS = {
   tab(el){ App.tab = el.dataset.tab; LS.set("rq:tab", App.tab); render(); window.scrollTo(0,0); },
-  roll(el){ rollPct(el.dataset.label, el.dataset.target); },
+  roll(el){ rollPct(el.dataset.label, el.dataset.target);
+    if(el.dataset.def){ App.defRound[App.id] = num(App.defRound[App.id]) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } },
+  defReset(){ App.defRound[App.id] = 0; const y = window.scrollY; render(); window.scrollTo(0, y); },
+  defUndo(){ App.defRound[App.id] = Math.max(0, num(App.defRound[App.id]) - 1); const y = window.scrollY; render(); window.scrollTo(0, y); },
   dmg(el){ rollDamage(el.dataset.label, el.dataset.expr); refreshSheet(); },
   copy(el){ copyText(el.dataset.text); },
   hideToast(){ $("#toast").classList.remove("show"); },
@@ -1679,8 +1697,9 @@ const ACTS = {
   move(el){ const arr=getP(App.char, el.dataset.path), i=num(el.dataset.i), j=i+num(el.dataset.d);
     if(j<0 || j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; markDirty(); render(); },
   recalc(){ const c=App.char, ch=c.characteristics; for(const k in ch) ch[k]=num(ch[k]);
+    const mpWasFull = num(c.attributes.mpCur) >= num(c.attributes.mp);
     const hp=D.hp(ch); Object.assign(c.attributes,{hp, mp:ch.POW, db:D.db(ch), scd:D.scd(ch), heal:D.heal(ch), dexSR:D.dexSR(ch), sizSR:D.sizSR(ch)});
-    if(num(c.attributes.mpCur)>ch.POW || !c.attributes.mpCur) c.attributes.mpCur=ch.POW;
+    if(mpWasFull || num(c.attributes.mpCur)>ch.POW) c.attributes.mpCur=ch.POW;
     const human = c.hitLocations.every(l=>SHAPES[l.key]);
     if(human) c.hitLocations.forEach(l=>{ l.hp = D.locHP(hp, l.key==="chest"?"chest":/arm/.test(l.key)?"arm":"other"); });
     markDirty(); render(); toastMsg(human ? "Recalculated. Check against the rulebook." : "Recalculated. Hit-location HP left as is (non-human body)."); },
@@ -1767,6 +1786,11 @@ document.addEventListener("input", e=>{
     if(el.dataset.camp==="title") renderHeader(); if(el.tagName==="SELECT") render(); return; }
   if(!el.dataset.path || !App.char) return;
   let v = el.type==="checkbox" ? el.checked : el.dataset.num!==undefined ? (el.value===""?0:num(el.value)) : el.value;
+  const powM = /^(companions\.\d+\.)?characteristics\.POW$/.exec(el.dataset.path);
+  if(powM){ const base = powM[1]||"", oldPow = num(getP(App.char, el.dataset.path)), dlt = num(v) - oldPow, mpP = base+"attributes.mp", curMP = base+"attributes.mpCur";
+    if(dlt && getP(App.char, mpP)!==undefined){ const mp0 = num(getP(App.char, mpP)), full = num(getP(App.char, curMP)) >= mp0, mp1 = Math.max(0, mp0 + dlt);
+      setP(App.char, mpP, mp1); if(getP(App.char, curMP)!==undefined) setP(App.char, curMP, full ? mp1 : Math.min(num(getP(App.char, curMP)), mp1));
+      const box = document.querySelector(`[data-path="${mpP}"]`); if(box) box.value = mp1; } }
   const curP = /^cults\.\d+\.rp$/.test(el.dataset.path) ? el.dataset.path+"Cur" : el.dataset.path==="attributes.mp" ? "attributes.mpCur" : null;
   const wasFull = curP && num(getP(App.char, curP)) >= num(getP(App.char, el.dataset.path));
   setP(App.char, el.dataset.path, v);
