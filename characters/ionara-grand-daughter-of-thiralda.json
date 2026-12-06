@@ -157,7 +157,7 @@
       "skill": 70,
       "dmg": "1D3",
       "sr": "7",
-      "hp": 6,
+      "hp": 8,
       "enc": 1
     },
     {
@@ -252,7 +252,7 @@
         },
         {
           "name": "Speak Tradetalk",
-          "value": 0,
+          "value": 25,
           "check": false
         }
       ]
@@ -325,7 +325,7 @@
         },
         {
           "name": "Worship (Maran Gor)",
-          "value": 5,
+          "value": 65,
           "check": false
         }
       ]
@@ -366,7 +366,7 @@
       "mod": 10,
       "list": [
         {
-          "name": "Insight (Human)",
+          "name": "Insight (human)",
           "value": 30,
           "check": false
         },
@@ -621,7 +621,7 @@
       "kind": "Riding Horse",
       "characteristics": {
         "STR": "30",
-        "CON": "70",
+        "CON": "17",
         "SIZ": "30",
         "DEX": "20",
         "POW": "17"
@@ -759,7 +759,7 @@
     }
   ],
   "background": "A skilled ride and coming from a family of Maran Gor priestesses. Ionara travels the land exploring and learning the so called \"civilized\" culture of the Orlanthi Sartarites. ",
-  "notes": "",
+  "notes": "Lance: adds Teza's damage bonus (+3D6) when charging on horseback.",
   "sorcery": {
     "runes": "",
     "techniques": "",
