@@ -566,6 +566,21 @@
           "name": "Warding",
           "pts": "1",
           "rune": "Death"
+        },
+        {
+          "name": "Berserker",
+          "pts": "2",
+          "rune": "Death"
+        },
+        {
+          "name": "Face Chaos",
+          "pts": "1",
+          "rune": "Beast"
+        },
+        {
+          "name": "Summon Elemental (type)",
+          "pts": "1–3",
+          "rune": "Death"
         }
       ],
       "notes": ""
