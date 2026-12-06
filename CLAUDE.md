@@ -13,6 +13,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 | `index.html` | **Generated. Never edit by hand.** Run `python3 tools/build.py` after changing the source. |
 | `characters/*.json` | One file per character (the file name is the character id, e.g. `vasana.json`). |
 | `spells.json` | Shared spell library for all characters (Spirit, Rune, Sorcery). |
+| `campaign.json` | Campaign home page data (created by the GM's first save; absent = empty page). |
 | `manifest.webmanifest`, `icon*` | "Add to Home Screen" support. |
 | `README.md` | Setup and usage guide for Bryan. |
 
@@ -20,6 +21,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 - Each phone/browser saves straight to this repo through the GitHub contents API, using a fine-grained token (Contents: read/write, this repo only) stored in that browser. **Bryan and his brother save from the sheet all the time**, so the repo changes underneath you.
 - **Always `git fetch` + rebase onto `origin/main` right before committing, and push to `main`.** Never force-push.
 - Character saves send the whole character file. The spell library saves only the fields that were edited (an edit log), re-applied to a freshly fetched `spells.json`, so devices can't undo each other's spell edits. Don't go back to saving the whole library.
+- `campaign.json` saves the same way as the spell library: fetch the newest file, apply only this device's change (GM fields, or one message add/reply/delete), PUT, retry once on conflict (`campUpdate`). Never write the whole file from a stale copy.
 - Drafts are kept in localStorage per device; a banner offers "Keep my changes / Use GitHub version" if a character changed on GitHub since.
 
 ## Character file (main fields)
@@ -37,6 +39,12 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `gear[{name,qty,enc,notes,cat: "magic"|"everyday"}]`, `wealth`,
 `companions[...]` (mounts, elementals, allies; own characteristics/attributes/attacks/skills/hitLocations),
 `bg{...}` (Background & Family worksheet), `background`, `notes`.
+
+## Campaign home page (`campaign.json`)
+The sheet opens to this page (`?char=<id>` still opens a character directly). Fields: `title, next (ISO time, shown in each device's time zone), where, expect, main (brother's character id), party [ids], recaps[{id,date,title,text}], messages[{id,from,at,text,reply?,replyAt?}]`.
+- Only a device with Settings → "This is the GM's device" (`localStorage rq:gm`) sees the ✎/☁ controls; GM edits are kept as a draft until ☁. Everyone can post messages; the GM can reply and delete. The lock is in the page only: every token can still write.
+- The Party view shows only `main` + `party` when set (with a "Show all" switch).
+- The repo is public, so messages and recaps are public too.
 
 ## Spell library (`spells.json`)
 Keyed by lowercase spell name (trailing numbers stripped). If the same name exists in more than one magic type, the extra versions are keyed `"<name> (rune)"` / `"<name> (sorcery)"`. Use `libKeyFor(name, kind)` in code.
@@ -63,8 +71,6 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Test changes at phone width (390 px) before pushing.
 
 ## Ideas parked for later
-- **Landing / campaign page** (Bryan, Dec 2026): a home page with the next game's start time, notes on what to expect, and session recaps. Party: his brother has one main character, and Bryan picks which other characters join the party (today the Party view shows every character). Bryan imagined drag and drop; on a phone, tap to add/remove (with ▲▼ to reorder) is likely easier. Probably one shared `campaign.json` (start time, notes, recaps, party roster) saved like the character files.
-  Decided: the landing page is what the sheet opens to. Only Bryan edits the start time, notes, recaps and party; his brother can't edit those, but gets a box to post questions, thoughts or concerns for Bryan. Needs a "GM device" setting (localStorage) to show the edit controls only on Bryan's devices. This is a lock in the page only: both tokens can still write to the repo.
 - **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes.
 - **Characteristics roller** for creating characters from scratch (after the premades).
 - **Starter-mode switch** to hide advanced rules. Decided against for now; they'll just ignore those rules early on.

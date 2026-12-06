@@ -105,6 +105,25 @@ button.stat:active,.row.roll:active,.wrow .pct:active,.pside:active{background:#
 .mv{flex:none;display:flex;flex-direction:column;gap:2px}
 .mv button{width:30px;height:20px;padding:0;border:1px solid var(--line);border-radius:5px;background:#15120e;color:var(--muted);font-size:9px;line-height:1}
 .mv button:disabled{opacity:.25}
+/* campaign home */
+.nextgame .when{font:600 23px/1.25 var(--serif)}
+.nextgame .until{color:var(--bronze2);font-weight:600;margin-top:4px}
+.pty .tag{font:700 10px var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--bronze);color:#1b140b;border-radius:5px;padding:2px 6px;vertical-align:middle;margin-left:4px}
+.pty.main{border-color:var(--bronze)}
+.pty .hp{font:600 18px var(--serif);flex:none}
+.pty .hp small{font:12px var(--sans);color:var(--muted)}
+.addchips button{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:7px 12px;font-size:14px}
+.msg{border-bottom:1px solid var(--line);padding:10px 2px}
+.msg .meta{font-size:12px;color:var(--muted)}
+.msg .reply{margin-top:8px;padding:7px 10px;border-left:3px solid var(--bronze);background:var(--panel2);border-radius:6px;font-size:14px;white-space:pre-wrap}
+.msg .btns{display:flex;gap:8px;margin-top:8px}
+.compose{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+details.recap{border-top:1px solid var(--line);padding:10px 2px}
+details.recap:first-of-type{border-top:0}
+details.recap summary{font:600 16px var(--serif);cursor:pointer}
+details.recap summary span{font:600 12px var(--sans);color:var(--muted);margin-right:6px}
+.recaped{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.recaped .btn{align-self:flex-start}
 .chk svg{width:16px;height:16px}
 
 /* runes */
@@ -787,6 +806,13 @@ function renderHeader(){
       <button class="ib ${App.dirty?'dirty':''}" id="saveBtn" data-act="save" aria-label="save">${ICON.save}<span class="dot"></span></button>`;
     return;
   }
+  if(App.view==="home"){
+    h.innerHTML = `<button class="who" data-act="picker"><div><b>${esc(App.camp.title||"RuneQuest")}</b><small>Campaign home${online()?"":" · demo"} · tap for characters</small></div><span class="chev">${ICON.chev}</span></button>
+      <button class="ib" data-act="dice" aria-label="dice roller">${ICON.dice}</button>
+      ${isGM()?`<button class="ib ${App.campEdit?'on':''}" data-act="campEditToggle" aria-label="edit">${ICON.edit}</button>
+      <button class="ib ${App.campDirty?'dirty':''}" id="saveBtn" data-act="campSave" aria-label="save">${ICON.save}<span class="dot"></span></button>`:""}`;
+    return;
+  }
   if(App.view==="party"){
     h.innerHTML = `<button class="ib" data-act="closeParty" aria-label="back">${ICON.back}</button>
       <div class="who" style="pointer-events:none"><div><b>Party</b><small>GM view · ${App.ids.length} characters</small></div></div>
@@ -1195,7 +1221,9 @@ async function openParty(){
 function renderParty(){
   if(!App.ids.length) return `<p class="empty">No characters found.</p>`;
   let s = App.msg ? `<div class="banner">${esc(App.msg)}</div>` : "";
-  for(const id of App.ids){
+  const pids = partyIds().filter(id=>App.ids.includes(id)), onlyParty = pids.length && !App.showAllParty;
+  if(pids.length) s += `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="hint" style="margin:0;flex:1">${onlyParty?`Showing the party (${pids.length})`:`Showing all ${App.ids.length} characters`}</span><button class="btn sm" data-act="togglePartyAll">${onlyParty?"Show all":"Party only"}</button></div>`;
+  for(const id of (onlyParty ? pids : App.ids)){
     const c = App.roster[id]; if(!c){ s += `<div class="pc"><div class="info"><h3>${esc(id)}</h3><div class="sub">Couldn't load</div></div></div>`; continue; }
     const max=num(c.attributes.hp), cur=hpNow(c), col = cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--good)";
     const wounds = c.hitLocations.filter(l=>num(l.dmg)>0).map(l=>`${esc(l.name)} ${num(l.hp)-num(l.dmg)}/${esc(l.hp)}`);
@@ -1212,15 +1240,155 @@ function renderParty(){
   return s + `<p class="hint" style="text-align:center">Shows each character's last saved version. Tap ↻ to refresh.</p>`;
 }
 
+/* ============ campaign home page ============ */
+/* campaign.json at the repo root: campaign name, next game time, what to expect, the party, recaps,
+   and a message box. Only a device marked "GM's device" in Settings can edit (a lock in the page only;
+   every token can still write to the repo). Everyone can post messages.
+   Every save re-fetches campaign.json and re-applies just this device's change, so a message posted
+   on one phone can't be wiped out by the GM saving on another. */
+const CAMP_FILE = "campaign.json";
+const CAMP_GM_FIELDS = ["title","next","where","expect","main","party","recaps"];
+const isGM = () => !!LS.get("rq:gm", false);
+const campLSKey = () => "rq:camp:"+(online()?App.cfg.owner+"/"+App.cfg.repo:"demo");
+const blankCamp = () => ({title:"", next:"", where:"", expect:"", main:"", party:[], recaps:[], messages:[]});
+const normCamp = d => { const c = Object.assign(blankCamp(), d||{}); for(const k of ["party","recaps","messages"]) if(!Array.isArray(c[k])) c[k]=[]; return c; };
+const campGM = c => clone(Object.fromEntries(CAMP_GM_FIELDS.map(k=>[k, c[k]])));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+App.camp = blankCamp(); App.campSha = null; App.campEdit = false; App.campDirty = false; App.showAllParty = false;
+
+async function loadCamp(){
+  const cached = LS.get(campLSKey());
+  if(online()){
+    try{ const r = await ghGetFile(CAMP_FILE); App.camp = normCamp(r.data); App.campSha = r.sha; LS.set(campLSKey(), {data:App.camp, sha:r.sha}); }
+    catch(e){ if(e.status===404){ App.camp = blankCamp(); App.campSha = null; } else { App.camp = normCamp(cached && cached.data); App.msg = "Couldn't reach GitHub — showing the last copy on this device."; } }
+  } else App.camp = normCamp(cached && cached.data);
+  const d = isGM() ? LS.get(campLSKey()+":draft") : null;            // GM's unsaved edits survive a reload
+  App.campDirty = !!d; if(d) Object.assign(App.camp, d);
+}
+function campTouched(){ App.campDirty = true; LS.set(campLSKey()+":draft", campGM(App.camp)); const sb=$("#saveBtn"); if(sb) sb.classList.add("dirty"); }
+/* fetch the newest campaign.json, apply fn to it, write it back (one retry if someone saved in between) */
+async function campUpdate(fn, message){
+  const keep = App.campDirty ? campGM(App.camp) : null;              // don't lose the GM's unsaved edits
+  if(!online()){ fn(App.camp); LS.set(campLSKey(), {data:App.camp}); return true; }
+  if(!App.cfg.token){ toastMsg("Add your GitHub token in Settings to save."); return false; }
+  for(let tries=0; tries<2; tries++){
+    let fresh = blankCamp(), sha = null;
+    try{ const r = await ghGetFile(CAMP_FILE); fresh = normCamp(r.data); sha = r.sha; }
+    catch(e){ if(e.status!==404){ toastMsg("Couldn't reach GitHub: "+e.message); return false; } }
+    fn(fresh);
+    try{ App.campSha = await ghPutFile(CAMP_FILE, fresh, sha, message); }
+    catch(e){ if((e.status===409 || e.status===422) && !tries) continue; toastMsg("Couldn't save: "+e.message); return false; }
+    App.camp = fresh; LS.set(campLSKey(), {data:fresh, sha:App.campSha}); if(keep) Object.assign(App.camp, keep);
+    return true;
+  }
+  return false;
+}
+const partyIds = () => { const C = App.camp; return [C.main, ...C.party.filter(id=>id!==C.main)].filter(Boolean); };
+const charName = id => (App.roster[id] && App.roster[id].name) || id;
+async function refreshPartyChars(){
+  await Promise.all(partyIds().filter(id=>App.ids.includes(id)).map(async id=>{
+    if(id===App.id && App.dirty){ App.roster[id] = App.char; return; }
+    try{ App.roster[id] = normalize((await fetchChar(id)).data); }catch(e){} }));
+}
+async function openHome(){
+  closeSheet(); App.view="home"; App.msg=""; render(); window.scrollTo(0,0);
+  if(!App.campDirty) await loadCamp();
+  await refreshPartyChars(); if(App.view==="home") render();
+}
+
+const toLocalInput = iso => { const d = new Date(iso); if(!iso || isNaN(d)) return ""; return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
+const todayISO = () => toLocalInput(new Date().toISOString()).slice(0,10);
+function fmtNext(iso){ const d = new Date(iso); if(!iso || isNaN(d)) return "";
+  return d.toLocaleString(undefined,{weekday:"long", month:"long", day:"numeric", hour:"numeric", minute:"2-digit"}); }
+function untilNext(iso){ const d = new Date(iso); if(!iso || isNaN(d)) return ""; const ms = d - Date.now();
+  if(ms < -5*3600e3) return "This date has passed";
+  if(ms <= 0) return "Happening now";
+  const mins = Math.round(ms/60000), hrs = Math.round(ms/3600e3);
+  const sameDay = d.toDateString()===new Date().toDateString();
+  if(mins < 60) return `Starts in ${mins} minute${mins===1?"":"s"}`;
+  if(sameDay) return `Tonight · in ${hrs} hour${hrs===1?"":"s"}`;
+  const days = Math.round((new Date(d.toDateString()) - new Date(new Date().toDateString()))/864e5);
+  return days===1 ? "Tomorrow" : `In ${days} days`; }
+const fmtDay = s => { const d = new Date(String(s)+"T12:00"); return isNaN(d) ? esc(s||"") : d.toLocaleDateString(undefined,{month:"short", day:"numeric", year:"numeric"}); };
+const fmtAt = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(undefined,{month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}); };
+
+function partyCard(id, isMain){
+  const c = App.roster[id];
+  if(!c) return `<div class="pick pty"><div><b>${esc(id)}</b><small>${App.ids.includes(id)?"Loading…":"Character not found"}</small></div></div>`;
+  const max = num(c.attributes.hp), cur = hpNow(c), col = cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--good)";
+  return `<button class="pick pty ${isMain?'main':''}" data-act="openChar" data-id="${esc(id)}"><div style="flex:1;min-width:0"><b>${esc(c.name)}${isMain?' <span class="tag">Main</span>':""}</b><small>${esc([c.player,c.occupation,c.cultName].filter(Boolean).join(" · "))}</small></div><span class="hp" style="color:${col}">${cur}/${max}<small> HP</small></span></button>`;
+}
+function renderHome(){
+  const C = App.camp, gm = isGM(), ed = gm && App.campEdit;
+  let s = App.msg ? `<div class="banner">${esc(App.msg)}</div>` : "";
+  if(ed) s += `<div class="banner" style="border-color:var(--bronze);background:#2c2316">Editing the campaign page — your changes are kept on this device. Tap ☁ to send them to GitHub.</div>
+    <div class="card"><div class="fld" style="margin-top:-6px"><label>Campaign name</label><input data-camp="title" value="${esc(C.title)}" placeholder="e.g. Dragon Pass"></div></div>`;
+
+  // next game
+  s += `<div class="card nextgame"><h2>Next game</h2>`;
+  if(ed) s += `<div class="fld"><label>Date and time (your time zone; everyone sees it in theirs)</label><input type="datetime-local" data-camp="next" data-dt value="${toLocalInput(C.next)}"></div>
+      <div class="fld"><label>Where / note</label><input data-camp="where" value="${esc(C.where)}" placeholder="Discord voice · have your sheet open"></div>
+      ${C.next?`<button class="btn sm" style="margin-top:8px" data-act="campClearNext">Clear date</button>`:""}`;
+  else if(fmtNext(C.next)) s += `<div class="when">${esc(fmtNext(C.next))}</div><div class="until">${esc(untilNext(C.next))}</div>${C.where?`<div class="prose">${esc(C.where)}</div>`:""}`;
+  else s += `<p class="hint" style="margin:0">Not scheduled yet.</p>`;
+  s += `</div>`;
+
+  // what to expect
+  if(ed) s += `<div class="card"><h2>What to expect</h2><textarea data-camp="expect" placeholder="Where the story picks up, rules you'll introduce, anything to prepare…">${esc(C.expect)}</textarea></div>`;
+  else if(C.expect) s += `<div class="card"><h2>What to expect</h2><div class="prose" style="margin:0">${esc(C.expect)}</div></div>`;
+
+  // party
+  const ids = partyIds();
+  s += `<div class="card"><h2>Party<span class="sp"></span>${!ed&&ids.length?'<span class="mod">tap to open</span>':""}</h2>`;
+  if(ed){
+    s += `<div class="fld" style="margin-top:-6px"><label>Main character</label><select data-camp="main"><option value="">— none —</option>${App.ids.map(id=>`<option value="${esc(id)}" ${C.main===id?"selected":""}>${esc(charName(id))}</option>`).join("")}</select></div>`;
+    const rest = C.party.filter(id=>id!==C.main);
+    s += `<div class="unt" style="margin-top:10px">Also in the party</div>`;
+    if(!rest.length) s += `<p class="hint">Nobody yet — add characters below.</p>`;
+    rest.forEach((id,i)=>{ s += `<div class="row ed"><span class="mv"><button data-act="campMove" data-id="${esc(id)}" data-d="-1" aria-label="move up" ${i?"":"disabled"}>▲</button><button data-act="campMove" data-id="${esc(id)}" data-d="1" aria-label="move down" ${i<rest.length-1?"":"disabled"}>▼</button></span><span class="nm">${esc(charName(id))}</span><button class="del" data-act="campDrop" data-id="${esc(id)}" aria-label="remove from party">✕</button></div>`; });
+    const out = App.ids.filter(id=>id!==C.main && !C.party.includes(id));
+    if(out.length) s += `<div class="unt">Tap to add to the party</div><div class="chips addchips">${out.map(id=>`<button data-act="campAdd" data-id="${esc(id)}">+ ${esc(charName(id))}</button>`).join("")}</div>`;
+  } else if(!ids.length) s += `<p class="hint" style="margin:0">No party chosen yet.${gm?" Tap ✎ to pick the main character and who joins them.":""}</p>`;
+  else s += `<div class="stack">${ids.map(id=>partyCard(id, id===C.main)).join("")}</div>`;
+  s += `</div>`;
+
+  // questions & thoughts
+  s += `<div class="card"><h2>Questions & thoughts<span class="sp"></span><button class="btn sm" data-act="campRefresh" style="text-transform:none;letter-spacing:0">↻ Check</button></h2>`;
+  if(!C.messages.length) s += `<p class="hint" style="margin:0 0 6px">${gm?"Nothing from your players yet.":"Anything on your mind about the game? Ask here and the GM will see it."}</p>`;
+  C.messages.forEach(m=>{
+    s += `<div class="msg"><div class="meta"><b>${esc(m.from||"Player")}</b> · ${esc(fmtAt(m.at))}</div><div class="prose" style="margin-top:2px">${esc(m.text)}</div>
+      ${m.reply?`<div class="reply"><b>GM:</b> ${esc(m.reply)}</div>`:""}
+      ${gm?`<div class="btns"><button class="btn sm" data-act="campReply" data-id="${esc(m.id)}">${m.reply?"Edit reply":"Reply"}</button><button class="btn sm dng" data-act="campDelMsg" data-id="${esc(m.id)}">Delete</button></div>`:""}</div>`; });
+  s += `<div class="compose">${gm?"":`<input id="msgFrom" placeholder="Your name" value="${esc(LS.get("rq:me","") || (App.roster[C.main]||{}).player || "")}">`}
+    <textarea id="msgText" placeholder="${gm?"Post a note for your players…":"Questions, thoughts or concerns for the GM…"}" style="min-height:70px"></textarea>
+    <button class="btn pri full" data-act="campSend">${gm?"Post":"Send to the GM"}</button></div></div>`;
+
+  // recaps
+  s += `<div class="card"><h2>Session recaps</h2>`;
+  if(ed){
+    s += `<button class="btn add" data-act="campAddRecap">+ Add recap</button>`;
+    C.recaps.forEach((r,i)=>{ s += `<div class="recaped"><div class="grid2"><input type="date" data-camp="recaps.${i}.date" value="${esc(r.date)}"><input data-camp="recaps.${i}.title" value="${esc(r.title)}" placeholder="Title"></div>
+      <textarea data-camp="recaps.${i}.text" placeholder="What happened…">${esc(r.text)}</textarea><button class="btn sm dng" data-act="campDelRecap" data-i="${i}">Delete recap</button></div>`; });
+  } else if(!C.recaps.length) s += `<p class="hint" style="margin:0">No recaps yet.</p>`;
+  else [...C.recaps].sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach((r,i)=>{
+    s += `<details class="recap" ${i?"":"open"}><summary><span>${fmtDay(r.date)}</span> ${esc(r.title||"Session")}</summary><div class="prose">${esc(r.text)}</div></details>`; });
+  s += `</div>`;
+  if(!gm) s += `<p class="hint" style="text-align:center">Open your character from the party list, or tap the title at the top.</p>`;
+  return s;
+}
+function campConfirm(el, label){ if(el.dataset.armed) return true; el.dataset.armed="1"; const t=el.textContent; el.textContent=label||"Tap again to delete";
+  setTimeout(()=>{ if(el.isConnected){ delete el.dataset.armed; el.textContent=t; } }, 3500); return false; }
+
 /* ============ main render ============ */
 function render(){
-  document.body.classList.toggle("noTabs", App.view==="party" || App.view==="bg" || App.view==="lib" || !App.char);
+  document.body.classList.toggle("noTabs", App.view==="home" || App.view==="party" || App.view==="bg" || App.view==="lib" || !App.char);
   const showComp = !!(App.char && (App.char.companions.length || App.edit));
   $("#tabComp").style.display = showComp ? "" : "none";
   if(!showComp && App.tab==="comp") App.tab = "char";
   renderHeader();
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===App.tab));
   const m = $("#main");
+  if(App.view==="home"){ m.innerHTML = renderHome(); return; }
   if(App.view==="party"){ m.innerHTML = renderParty(); return; }
   if(App.view==="bg" && App.char){ m.innerHTML = renderBG(); return; }
   if(App.view==="lib"){ m.innerHTML = renderLib(); return; }
@@ -1389,7 +1557,7 @@ function pickerSheet(){
     if(!App.ids.length) s += `<p class="hint">No characters found yet.</p>`;
     for(const id of App.ids){ const c = App.roster[id];
       s += `<button class="pick ${id===App.id?'cur':''}" data-act="openChar" data-id="${esc(id)}"><div><b>${esc(c?c.name:id)}</b><small>${esc(c?[c.player,c.occupation].filter(Boolean).join(" · "):id+".json")}</small></div></button>`; }
-    s += `</div><div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="party">🛡 Party view</button><button class="btn" data-act="newChar">+ New character</button>
+    s += `</div><div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="home">🏠 Campaign home</button><button class="btn" data-act="party">🛡 Party view</button><button class="btn" data-act="newChar">+ New character</button>
       <button class="btn" data-act="openLib">📚 Spell library</button><button class="btn" data-act="settings">⚙ Settings</button><button class="btn" data-act="export">⇪ Export / import</button></div>`;
     return s;
   };
@@ -1406,6 +1574,7 @@ function settingsSheet(){
       <div class="fld"><label>Spell notes folder</label><input id="s_obsFolder" value="${esc(c.obsFolder||"")}" placeholder="z_spells" autocapitalize="off" autocorrect="off"></div></div>
       <div class="fld"><label>Spell database link (optional, e.g. your private Google Sheet)</label><input id="s_spellLink" type="url" value="${esc(c.spellLink||"")}" placeholder="https://docs.google.com/…" autocapitalize="off" autocorrect="off"></div>
       <div class="fld"><label>Access token (needed to save)</label><input id="s_token" type="password" value="${esc(c.token)}" placeholder="github_pat_…" autocapitalize="off" autocorrect="off"></div>
+      <label class="gmchk" style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px"><input id="s_gm" type="checkbox" style="width:22px;height:22px;flex:none" ${isGM()?"checked":""}><span>This is the GM's device<br><small style="color:var(--muted)">Shows the edit controls on the campaign home page. Leave it off on players' phones.</small></span></label>
       <div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="saveSettings">Save settings</button><button class="btn" data-act="closeSheet">Cancel</button></div>
       <button class="btn dng full" style="margin-top:16px" data-act="clearLocal">Clear all data stored on this phone</button>`;
   };
@@ -1530,7 +1699,32 @@ const ACTS = {
   picker(){ openSheet(pickerSheet()); },
   async openChar(el){ closeSheet(); App.msg=""; await openChar(el.dataset.id); },
   party(){ closeSheet(); openParty(); },
-  closeParty(){ App.view="sheet"; render(); },
+  togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
+  closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
+  home(){ openHome(); },
+  campEditToggle(){ App.campEdit = !App.campEdit; render(); },
+  async campSave(){ if(!App.campDirty){ toastMsg("No changes to save."); return; } const keep = campGM(App.camp);
+    if(await campUpdate(f=>Object.assign(f, clone(keep)), "Update campaign page")){ App.campDirty=false; LS.del(campLSKey()+":draft"); App.campEdit=false; render(); toastMsg(online()?"Campaign page saved to GitHub ✓":"Saved on this device."); } },
+  campClearNext(){ App.camp.next=""; campTouched(); render(); },
+  campAdd(el){ App.camp.party.push(el.dataset.id); campTouched(); render(); },
+  campDrop(el){ App.camp.party = App.camp.party.filter(x=>x!==el.dataset.id); campTouched(); render(); },
+  campMove(el){ const C=App.camp, rest=C.party.filter(id=>id!==C.main), i=rest.indexOf(el.dataset.id), j=i+num(el.dataset.d);
+    if(i<0 || j<0 || j>=rest.length) return; [rest[i],rest[j]]=[rest[j],rest[i]]; C.party = rest; campTouched(); render(); },
+  campAddRecap(){ App.camp.recaps.unshift({id:uid(), date:todayISO(), title:"", text:""}); campTouched(); render(); },
+  campDelRecap(el){ if(!campConfirm(el)) return; App.camp.recaps.splice(num(el.dataset.i),1); campTouched(); render(); },
+  async campSend(el){ const t = $("#msgText").value.trim(); if(!t){ toastMsg("Type a message first."); return; }
+    const from = isGM() ? "GM" : (($("#msgFrom")||{}).value||"").trim() || "Player"; if(!isGM()) LS.set("rq:me", from);
+    const m = {id:uid(), from, at:new Date().toISOString(), text:t}; el.disabled = true; el.textContent = "Sending…";
+    if(await campUpdate(f=>f.messages.push(m), `Message from ${from}`)){ render(); toastMsg(isGM()?"Posted ✓":"Sent to the GM ✓"); }
+    else { el.disabled = false; el.textContent = isGM()?"Post":"Send to the GM"; } },
+  campReply(el){ const id = el.dataset.id, m = App.camp.messages.find(x=>x.id===id); if(!m) return;
+    openSheet(()=>`<h3>Reply to ${esc(m.from||"Player")}</h3><div class="prose" style="margin:0 0 8px">${esc(m.text)}</div><div class="fld"><label>Your reply</label><textarea id="replyText">${esc(m.reply||"")}</textarea></div><button class="btn pri full" style="margin-top:10px" data-act="campReplySave" data-id="${esc(id)}">Save reply</button>`); },
+  async campReplySave(el){ const id = el.dataset.id, t = $("#replyText").value.trim();
+    if(await campUpdate(f=>{ const x=f.messages.find(y=>y.id===id); if(x){ if(t){ x.reply=t; x.replyAt=new Date().toISOString(); } else { delete x.reply; delete x.replyAt; } } }, "Reply to a message")){ closeSheet(); render(); toastMsg("Reply saved ✓"); } },
+  async campDelMsg(el){ if(!campConfirm(el, "Tap again")) return; const id = el.dataset.id;
+    if(await campUpdate(f=>{ f.messages = f.messages.filter(y=>y.id!==id); }, "Delete a message")){ render(); toastMsg("Message deleted."); } },
+  async campRefresh(){ const keep = App.campDirty ? campGM(App.camp) : null; App.msg=""; await loadCamp(); if(keep) Object.assign(App.camp, keep);
+    await refreshPartyChars(); render(); toastMsg("Up to date ✓"); },
   newChar(){ openSheet(()=>`<h3>New character</h3><div class="fld"><label>Name</label><input id="ncName" placeholder="e.g. Vorna Bluehair"></div><button class="btn pri full" style="margin-top:10px" data-act="createChar">Create</button><p class="hint">Starts with typical base skill values. Fill it in with ✎, then tap ☁ to save it to GitHub.</p>`); },
   createChar(){ const name=$("#ncName").value.trim(); if(!name) return;
     let id = name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "character"; let n=2, base=id; while(App.ids.includes(id)) id = base+"-"+(n++);
@@ -1539,7 +1733,7 @@ const ACTS = {
   settings(){ openSheet(settingsSheet()); },
   async saveSettings(){ const v = id => $(id).value.trim();
     App.cfg = {owner:v("#s_owner"), repo:v("#s_repo"), branch:v("#s_branch")||"main", dir:v("#s_dir")||"characters", token:v("#s_token"), spellLink:v("#s_spellLink"), obsVault:v("#s_obsVault"), obsFolder:v("#s_obsFolder")};
-    LS.set("rq:cfg", App.cfg); closeSheet(); App.msg=""; App.roster={}; await start(); toastMsg("Settings saved."); },
+    LS.set("rq:cfg", App.cfg); LS.set("rq:gm", $("#s_gm").checked); App.campEdit=false; closeSheet(); App.msg=""; App.roster={}; await start(); toastMsg("Settings saved."); },
   clearLocal(){ if(!$("#sheet").dataset.confirm){ $("#sheet").dataset.confirm="1"; toastMsg("Tap again to confirm — this removes the token and unsaved edits on this phone."); setTimeout(()=>delete $("#sheet").dataset.confirm,4000); return; }
     try{ Object.keys(localStorage).filter(k=>k.startsWith("rq:")).forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); },
   export(){ openExport(); },
@@ -1567,6 +1761,10 @@ document.addEventListener("input", e=>{
     return; }
   if(el.dataset.lib){ const [k, f] = [el.dataset.lib.slice(0, el.dataset.lib.lastIndexOf(".")), el.dataset.lib.slice(el.dataset.lib.lastIndexOf(".")+1)];
     libSet(k, f, el.value); return; }
+  if(el.dataset.camp!==undefined){ let v = el.value;
+    if(el.dataset.dt!==undefined){ const d = new Date(v); v = v && !isNaN(d) ? d.toISOString() : ""; }
+    setP(App.camp, el.dataset.camp, v); campTouched();
+    if(el.dataset.camp==="title") renderHeader(); if(el.tagName==="SELECT") render(); return; }
   if(!el.dataset.path || !App.char) return;
   let v = el.type==="checkbox" ? el.checked : el.dataset.num!==undefined ? (el.value===""?0:num(el.value)) : el.value;
   const curP = /^cults\.\d+\.rp$/.test(el.dataset.path) ? el.dataset.path+"Cur" : el.dataset.path==="attributes.mp" ? "attributes.mpCur" : null;
@@ -1584,12 +1782,13 @@ document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id===
 
 /* ============ start ============ */
 async function start(){
-  await Promise.all([loadRoster(), loadLib()]);
+  await Promise.all([loadRoster(), loadLib(), loadCamp()]);
   const want = new URL(location.href).searchParams.get("char");
-  const id = (want && App.ids.includes(want) ? want : null) || (App.ids.includes(LS.get("rq:last")) ? LS.get("rq:last") : null) || App.ids[0];
-  if(id) await openChar(id); else render();
-  // fill names for the picker in the background
-  App.ids.forEach(async i=>{ if(!App.roster[i]) try{ App.roster[i]=normalize((await fetchChar(i)).data); }catch(e){} });
+  if(want && App.ids.includes(want)) await openChar(want);   // ?char=<id> still opens a character directly
+  else { App.view = "home"; render(); }
+  // fill names for the picker and the home page in the background
+  await Promise.all(App.ids.map(async i=>{ if(!App.roster[i]) try{ App.roster[i]=normalize((await fetchChar(i)).data); }catch(e){} }));
+  if(App.view==="home") render();
 }
 start();
 </script>
