@@ -482,7 +482,7 @@
       "name": "Storm Bull",
       "rank": "Initiate",
       "rp": 3,
-      "rpCur": 1,
+      "rpCur": 3,
       "spells": [
         {
           "name": "Ban",
