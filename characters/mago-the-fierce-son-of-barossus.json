@@ -587,9 +587,31 @@
     }
   ],
   "magicNotes": "",
-  "wealth": "",
+  "wealth": "180 L",
   "ransom": "500 L",
-  "gear": [],
+  "gear": [
+    {
+      "name": "Healing Potion",
+      "qty": 2,
+      "enc": 1,
+      "notes": "heal 1D10",
+      "cat": "magic"
+    },
+    {
+      "name": "Bronze votive image of Storm Bull",
+      "qty": 1,
+      "enc": 0,
+      "notes": "Adds +10 to Worship (Storm Bull) when used",
+      "cat": "everyday"
+    },
+    {
+      "name": "War booty",
+      "qty": 1,
+      "enc": 0,
+      "notes": "worth 180 L",
+      "cat": "everyday"
+    }
+  ],
   "armor": [
     {
       "name": "Linothorax Hauberk",
@@ -645,17 +667,8 @@
       "otherDamage": 0,
       "attacks": [],
       "skills": [],
-      "hitLocations": [
-        {
-          "key": "",
-          "name": "Air Elemental Form",
-          "range": "1-20",
-          "ap": 0,
-          "hp": 10,
-          "dmg": 0
-        }
-      ],
-      "notes": "Volume: 3m cubed\nHit Points: 1D6+6\nSTR: 1D6+6\nPOW: 3D6\nAbilities: Can carry objects or people with total SIZ equal to or less than elemental's STR. It can create a breeze or a small whirlwind. Can increase a sailing ship's speed by filling the sails. May blow arrows or other missile weapons off course."
+      "hitLocations": [],
+      "notes": "Volume: m³. Only exists while summoned; no hit locations, just total HP.\nHit Points: 1D6+6\nSTR: 1D6+6\nPOW: 3D6\nAbilities: Can carry objects or people with total SIZ equal to or less than elemental's STR. It can create a breeze or a small whirlwind. Can increase a sailing ship's speed by filling the sails. May blow arrows or other missile weapons off course.\nAttacks: A person caught in the elemental is tossed up to the top of their height and then dropped. Damage is 1D6+1D6 per 3m of fall. They can resist with a STR resistance roll agains STR "
     }
   ],
   "background": "",
