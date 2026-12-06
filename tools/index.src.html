@@ -678,10 +678,13 @@ const penVal = (a, orig) => a.pen ? `${a.v}<small>%</small><s class="was">${esc(
 const penLabel = (name, a) => a.pen ? `${name} (−${a.pen}% ENC)` : name;
 const armorAP = c => c.hitLocations.map(l=>c.armor.filter(a=>a.covers.includes(l.name)).reduce((t,a)=>t+num(a.ap),0));
 const holder = base => base ? getP(App.char, base) : App.char;
+/* Rune for a spell. Several runes ("Fire/Sky", "Fire, Beast", "Fire or Beast") → the highest one; Sky counts as Fire */
 function findRune(name){
-  if(!name) return null; const n = name.trim().toLowerCase();
-  for(const g of ["elemental","power","form"]) for(const [k,v] of Object.entries(App.char.runes[g])) if(k.toLowerCase()===n || (n==="sky"&&k==="Fire")) return {name:k, value:v};
-  return null;
+  if(!name) return null; let best = null;
+  for(const part of String(name).split(/\s*(?:\/|,|\bor\b|&|\+)\s*/i)){ const n = part.trim().toLowerCase(); if(!n) continue;
+    for(const g of ["elemental","power","form"]) for(const [k,v] of Object.entries(App.char.runes[g]||{}))
+      if((k.toLowerCase()===n || (n==="sky"&&k==="Fire")) && (!best || num(v) > num(best.value))) best = {name:k, value:v}; }
+  return best;
 }
 
 /* ============ toast & sheet ============ */
@@ -871,6 +874,7 @@ function tabCombat(c){
   s += `</div>${E()?addBtn("hitLocations","Add location")+'<p class="hint">For wings, tails or extra legs. Locations without a spot on the diagram still track damage in this list.</p>':""}</div>`;
 
   s += armorCard(c);
+  if(!E()) s += defenseCard(c);
   const base = num(c.attributes.dexSR)+num(c.attributes.sizSR);
   s += `<div class="card"><h2>Weapons<span class="sp"></span><span class="mod">DB ${esc(c.attributes.db)} · base SR ${base}</span></h2>`;
   if(!c.weapons.length && !E()) s += `<p class="hint">No weapons yet — tap ✎ to add some.</p>`;
@@ -888,6 +892,23 @@ function tabCombat(c){
     }
   });
   s += addBtn("weapons","Add weapon") + `<p class="hint">Tap the % to attack, the die to roll damage. Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
+  return s;
+}
+
+/* Dodge and Parry on the Combat tab, so defending doesn't mean a trip to Skills.
+   Dodge comes from the Agility skill list (untrained: DEX×2 + Agility modifier); parries from melee weapons and shields. */
+function defenseCard(c){
+  let s = `<div class="card"><h2>Defense<span class="sp"></span><span class="mod">tap to roll</span></h2>`;
+  let found = null;
+  c.skills.forEach((g,gi)=> g.list.forEach((k,i)=>{ if(!found && /^dodge\b/i.test(String(k.name).trim())) found = {g, gi, k, i}; }));
+  if(found){ const {g, gi, k, i} = found, a = adjSkill(c, g.cat, k.name, k.value);
+    s += `<div class="row roll sk" ${rollAttrs(penLabel("Dodge",a), a.v)}>${noCheck(k)?'<span class="nochk"></span>':chk(`skills.${gi}.list.${i}.check`)}<span class="nm">Dodge</span><span class="vl">${penVal(a, k.value)}</span></div>`;
+  } else { const ag = c.skills.find(g=>/^agility/i.test(g.cat)), v0 = Math.max(0, num(c.characteristics.DEX)*2 + num(ag&&ag.mod)), a = adjSkill(c, "Agility", "Dodge", v0);
+    s += `<div class="row roll sk dim" ${rollAttrs(penLabel("Dodge (untrained)",a), a.v)}><span class="nochk"></span><span class="nm">Dodge <small style="color:var(--muted)">untrained</small></span><span class="vl">${penVal(a, v0)}</span></div>`; }
+  const parry = c.weapons.filter(w => !isSpiritCombat(w) && !/MR/i.test(String(w.sr)) && !/thrown/i.test(w.name||"") && dbModeOf(w)!=="none" && num(w.skill));
+  parry.forEach(w=>{ const a = adjWeapon(c, w);
+    s += `<div class="row roll" ${rollAttrs(penLabel(`Parry: ${w.name}`,a), a.v)}><span class="nochk"></span><span class="nm">Parry: ${esc(w.name)}${num(w.hp)?` <small style="color:var(--muted)">HP ${esc(w.hp)}</small>`:""}</span><span class="vl">${penVal(a, w.skill)}</span></div>`; });
+  s += `<p class="hint">A parry blocks damage up to the weapon's or shield's HP; anything over that gets through to the hit location. Each dodge or parry after the first in a round is −20%.</p></div>`;
   return s;
 }
 
