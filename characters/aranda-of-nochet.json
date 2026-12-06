@@ -609,7 +609,7 @@
     {
       "name": "Segmented bronze hauberk",
       "ap": 6,
-      "enc": 5,
+      "enc": 4,
       "covers": [
         "Abdomen",
         "Chest"
