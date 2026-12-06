@@ -598,7 +598,117 @@
       "notes": ""
     }
   ],
-  "companions": [],
+  "companions": [
+    {
+      "name": "Sevara",
+      "kind": "Sable Antelope",
+      "characteristics": {
+        "STR": "26",
+        "CON": "12",
+        "SIZ": "27",
+        "DEX": "11",
+        "POW": "15"
+      },
+      "attributes": {
+        "hp": 16,
+        "move": 12,
+        "sr": 3,
+        "mp": 0,
+        "db": "",
+        "heal": 2
+      },
+      "otherDamage": 0,
+      "attacks": [
+        {
+          "name": "Butt",
+          "skill": 35,
+          "dmg": "2D6+2D6",
+          "sr": "7",
+          "addDB": true
+        },
+        {
+          "name": "Kick",
+          "skill": 35,
+          "dmg": "1D6+2D6",
+          "sr": "7",
+          "addDB": true
+        },
+        {
+          "name": "Bite",
+          "skill": 25,
+          "dmg": "2D4",
+          "sr": "7",
+          "addDB": true
+        }
+      ],
+      "skills": [
+        {
+          "name": "Dodge",
+          "value": 65,
+          "check": false
+        }
+      ],
+      "hitLocations": [
+        {
+          "key": "rhl",
+          "name": "Right Hind Leg",
+          "range": "01-02",
+          "ap": 1,
+          "hp": 5,
+          "dmg": 0
+        },
+        {
+          "key": "lhl",
+          "name": "Left Hind Leg",
+          "range": "03-04",
+          "ap": 1,
+          "hp": 5,
+          "dmg": 0
+        },
+        {
+          "key": "hq",
+          "name": "Hindquarters",
+          "range": "05-07",
+          "ap": 1,
+          "hp": 7,
+          "dmg": 0
+        },
+        {
+          "key": "fq",
+          "name": "Forequarters",
+          "range": "08-10",
+          "ap": 1,
+          "hp": 7,
+          "dmg": 0
+        },
+        {
+          "key": "rfl",
+          "name": "Right Foreleg",
+          "range": "11-13",
+          "ap": 1,
+          "hp": 5,
+          "dmg": 0
+        },
+        {
+          "key": "lfl",
+          "name": "Left Foreleg",
+          "range": "14-16",
+          "ap": 1,
+          "hp": 5,
+          "dmg": 0
+        },
+        {
+          "key": "head",
+          "name": "Head",
+          "range": "17-20",
+          "ap": 1,
+          "hp": 6,
+          "dmg": 0
+        }
+      ],
+      "notes": "A sable antelope will either butt or bite and kick in a melee round"
+    }
+  ],
   "background": "",
   "notes": "Gift: His god Yelmalio protects him from Fire (1/2 damage from all forms of fire)\nGeas: Dazarim must challenge all Darkness creatures on sight, to first blood or beyond.",
   "sorcery": {
