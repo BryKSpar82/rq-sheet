@@ -216,7 +216,8 @@
       "skill": 40,
       "dmg": "1D6+3",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "dbMode": "full"
     }
   ],
   "skills": [
