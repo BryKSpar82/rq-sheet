@@ -63,6 +63,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Test changes at phone width (390 px) before pushing.
 
 ## Ideas parked for later
+- **Landing / campaign page** (Bryan, Dec 2026): a home page with the next game's start time, notes on what to expect, and session recaps. Party: his brother has one main character, and Bryan picks which other characters join the party (today the Party view shows every character). Bryan imagined drag and drop; on a phone, tap to add/remove (with ▲▼ to reorder) is likely easier. Probably one shared `campaign.json` (start time, notes, recaps, party roster) saved like the character files.
 - **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes.
 - **Characteristics roller** for creating characters from scratch (after the premades).
 - **Starter-mode switch** to hide advanced rules. Decided against for now; they'll just ignore those rules early on.
