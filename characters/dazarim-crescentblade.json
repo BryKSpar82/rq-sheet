@@ -121,7 +121,7 @@
       "key": "abd",
       "name": "Abdomen",
       "range": "09-11",
-      "ap": 0,
+      "ap": 1,
       "hp": 5,
       "dmg": 0
     },
@@ -129,7 +129,7 @@
       "key": "chest",
       "name": "Chest",
       "range": "12",
-      "ap": 0,
+      "ap": 2,
       "hp": 6,
       "dmg": 0
     },
@@ -158,7 +158,55 @@
       "dmg": 0
     }
   ],
-  "weapons": [],
+  "weapons": [
+    {
+      "name": "Kopis",
+      "skill": 85,
+      "dmg": "1D8+1",
+      "sr": 6,
+      "hp": 12,
+      "enc": 1
+    },
+    {
+      "name": "Dagger",
+      "skill": 30,
+      "dmg": "1D4+2",
+      "sr": 6,
+      "hp": 8
+    },
+    {
+      "name": "Javelin (Held)",
+      "skill": 35,
+      "dmg": "1D6",
+      "sr": 6,
+      "hp": 8,
+      "enc": 1
+    },
+    {
+      "name": "Javelin (Thrown)",
+      "skill": 25,
+      "dmg": "1D10",
+      "sr": "1/MR",
+      "hp": 8,
+      "dbMode": "half",
+      "range": "20"
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 40,
+      "dmg": "1D4",
+      "sr": "7",
+      "hp": 12,
+      "enc": 2
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 55,
+      "dmg": "1D6+1",
+      "sr": "12",
+      "hp": 0
+    }
+  ],
   "skills": [
     {
       "cat": "Agility",
@@ -444,7 +492,26 @@
   "wealth": "",
   "ransom": "0 L",
   "gear": [],
-  "armor": [],
+  "armor": [
+    {
+      "name": "Heavy leather cuirass",
+      "ap": 2,
+      "enc": 1,
+      "covers": [
+        "Chest"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "Leather skirt",
+      "ap": 1,
+      "enc": 0,
+      "covers": [
+        "Abdomen"
+      ],
+      "notes": ""
+    }
+  ],
   "companions": [],
   "background": "",
   "notes": "",
