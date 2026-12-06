@@ -994,9 +994,6 @@
     "cost": "30 L",
     "kind": "spirit"
   },
-  "detect (gold)": {
-    "page": "36"
-  },
   "detect (substance)": {
     "page": "260 core",
     "name": "Detect (substance)",
