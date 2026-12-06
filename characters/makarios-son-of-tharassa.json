@@ -1,0 +1,446 @@
+{
+  "name": "Makarios, Son of Tharassa",
+  "player": "",
+  "homeland": "Clearwine",
+  "occupation": "Healer",
+  "cultName": "Chalana Arroy",
+  "clan": "Orlmarth/Colymar",
+  "age": "21",
+  "gender": "Male",
+  "reputation": 9,
+  "characteristics": {
+    "STR": 10,
+    "CON": 14,
+    "SIZ": 16,
+    "DEX": 14,
+    "INT": 14,
+    "POW": 12,
+    "CHA": 13
+  },
+  "attributes": {
+    "hp": 15,
+    "mp": 12,
+    "mpCur": 12,
+    "db": "+1D4",
+    "scd": "1D6+1",
+    "heal": 3,
+    "dexSR": 2,
+    "sizSR": 1,
+    "move": 8
+  },
+  "otherDamage": 0,
+  "runes": {
+    "elemental": {
+      "Darkness": 0,
+      "Water": 40,
+      "Earth": 80,
+      "Air": 30,
+      "Fire": 0,
+      "Moon": 0
+    },
+    "power": {
+      "Fertility": 85,
+      "Death": 15,
+      "Harmony": 85,
+      "Disorder": 15,
+      "Truth": 50,
+      "Illusion": 50,
+      "Stasis": 50,
+      "Movement": 50
+    },
+    "form": {
+      "Man": 60,
+      "Beast": 40
+    }
+  },
+  "passions": [
+    {
+      "name": "Devotion (Chalana Arroy)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Hate (Lunar Empire)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Hate (Trolls)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Honor",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Argrath)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Orlmarth Clan)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Chalana Arroy Tmeple)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Colymar Tribe)",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Sartar)",
+      "value": 60,
+      "check": false
+    }
+  ],
+  "hitLocations": [
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "01-04",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "05-08",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "09-11",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 0,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 0,
+      "hp": 4,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 0,
+      "hp": 5,
+      "dmg": 0
+    }
+  ],
+  "weapons": [
+    {
+      "name": "Dagger",
+      "skill": 35,
+      "dmg": "1D4+2",
+      "sr": "7",
+      "hp": 6
+    },
+    {
+      "name": "Sling",
+      "skill": 25,
+      "dmg": "1D8",
+      "sr": "S/MR",
+      "hp": 0,
+      "enc": 1,
+      "dbMode": "half"
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 45,
+      "dmg": "",
+      "sr": "12",
+      "hp": 0
+    }
+  ],
+  "skills": [
+    {
+      "cat": "Agility",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 33,
+          "check": false
+        },
+        {
+          "name": "Jump",
+          "value": 47,
+          "check": false
+        },
+        {
+          "name": "Ride (horse)",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Charm",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Dance",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Fast Talk",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Orate",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Sing",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Speak Esrolian",
+          "value": 28,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 55,
+          "check": false
+        },
+        {
+          "name": "Speak Old Pavic",
+          "value": 11,
+          "check": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 11,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 15,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Knowledge",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Alchemy",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Battle",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Cult Lore (Chalana Arroy)",
+          "value": 25,
+          "check": false
+        },
+        {
+          "name": "Customs (Heortling)",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Farm",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 85,
+          "check": false
+        },
+        {
+          "name": "Herd",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Homeland Lore (Sartar)",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Plant Lore",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Read/Write Theyalan",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Treat Disease",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Treat Poison",
+          "value": 40,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Magic",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Meditate",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Spirit Combat",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Worship",
+          "value": 35,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 10,
+      "list": [
+        {
+          "name": "Dagger",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Grapple",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Sling",
+          "value": 25,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Insight (Human)",
+          "value": 60,
+          "check": false
+        },
+        {
+          "name": "Listen",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Scan",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Search",
+          "value": 30,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Stealth",
+      "mod": 5,
+      "list": [
+        {
+          "name": "Hide",
+          "value": 15,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 15,
+          "check": false
+        }
+      ]
+    }
+  ],
+  "spiritMagic": [],
+  "cults": [],
+  "magicNotes": "",
+  "wealth": "",
+  "ransom": "500 L",
+  "gear": [],
+  "armor": [],
+  "companions": [],
+  "background": "",
+  "notes": "",
+  "sorcery": {
+    "runes": "",
+    "techniques": "",
+    "spells": [],
+    "notes": ""
+  },
+  "bg": {
+    "history": {},
+    "family": {
+      "aunts": [],
+      "siblings": [],
+      "children": []
+    },
+    "holdings": {}
+  },
+  "folder": "Premades"
+}
