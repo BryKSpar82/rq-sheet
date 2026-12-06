@@ -623,7 +623,41 @@
       "notes": "For every 2 add 1 ENC"
     }
   ],
-  "companions": [],
+  "companions": [
+    {
+      "name": "Small Air Elemental",
+      "kind": "",
+      "characteristics": {
+        "STR": 10,
+        "CON": "",
+        "SIZ": "",
+        "DEX": "",
+        "POW": 10
+      },
+      "attributes": {
+        "hp": 10,
+        "move": 12,
+        "sr": 0,
+        "mp": 0,
+        "db": "0",
+        "heal": 2
+      },
+      "otherDamage": 0,
+      "attacks": [],
+      "skills": [],
+      "hitLocations": [
+        {
+          "key": "",
+          "name": "Air Elemental Form",
+          "range": "1-20",
+          "ap": 0,
+          "hp": 10,
+          "dmg": 0
+        }
+      ],
+      "notes": "Volume: 3m cubed\nHit Points: 1D6+6\nSTR: 1D6+6\nPOW: 3D6\nAbilities: Can carry objects or people with total SIZ equal to or less than elemental's STR. It can create a breeze or a small whirlwind. Can increase a sailing ship's speed by filling the sails. May blow arrows or other missile weapons off course."
+    }
+  ],
   "background": "",
   "notes": "",
   "sorcery": {
