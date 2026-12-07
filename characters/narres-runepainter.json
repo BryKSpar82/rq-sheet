@@ -441,7 +441,7 @@
       "rpCur": 3,
       "spells": [
         {
-          "name": "Become [Other Shape]",
+          "name": "Become [Other Sex]",
           "pts": "3",
           "rune": "Illusion"
         },
@@ -456,7 +456,7 @@
           "rune": "Moon"
         }
       ],
-      "notes": "Become [Other Sex]"
+      "notes": ""
     }
   ],
   "magicNotes": "",
