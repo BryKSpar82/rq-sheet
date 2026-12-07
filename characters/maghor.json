@@ -210,7 +210,8 @@
       "dmg": "1D6+1",
       "sr": "",
       "hp": 0,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [
@@ -343,7 +344,7 @@
         },
         {
           "name": "Spirit Combat",
-          "value": 40,
+          "value": 60,
           "check": false
         },
         {
