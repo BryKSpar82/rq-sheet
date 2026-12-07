@@ -416,8 +416,49 @@
       ]
     }
   ],
-  "spiritMagic": [],
-  "cults": [],
+  "spiritMagic": [
+    {
+      "name": "Glamour",
+      "pts": 2,
+      "notes": ""
+    },
+    {
+      "name": "Shimmer",
+      "pts": 2,
+      "notes": ""
+    },
+    {
+      "name": "Silence",
+      "pts": 1,
+      "notes": ""
+    }
+  ],
+  "cults": [
+    {
+      "name": "Eurmal",
+      "rank": "Initiate",
+      "rp": 3,
+      "rpCur": 3,
+      "spells": [
+        {
+          "name": "Become [Other Shape]",
+          "pts": "3",
+          "rune": "Illusion"
+        },
+        {
+          "name": "Illusory Sound",
+          "pts": "1",
+          "rune": "Illusion"
+        },
+        {
+          "name": "Reflection",
+          "pts": "1",
+          "rune": "Moon"
+        }
+      ],
+      "notes": ""
+    }
+  ],
   "magicNotes": "",
   "wealth": "",
   "ransom": "250 L",
