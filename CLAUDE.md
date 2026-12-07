@@ -74,6 +74,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Test changes at phone width (390 px) before pushing.
 
 ## Ideas parked for later
+- **Simple battle map** (Bryan, Dec 2026): a plain grid on a white or tan background with colored dots for the characters and the enemies, moved by tapping/dragging. Open questions: shared between both phones (saved to GitHub like campaign.json, so the other phone needs ↻ or a poll to see moves; no true live sync on GitHub Pages) or GM-only and screen-shared on Discord; whether only the GM moves tokens. Pairs naturally with the strike rank tracker (same token list).
 - **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes.
 - **Characteristics roller** for creating characters from scratch (after the premades).
 - **Starter-mode switch** to hide advanced rules. Decided against for now; they'll just ignore those rules early on.
