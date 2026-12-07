@@ -594,7 +594,8 @@ function normalize(c){
   for(const g of c.gear) g.cat ||= "everyday";
   c.bg ||= {}; c.bg.history ||= {}; c.bg.family ||= {}; c.bg.holdings ||= {};
   for(const k of ["aunts","siblings","children"]) c.bg.family[k] ||= [];
-  for(const m of c.companions){ m.characteristics ||= {}; m.attributes ||= {}; m.attacks ||= []; m.hitLocations ||= []; m.otherDamage ||= 0; m.notes ??= ""; m.skills ||= []; }
+  for(const m of c.companions){ m.characteristics ||= {}; m.attributes ||= {}; m.attacks ||= []; m.hitLocations ||= []; m.otherDamage ||= 0; m.notes ??= ""; m.skills ||= []; m.passions ||= []; m.spiritMagic ||= [];
+    if(m.spiritMagic.length && m.attributes.mpCur===undefined && m.attributes.mp!==undefined) m.attributes.mpCur = num(m.attributes.mp); }
   return c;
 }
 function markDirty(){
@@ -1097,7 +1098,11 @@ function tabComp(c){
           <div class="db" style="grid-column:1/-1"><input type="checkbox" data-path="${P}.addDB" ${a.addDB?'checked':''}> Add damage bonus</div></div>`; });
       s += addBtn(B+".attacks","Add attack") + `</div><div class="card"><h2>Skills</h2>`;
       m.skills.forEach((k,i)=> s += `<div class="row ed">${inp(`${B}.skills.${i}.name`)}${inp(`${B}.skills.${i}.value`,{num:1,cls:"n"})}${delBtn(B+".skills",i)}</div>`);
-      s += addBtn(B+".skills","Add skill") + `</div><div class="card"><h2>Hit Locations</h2>`;
+      s += addBtn(B+".skills","Add skill") + `</div><div class="card"><h2>Passions</h2>`;
+      m.passions.forEach((x,i)=> s += `<div class="row ed">${inp(`${B}.passions.${i}.name`)}${inp(`${B}.passions.${i}.value`,{num:1,cls:"n"})}${delBtn(B+".passions",i)}</div>`);
+      s += addBtn(B+".passions","Add passion") + `</div><div class="card"><h2>Spirit Magic</h2>`;
+      m.spiritMagic.forEach((x,i)=> s += `<div class="row ed">${inp(`${B}.spiritMagic.${i}.name`)}${inp(`${B}.spiritMagic.${i}.pts`,{num:1,cls:"n"})}${delBtn(B+".spiritMagic",i)}</div>`);
+      s += addBtn(B+".spiritMagic","Add spirit spell") + `<p class="hint">For companions that can cast (awakened animals, allied spirits). Cast at the companion's POW×5 using its own Magic Points.</p></div><div class="card"><h2>Hit Locations</h2>`;
       m.hitLocations.forEach((l,i)=>{ const P=`${B}.hitLocations.${i}`;
         s += `<div class="row ed lt"><input type="text" data-path="${P}.range" value="${esc(l.range)}" style="width:58px;flex:none" placeholder="d20">${inp(P+".name")}<label class="hint" style="margin:0">AP</label>${inp(P+".ap",{num:1,cls:"n"})}<label class="hint" style="margin:0">HP</label>${inp(P+".hp",{num:1,cls:"n"})}${delBtn(B+".hitLocations",i)}</div>`; });
       s += addBtn(B+".hitLocations","Add location") + `<p class="hint">New companions start with the four-legged table (hind legs, hindquarters, forequarters, forelegs, head).</p></div>
@@ -1122,6 +1127,15 @@ function tabComp(c){
     if(m.attacks.length) s += `</div>`;
     if(m.skills.length){ s += `<div class="card"><h2>Skills<span class="sp"></span><span class="mod">tap to roll</span></h2>`;
       m.skills.forEach(k=> s += `<div class="row roll" ${rollAttrs(`${m.name}: ${k.name}`, k.value)}><span class="nm">${esc(k.name)}</span><span class="vl">${esc(k.value)}<small>%</small></span></div>`);
+      s += `</div>`; }
+    if(m.passions.length){ s += `<div class="card"><h2>Passions<span class="sp"></span><span class="mod">tap to roll</span></h2>`;
+      m.passions.forEach(x=> s += `<div class="row roll" ${rollAttrs(`${m.name}: ${x.name}`, x.value)}><span class="nm">${esc(x.name)}</span><span class="vl">${esc(x.value)}<small>%</small></span></div>`);
+      s += `</div>`; }
+    if(m.spiritMagic.length){ const pw = num(m.characteristics.POW)*5;
+      s += `<div class="card"><h2>Spirit Magic<span class="sp"></span><span class="mod">tap a spell · POW×5 = ${pw}%</span></h2>`;
+      if(m.attributes.mp!==undefined && m.attributes.mp!=="") s += `<div class="tracker" style="margin-bottom:6px"><span class="lbl">Magic points</span><button class="tb" data-act="inc" data-path="${B}.attributes.mpCur" data-d="-1" data-min="0">−</button><b>${num(m.attributes.mpCur)}<small style="font-size:14px;color:var(--muted)">/${num(m.attributes.mp)}</small></b><button class="tb" data-act="inc" data-path="${B}.attributes.mpCur" data-d="1" data-maxp="${B}.attributes.mp">+</button><button class="btn sm" data-act="fill" data-path="${B}.attributes.mpCur" data-from="${B}.attributes.mp">Refill</button></div>`;
+      m.spiritMagic.forEach(x=>{ const pg = (App.lib[libKeyFor(x.name,"spirit")]||{}).page;
+        s += `<div class="row roll" ${rollAttrs(`${m.name} casts ${x.name}`, pw)}><span class="nm">${esc(x.name)}${pg?` <span class="pg">p.${esc(pg)}</span>`:""}</span><span class="vl">${esc(x.pts)}<small> pt</small></span></div>`; });
       s += `</div>`; }
     if(m.hitLocations.length) s += `<div class="card"><h2>Hit Locations<span class="sp"></span><span class="mod">tap a location</span></h2>${bodySVG(m,false,B)}<div style="margin-top:8px">`;
     m.hitLocations.forEach((l,i)=>{ const lc=num(l.hp)-num(l.dmg);

@@ -37,7 +37,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `spiritMagic[{name,pts,notes}]`, `cults[{name,rank,rp,rpCur,spells[{name,pts,rune}],notes}]`,
 `sorcery{runes,techniques,spells[{name,pct,pts,intensity}],notes}`,
 `gear[{name,qty,enc,notes,cat: "magic"|"everyday"}]`, `wealth`,
-`companions[...]` (mounts, elementals, allies; own characteristics/attributes/attacks/skills/hitLocations),
+`companions[...]` (mounts, elementals, allies; own characteristics/attributes/attacks/skills/hitLocations, plus `passions` and `spiritMagic` cast at the companion's POW×5 with its own `attributes.mpCur`),
 `bg{...}` (Background & Family worksheet), `background`, `notes`.
 
 ## Campaign home page (`campaign.json`)
