@@ -90,7 +90,7 @@
       "check": false
     },
     {
-      "name": "Loyalty (Chalana Arroy Tmeple)",
+      "name": "Loyalty (Chalana Arroy Temple)",
       "value": 60,
       "check": false
     },
@@ -179,6 +179,14 @@
       "hp": 0,
       "enc": 1,
       "dbMode": "half"
+    },
+    {
+      "name": "Grapple",
+      "skill": 60,
+      "dmg": "Special",
+      "sr": "7",
+      "hp": 0,
+      "dbMode": "none"
     },
     {
       "name": "Spirit Combat",
@@ -318,7 +326,8 @@
         {
           "name": "Read/Write Theyalan",
           "value": 35,
-          "check": false
+          "check": false,
+          "noCheck": true
         },
         {
           "name": "Treat Disease",
@@ -347,7 +356,7 @@
           "check": false
         },
         {
-          "name": "Worship",
+          "name": "Worship (Chalana Arroy)",
           "value": 35,
           "check": false
         }
@@ -537,7 +546,7 @@
           "rune": "Harmony"
         }
       ],
-      "notes": "Oath: Vows never to harm an intelligent creature. Or Cause a living thing pain."
+      "notes": "Oath: Vows never to harm an intelligent creature, or cause a living thing pain."
     }
   ],
   "magicNotes": "",
@@ -599,7 +608,8 @@
         "sr": 3,
         "mp": 12,
         "db": "0",
-        "heal": 2
+        "heal": 2,
+        "mpCur": 12
       },
       "otherDamage": 0,
       "attacks": [],
@@ -661,11 +671,30 @@
           "dmg": 0
         }
       ],
-      "notes": "Whisper does not fight.\nSpirit Magics: Befuddle (2), Distraction (1)"
+      "notes": "Whisper does not fight.\nArmor: scales (AP 0).",
+      "passions": [
+        {
+          "name": "Devotion (Makarios)",
+          "value": 60,
+          "check": false
+        }
+      ],
+      "spiritMagic": [
+        {
+          "name": "Befuddle",
+          "pts": 2,
+          "notes": ""
+        },
+        {
+          "name": "Distraction",
+          "pts": 1,
+          "notes": ""
+        }
+      ]
     }
   ],
   "background": "A healer from Clearwine, Makarios is a pacifist. Accompanied by his awakened white serpent he applies his healing arts to other adventures. ",
-  "notes": "",
+  "notes": "Grapple: no damage roll of its own; on a hit, follow the grapple rules. A parry with bare hands lands on his arm (the \"Arm\" in the printed Pts column).",
   "sorcery": {
     "runes": "",
     "techniques": "",
