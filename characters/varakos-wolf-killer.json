@@ -199,7 +199,7 @@
       "dmg": "1D10",
       "sr": "1/MR",
       "hp": 8,
-      "enc": 1,
+      "enc": 0,
       "dbMode": "half",
       "range": "20 m"
     },
@@ -483,6 +483,11 @@
       "name": "Protection",
       "pts": 1,
       "notes": ""
+    },
+    {
+      "name": "Strength",
+      "pts": 2,
+      "notes": "From the golden armband (spell matrix)"
     }
   ],
   "cults": [
@@ -503,7 +508,7 @@
           "rune": "Death/Truth"
         },
         {
-          "name": "True (Weapon)",
+          "name": "True (Sword)",
           "pts": "1",
           "rune": "Death"
         },
