@@ -541,11 +541,129 @@
     }
   ],
   "magicNotes": "",
-  "wealth": "",
+  "wealth": "620 L",
   "ransom": "500 L",
-  "gear": [],
+  "gear": [
+    {
+      "name": "Healer's robes",
+      "qty": 1,
+      "enc": 0,
+      "notes": "",
+      "cat": "everyday"
+    },
+    {
+      "name": "Healer's kit",
+      "qty": 1,
+      "enc": 0,
+      "notes": "contains salves, thread and needles, bandages, etc",
+      "cat": "everyday"
+    },
+    {
+      "name": "Coin",
+      "qty": 1,
+      "enc": 0,
+      "notes": "20 L",
+      "cat": "everyday"
+    },
+    {
+      "name": "Miscellaneous items",
+      "qty": 1,
+      "enc": 0,
+      "notes": "worth 100 L",
+      "cat": "everyday"
+    },
+    {
+      "name": "War booty",
+      "qty": 1,
+      "enc": 0,
+      "notes": "worth 500 L",
+      "cat": "everyday"
+    }
+  ],
   "armor": [],
-  "companions": [],
+  "companions": [
+    {
+      "name": "Whisper",
+      "kind": "Companion Serpent",
+      "characteristics": {
+        "STR": "3",
+        "CON": "9",
+        "SIZ": "2",
+        "DEX": "14",
+        "POW": "12",
+        "INT": "10"
+      },
+      "attributes": {
+        "hp": 7,
+        "move": 6,
+        "sr": 3,
+        "mp": 12,
+        "db": "0",
+        "heal": 2
+      },
+      "otherDamage": 0,
+      "attacks": [],
+      "skills": [
+        {
+          "name": "Dodge",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Hide",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Move Quietly",
+          "value": 80,
+          "check": false
+        },
+        {
+          "name": "Speak Auld Wyrmish",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Speak Beastspeech",
+          "value": 20,
+          "check": false
+        },
+        {
+          "name": "Speak Heortling",
+          "value": 50,
+          "check": false
+        }
+      ],
+      "hitLocations": [
+        {
+          "key": "",
+          "name": "Tail",
+          "range": "01-06",
+          "ap": 0,
+          "hp": 2,
+          "dmg": 0
+        },
+        {
+          "key": "",
+          "name": "Body",
+          "range": "07-14",
+          "ap": 0,
+          "hp": 3,
+          "dmg": 0
+        },
+        {
+          "key": "",
+          "name": "Head",
+          "range": "15-20",
+          "ap": 0,
+          "hp": 2,
+          "dmg": 0
+        }
+      ],
+      "notes": "Whisper does not fight.\nSpirit Magics: Befuddle (2), Distraction (1)"
+    }
+  ],
   "background": "",
   "notes": "",
   "sorcery": {
