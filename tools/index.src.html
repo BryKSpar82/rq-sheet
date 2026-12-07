@@ -1538,7 +1538,10 @@ function spellSheet(sel){
     const isSpirit = sel.kind==="spirit" || sel.kind==="sorcery", isSorc = sel.kind==="sorcery", mod = num(App.spellMod), boost = num(App.spellBoost);
     const target = s.chance==null ? null : Math.max(0, s.chance + mod);
     const lf = (f, label, ph) => `<div class="fld"><label>${label}</label><input type="text" data-lib="${esc(key)}.${f}" value="${esc(L[f]||"")}" placeholder="${esc(ph||"")}"></div>`;
-    const spend = isSpirit ? num(s.pts) + boost : (parseInt(s.pts)||1);
+    /* Variable spirit spells (Bladesharp 2, Protection 3…): cast any amount from 1 up to the points known */
+    const known = num(s.pts), variable = sel.kind==="spirit" && known > 1 && /variable/i.test(String(L.points||""));
+    const ptsUse = variable ? Math.min(known, Math.max(1, num(App.spellPts || known))) : known;
+    const spend = isSpirit ? ptsUse + boost : (parseInt(s.pts)||1);
     const facts = [L.points||s.pts ? `${esc(L.points||s.pts)} pt` : "", L.page?`<b>p. ${esc(L.page)}</b>`:"", (L.ritual && /^ritual/i.test(L.range||"")) ? "" : esc(L.range||""), esc(L.duration||""), esc(L.limits||""), L.stackable?`stackable: ${esc(L.stackable)}`:"", L.ritual?`ritual${/enchant/i.test(L.ritual)?" (enchantment)":""}`:"", L.uses==="One-use"?"one-use":"", L.technique?`technique: ${esc(L.technique)}`:"", L.cost?`cost ${esc(L.cost)}`:"", L.runes?`Runes: ${esc(L.runes)}`:"", L.cults?`Cults: ${esc(L.cults)}`:"", L.elder?`<span class="pg elder">Elder race: ${esc(L.elder)}</span>`:""].filter(Boolean);
     const dispName = L.name || s.name, obs = obsidianLink(dispName, L), shown = s.libOnly ? dispName : s.name;
     let o = `<h3>${esc(shown)}<small>${esc(s.kind)}${L.name && L.name.toLowerCase()!==String(shown).toLowerCase()?` · spell book: ${esc(L.name)}`:""}</small></h3>
@@ -1552,9 +1555,10 @@ function spellSheet(sel){
       o += `<div class="card" style="background:var(--panel2);margin-bottom:10px">
         <div class="grid2"><div class="fld"><label>Modifier %</label><input id="spMod" type="number" inputmode="numeric" value="${App.spellMod||""}" placeholder="0"></div>
         ${isSpirit?`<div class="fld"><label>${isSorc?`Extra MP (intensity${s.intensity?" "+esc(s.intensity):""})`:"Boost (extra MP)"}</label><input id="spBoost" type="number" inputmode="numeric" value="${App.spellBoost||""}" placeholder="0"></div>`:rpControl(L, s)}</div>
+        ${variable?`<div class="fld" style="margin-top:10px"><label>Points to cast (knows ${known})</label><select id="spPts">${Array.from({length:known},(_,i)=>i+1).map(v=>`<option value="${v}" ${v===ptsUse?"selected":""}>${s.name.replace(/\s*\d+$/,"")} ${v}</option>`).join("")}</select></div>`:""}
         <div class="grid2" style="margin-top:10px">
           <button class="btn pri" data-act="castSpell" ${target==null?"disabled":""}>Cast ${target==null?"":`(${target}%)`}</button>
-          <button class="btn" data-act="spendSpell">Spend ${isSpirit?`${spend} MP`:`RP`}</button></div>
+          <button class="btn" data-act="spendSpell" ${isSpirit?`data-base="${spend-boost}"`:""}>Spend ${isSpirit?`${spend} MP`:`RP`}</button></div>
         <p class="hint">Rolls ${esc(s.chanceLabel)}${s.chance!=null?` (${s.chance}%)`:""}${mod?` ${mod>0?"+":""}${mod}%`:""}. ${isSpirit?`Magic Points: ${num(c.attributes.mpCur)}/${num(c.attributes.mp)}.`:`Rune points: ${num(c.cults[s.cult].rpCur)}/${num(c.cults[s.cult].rp)}.`} Spending is separate, so you decide after the roll.</p>
       </div>`;
     } else if(c){
@@ -1675,7 +1679,7 @@ const ACTS = {
   openLib(){ closeSheet(); App.view="lib"; render(); window.scrollTo(0,0); },
   closeLib(){ App.view="sheet"; render(); window.scrollTo(0,0); },
   libFilter(el){ App.libFilter = el.dataset.f; render(); },
-  libSpell(el){ const k = el.dataset.key, cs = findCharSpell(k); App.spellMod=""; App.spellBoost=""; App.spellRP="";
+  libSpell(el){ const k = el.dataset.key, cs = findCharSpell(k); App.spellMod=""; App.spellBoost=""; App.spellRP=""; App.spellPts="";
     App.spellSel = cs || {lib:k}; if(cs) App.spellSel.lib = k; openSheet(spellSheet(App.spellSel)); },
   newLibSpell(){ openSheet(()=>`<h3>New spell</h3><div class="fld"><label>Name</label><input id="nsName" placeholder="e.g. Sleep"></div>
       <div class="fld"><label>Kind</label><select id="nsKind"><option value="spirit">Spirit magic</option><option value="rune">Rune magic</option></select></div>
@@ -1691,15 +1695,16 @@ const ACTS = {
     else if(L.kind==="rune"){ const ci=num($("#addCult").value); c.cults[ci].spells.push({name:L.name||k, pts:L.points||"1", rune:$("#addRune").value.trim()}); }
     else c.spiritMagic.push({name:L.name||k, pts:Math.max(1,num($("#addPts").value)), notes:""});
     markDirty(); closeSheet(); render(); toastMsg(`${L.name||k} added to ${c.name}. Tap ☁ to save.`); },
-  spell(el){ App.spellSel = {kind:el.dataset.kind, i:num(el.dataset.i), ci:num(el.dataset.ci), si:num(el.dataset.si)}; App.spellMod=""; App.spellBoost=""; App.spellRP="";
+  spell(el){ App.spellSel = {kind:el.dataset.kind, i:num(el.dataset.i), ci:num(el.dataset.ci), si:num(el.dataset.si)}; App.spellMod=""; App.spellBoost=""; App.spellRP=""; App.spellPts="";
     openSheet(spellSheet(App.spellSel)); },
   castSpell(){ const s = spellInfo(App.spellSel); if(s.chance==null) return;
     const mod = num($("#spMod").value); App.spellMod = $("#spMod").value;
-    if($("#spBoost")) App.spellBoost = $("#spBoost").value; if($("#spRP")) App.spellRP = $("#spRP").value;
-    rollPct(`Cast ${s.name}${mod?` (${mod>0?"+":""}${mod}%)`:""}`, Math.max(0, s.chance + mod)); },
+    if($("#spBoost")) App.spellBoost = $("#spBoost").value; if($("#spRP")) App.spellRP = $("#spRP").value; if($("#spPts")) App.spellPts = $("#spPts").value;
+    rollPct(`Cast ${$("#spPts") ? `${s.name.replace(/\s*\d+$/,"")} ${$("#spPts").value}` : s.name}${mod?` (${mod>0?"+":""}${mod}%)`:""}`, Math.max(0, s.chance + mod)); },
   spendSpell(){ const c = App.char, sel = App.spellSel, s = spellInfo(sel);
     if(sel.kind==="spirit" || sel.kind==="sorcery"){ const boost = num(($("#spBoost")||{}).value); App.spellBoost = ($("#spBoost")||{}).value||"";
-      const n = num(s.pts) + boost; if(num(c.attributes.mpCur) < n){ toastMsg(`Not enough Magic Points (${num(c.attributes.mpCur)} left).`); return; }
+      const pk = $("#spPts"); if(pk) App.spellPts = pk.value;
+      const n = (pk ? num(pk.value) : num(s.pts)) + boost; if(num(c.attributes.mpCur) < n){ toastMsg(`Not enough Magic Points (${num(c.attributes.mpCur)} left).`); return; }
       c.attributes.mpCur = num(c.attributes.mpCur) - n; toastMsg(`Spent ${n} MP · ${c.attributes.mpCur} left`);
     } else { const k = c.cults[sel.ci], r = rpInfo(App.lib[libKeyFor(s.name,"rune")]||{}, s);
       let n = Math.max(r.base, num($("#spRP").value)); if(r.mode==="fixed") n = r.base; if(r.mode==="range") n = Math.min(r.hi, Math.max(r.lo, n)); App.spellRP = String(n);
@@ -1827,6 +1832,8 @@ document.addEventListener("input", e=>{
     return; }
   if(el.dataset.lib){ const [k, f] = [el.dataset.lib.slice(0, el.dataset.lib.lastIndexOf(".")), el.dataset.lib.slice(el.dataset.lib.lastIndexOf(".")+1)];
     libSet(k, f, el.value); return; }
+  if(el.id==="spBoost"){ const b = $("[data-act=spendSpell]"); if(b && b.dataset.base!==undefined) b.textContent = `Spend ${num(b.dataset.base)+num(el.value)} MP`; return; }
+  if(el.id==="spPts"){ App.spellPts = el.value; if($("#spMod")) App.spellMod = $("#spMod").value; if($("#spBoost")) App.spellBoost = $("#spBoost").value; refreshSheet(); return; }
   if(el.dataset.camp!==undefined){ let v = el.value;
     if(el.dataset.dt!==undefined){ const d = new Date(v); v = v && !isNaN(d) ? d.toISOString() : ""; }
     setP(App.camp, el.dataset.camp, v); campTouched();
