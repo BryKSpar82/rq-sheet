@@ -175,7 +175,8 @@
       "dmg": "1D8+1",
       "sr": 6,
       "hp": 12,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Broadsword"
     },
     {
       "name": "Shortsword (Left Hand)",
@@ -183,7 +184,8 @@
       "dmg": "1D6+1",
       "sr": "7",
       "hp": 12,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Shortsword"
     },
     {
       "name": "Javelin (1H)",
@@ -191,7 +193,8 @@
       "dmg": "1D6",
       "sr": 6,
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Javelin (Thrown)",
@@ -201,14 +204,16 @@
       "hp": 8,
       "enc": 0,
       "dbMode": "half",
-      "range": "20 m"
+      "range": "20 m",
+      "skillRef": "Javelin"
     },
     {
       "name": "Dagger",
       "skill": 30,
       "dmg": "1D4+2",
       "sr": "8",
-      "hp": 6
+      "hp": 6,
+      "skillRef": "Dagger"
     },
     {
       "name": "Composite Bow",
@@ -218,7 +223,8 @@
       "hp": 7,
       "dbMode": "none",
       "enc": 2,
-      "range": "100"
+      "range": "100",
+      "skillRef": "Composite Bow"
     },
     {
       "name": "Medium Shield",
@@ -226,7 +232,8 @@
       "dmg": "1D4",
       "sr": "7",
       "hp": 12,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Grapple",
@@ -234,14 +241,16 @@
       "dmg": "Special",
       "sr": "8",
       "hp": 0,
-      "dbMode": "none"
+      "dbMode": "none",
+      "skillRef": "Grapple"
     },
     {
       "name": "Spirit Combat",
       "skill": 35,
       "dmg": "1D6",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

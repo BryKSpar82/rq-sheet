@@ -160,7 +160,8 @@
       "dmg": "1D8+2",
       "sr": "7",
       "hp": 8,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "1H Axe"
     },
     {
       "name": "Broadsword",
@@ -168,14 +169,16 @@
       "dmg": "1D8+1",
       "sr": "6",
       "hp": 12,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Broadsword"
     },
     {
       "name": "Dagger",
       "skill": 40,
       "dmg": "1D4+2",
       "sr": "8",
-      "hp": 6
+      "hp": 6,
+      "skillRef": "Dagger"
     },
     {
       "name": "Medium Shield",
@@ -183,7 +186,8 @@
       "dmg": "1D4",
       "sr": "7",
       "hp": 12,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Javelin (held)",
@@ -191,7 +195,8 @@
       "dmg": "1D6",
       "sr": 6,
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Javelin (thrown)",
@@ -200,7 +205,8 @@
       "sr": "1/MR",
       "hp": 8,
       "dbMode": "half",
-      "range": "20m"
+      "range": "20m",
+      "skillRef": "Javelin"
     },
     {
       "name": "Sling",
@@ -210,7 +216,8 @@
       "hp": 0,
       "enc": 1,
       "range": "80m",
-      "dbMode": "half"
+      "dbMode": "half",
+      "skillRef": "Sling"
     },
     {
       "name": "Spirit Combat",
@@ -218,7 +225,8 @@
       "dmg": "1D6",
       "sr": "12",
       "hp": 0,
-      "dbMode": "full"
+      "dbMode": "full",
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

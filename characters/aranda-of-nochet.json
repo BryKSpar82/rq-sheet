@@ -150,7 +150,8 @@
       "dmg": "1D8+2",
       "sr": 6,
       "hp": 8,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "1H Axe"
     },
     {
       "name": "Battle Axe (2H)",
@@ -158,7 +159,8 @@
       "dmg": "1D8+2",
       "sr": 6,
       "hp": 8,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "2H Axe"
     },
     {
       "name": "Medium Shield",
@@ -166,7 +168,8 @@
       "dmg": "1D4",
       "sr": 6,
       "hp": 12,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Self Bow",
@@ -175,7 +178,8 @@
       "sr": "S/MR",
       "hp": 5,
       "dbMode": "none",
-      "enc": 2
+      "enc": 2,
+      "skillRef": "Self Bow"
     },
     {
       "name": "Throwing Axe",
@@ -184,7 +188,8 @@
       "sr": "S/MR",
       "hp": 6,
       "dbMode": "half",
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Axe, Throwing"
     },
     {
       "name": "Short Spear",
@@ -192,14 +197,16 @@
       "dmg": "1D6+1",
       "sr": "5",
       "hp": 10,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Spirit Combat",
       "skill": 40,
       "dmg": "1D6+1",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

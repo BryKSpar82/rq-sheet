@@ -161,7 +161,8 @@
       "sr": "5",
       "hp": 12,
       "addDB": true,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Broadsword"
     },
     {
       "name": "Battle Axe",
@@ -170,7 +171,8 @@
       "sr": 6,
       "hp": 8,
       "addDB": true,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "1H Axe"
     },
     {
       "name": "Medium Shield",
@@ -179,7 +181,8 @@
       "sr": "6",
       "hp": 12,
       "addDB": true,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Sling",
@@ -189,7 +192,8 @@
       "hp": 0,
       "addDB": true,
       "enc": 1,
-      "range": "5m-80m"
+      "range": "5m-80m",
+      "skillRef": "Sling"
     },
     {
       "name": "Thrown Axe",
@@ -199,7 +203,8 @@
       "hp": 6,
       "addDB": true,
       "enc": 1,
-      "range": "20m"
+      "range": "20m",
+      "skillRef": "Axe, Throwing"
     },
     {
       "name": "Spirit Combat",
@@ -208,7 +213,8 @@
       "sr": "12",
       "hp": 0,
       "addDB": true,
-      "dbMode": "none"
+      "dbMode": "none",
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

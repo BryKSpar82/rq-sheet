@@ -156,7 +156,8 @@
       "dmg": "1D10+1",
       "sr": "4",
       "hp": 10,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "1H Spear (Lance)"
     },
     {
       "name": "Lance (mounted charge)",
@@ -164,7 +165,8 @@
       "dmg": "1D10+1+4D6",
       "sr": "4",
       "hp": 10,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "1H Spear (Lance)"
     },
     {
       "name": "Dagger-axe (2H)",
@@ -172,7 +174,8 @@
       "dmg": "3D6",
       "sr": "5",
       "hp": 10,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "2H Axe"
     },
     {
       "name": "Dagger",
@@ -180,7 +183,8 @@
       "dmg": "1D4+2",
       "sr": "8",
       "hp": 6,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Dagger"
     },
     {
       "name": "Pole Lasso",
@@ -188,7 +192,8 @@
       "dmg": "Grapples",
       "sr": "1/MR",
       "hp": 4,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Pole Lasso"
     },
     {
       "name": "Spirit Combat",
@@ -196,7 +201,8 @@
       "dmg": "1D6+3",
       "sr": "12",
       "hp": 0,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

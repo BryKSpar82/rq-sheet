@@ -161,7 +161,8 @@
       "dmg": "1D8+1",
       "sr": "7",
       "hp": 12,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Broadsword"
     },
     {
       "name": "Lance (mounted)",
@@ -169,7 +170,8 @@
       "dmg": "1D10+1+3D6",
       "sr": "5",
       "hp": 10,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "1H Spear (Lance)"
     },
     {
       "name": "Battle Axe",
@@ -177,7 +179,8 @@
       "dmg": "1D8+2",
       "sr": "8",
       "hp": 8,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "1H Axe"
     },
     {
       "name": "Medium Shield",
@@ -185,7 +188,8 @@
       "dmg": "1D4",
       "sr": "8",
       "hp": 12,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Composite Bow",
@@ -193,7 +197,8 @@
       "dmg": "1D8+1",
       "sr": "S/MR",
       "hp": 7,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Composite Bow"
     },
     {
       "name": "Spirit Combat",
@@ -201,7 +206,8 @@
       "dmg": "1D6+3",
       "sr": "12",
       "hp": 0,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

@@ -150,7 +150,8 @@
       "dmg": "1D6+2",
       "sr": "7",
       "hp": 6,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Mace"
     },
     {
       "name": "Small Shield",
@@ -158,7 +159,8 @@
       "dmg": "1D3",
       "sr": "7",
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Small Shield"
     },
     {
       "name": "Lance",
@@ -166,21 +168,24 @@
       "dmg": "1D10+1",
       "sr": "4",
       "hp": 10,
-      "enc": 3
+      "enc": 3,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Dagger",
       "skill": 40,
       "dmg": "1D4+2",
       "sr": "8",
-      "hp": 6
+      "hp": 6,
+      "skillRef": "Dagger"
     },
     {
       "name": "Spirit Combat",
       "skill": 55,
       "dmg": "1D6+3",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

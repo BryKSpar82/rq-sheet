@@ -594,6 +594,7 @@ function normalize(c){
   for(const g of c.gear) g.cat ||= "everyday";
   c.bg ||= {}; c.bg.history ||= {}; c.bg.family ||= {}; c.bg.holdings ||= {};
   for(const k of ["aunts","siblings","children"]) c.bg.family[k] ||= [];
+  syncWeaponSkills(c);
   for(const m of c.companions){ m.characteristics ||= {}; m.attributes ||= {}; m.attacks ||= []; m.hitLocations ||= []; m.otherDamage ||= 0; m.notes ??= ""; m.skills ||= []; m.passions ||= []; m.spiritMagic ||= [];
     if(m.spiritMagic.length && m.attributes.mpCur===undefined && m.attributes.mp!==undefined) m.attributes.mpCur = num(m.attributes.mp); }
   return c;
@@ -691,6 +692,17 @@ function halfDB(db){
   return n === 1 ? `${sign}${half}` : `${sign}${(n-1)/2}D${d}+${half}`;
 }
 const isSpiritCombat = w => /spirit combat/i.test(w.name||"");
+/* Weapon ↔ skill link: weapon.skillRef names a skill (e.g. Battle Axe → "1H Axe"); the weapon's % then comes from that
+   skill, and the attack row shows the skill's experience box. Unlinked weapons keep their own %. */
+function findSkillRef(c, ref){ const r = String(ref||"").trim().toLowerCase(); if(!r) return null;
+  for(let gi=0; gi<c.skills.length; gi++){ const i = c.skills[gi].list.findIndex(k=>String(k.name||"").trim().toLowerCase()===r); if(i>=0) return {gi, i, k:c.skills[gi].list[i]}; }
+  return null; }
+function syncWeaponSkills(c){ if(!c || !c.weapons) return; for(const w of c.weapons){ const f = w.skillRef && findSkillRef(c, w.skillRef); if(f) w.skill = num(f.k.value); } }
+function skillOptions(c, ref){ const r = String(ref||"").trim().toLowerCase(); let found = false;
+  const groups = c.skills.map(g=>`<optgroup label="${esc(g.cat)}">${g.list.map(k=>{ const on = String(k.name).trim().toLowerCase()===r; if(on) found = true;
+    return `<option value="${esc(k.name)}" ${on?"selected":""}>${esc(k.name)} (${esc(k.value)}%)</option>`; }).join("")}</optgroup>`);
+  const order = [...groups.filter((_,gi)=>/^manip/i.test(c.skills[gi].cat)), ...groups.filter((_,gi)=>!/^manip/i.test(c.skills[gi].cat))].join("");
+  return (r && !found ? `<option value="${esc(ref)}" selected>${esc(ref)} (skill not found)</option>` : "") + order; }
 function weaponExpr(w){ if(isSpiritCombat(w)) return String(App.char.attributes.scd||w.dmg||"");
   const mode = dbModeOf(w), db = App.char.attributes.db;
   return mode==="none" ? w.dmg : withDB(w.dmg, mode==="half" ? halfDB(db) : db, true); }
@@ -929,17 +941,19 @@ function tabCombat(c){
   c.weapons.forEach((w,i)=>{
     if(E()){
       s += `<div class="wed"><div class="full">${inp(`weapons.${i}.name`)}${delBtn("weapons",i)}</div>
-        <div><label>Skill %</label>${inp(`weapons.${i}.skill`,{num:1})}</div><div><label>Damage</label>${isSpiritCombat(w)?`<div class="fixedpts" style="font-size:16px">${esc(c.attributes.scd||"—")} <small>(Spirit combat damage: change it on the Character tab)</small></div>`:inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
+        ${(()=>{ const f = findSkillRef(c, w.skillRef); return `<div class="full"><label>Uses skill</label><select data-path="weapons.${i}.skillRef" data-rr2><option value="">— its own % (not linked to a skill) —</option>${skillOptions(c, w.skillRef)}</select></div>
+        <div><label>Skill %</label>${f?`<div class="fixedpts" style="font-size:16px">${esc(f.k.value)}% <small>(from the skill)</small></div>`:inp(`weapons.${i}.skill`,{num:1})}</div>`; })()}<div><label>Damage</label>${isSpiritCombat(w)?`<div class="fixedpts" style="font-size:16px">${esc(c.attributes.scd||"—")} <small>(Spirit combat damage: change it on the Character tab)</small></div>`:inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
         <div><label>HP</label>${inp(`weapons.${i}.hp`,{num:1})}</div><div><label>ENC</label>${inp(`weapons.${i}.enc`,{num:1,dec:1})}</div><div><label>Range</label>${inp(`weapons.${i}.range`,{ph:"missile"})}</div>
         <div class="db" style="grid-column:1/-1"><label style="margin:0">Damage bonus</label><select data-path="weapons.${i}.dbMode" data-rr2>${[["full","Full (melee)"],["half","Half (thrown, sling)"],["none","None (bow, crossbow)"]].map(([v,l])=>`<option value="${v}" ${dbModeOf(w)===v?"selected":""}>${l}</option>`).join("")}</select></div></div>`;
     } else {
       const ex = weaponExpr(w);
-      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
+      const lk = findSkillRef(c, w.skillRef);
+      s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
         ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${a.pen?`${a.v}%<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
-  s += addBtn("weapons","Add weapon") + `<p class="hint">Tap the % to attack, the die to roll damage. Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
+  s += addBtn("weapons","Add weapon") + `<p class="hint">Tick the box for an experience check (it ticks the weapon's skill too). Tap the % to attack, the die to roll damage. Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
   return s;
 }
 
@@ -1434,6 +1448,7 @@ function campConfirm(el, label){ if(el.dataset.armed) return true; el.dataset.ar
 
 /* ============ main render ============ */
 function render(){
+  if(App.char) syncWeaponSkills(App.char);
   document.body.classList.toggle("noTabs", App.view==="home" || App.view==="party" || App.view==="bg" || App.view==="lib" || !App.char);
   const showComp = !!(App.char && (App.char.companions.length || App.edit));
   $("#tabComp").style.display = showComp ? "" : "none";
@@ -1856,6 +1871,7 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{ if(e.target.tagName==="SELECT" && e.target.dataset.lib){ const t=e.target, k=t.dataset.lib.slice(0,t.dataset.lib.lastIndexOf(".")), f=t.dataset.lib.slice(t.dataset.lib.lastIndexOf(".")+1); libSet(k, f, t.value); if(App.view==="lib") render(); } });
 document.addEventListener("change", e=>{ if(e.target.dataset && e.target.dataset.rr!==undefined && App.view==="bg"){ const y=window.scrollY; render(); window.scrollTo(0,y); } });
+document.addEventListener("change", e=>{ if(e.target.dataset && e.target.dataset.rr2!==undefined){ const y=window.scrollY; render(); window.scrollTo(0,y); } });
 document.addEventListener("toggle", e=>{ const d = e.target; if(d.dataset && d.dataset.ls) LS.set(d.dataset.ls, d.open); }, true);
 document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id==="exprIn") ACTS.exprRoll(); if(e.target.id==="pctIn") ACTS.pctRoll(); if(e.target.id==="ncName") ACTS.createChar(); if(e.target.id==="typeIn") document.querySelector('[data-act=learnTyped]')?.click(); } });
 

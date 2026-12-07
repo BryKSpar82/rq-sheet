@@ -165,14 +165,16 @@
       "dmg": "1D8+1",
       "sr": 6,
       "hp": 12,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Sword (Kopis)"
     },
     {
       "name": "Dagger",
       "skill": 30,
       "dmg": "1D4+2",
       "sr": 6,
-      "hp": 6
+      "hp": 6,
+      "skillRef": "Dagger"
     },
     {
       "name": "Javelin (Held)",
@@ -180,7 +182,8 @@
       "dmg": "1D6",
       "sr": 6,
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Javelin (Thrown)",
@@ -189,7 +192,8 @@
       "sr": "1/MR",
       "hp": 8,
       "dbMode": "half",
-      "range": "20"
+      "range": "20",
+      "skillRef": "Javelin"
     },
     {
       "name": "Medium Shield",
@@ -197,14 +201,16 @@
       "dmg": "1D4",
       "sr": "7",
       "hp": 12,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Spirit Combat",
       "skill": 55,
       "dmg": "1D6+1",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

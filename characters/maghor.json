@@ -165,7 +165,8 @@
       "dmg": "1D10+1",
       "sr": "1",
       "hp": 10,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Lance"
     },
     {
       "name": "Composite Bow",
@@ -173,7 +174,8 @@
       "dmg": "1D8+1",
       "sr": "1",
       "hp": 7,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Composite Bow"
     },
     {
       "name": "Broadsword",
@@ -181,7 +183,8 @@
       "dmg": "1D8+1",
       "sr": "3",
       "hp": 12,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Broadsword"
     },
     {
       "name": "Medium Shield",
@@ -189,7 +192,8 @@
       "dmg": "1D6",
       "sr": "4",
       "hp": 12,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Hoof",
@@ -197,7 +201,8 @@
       "dmg": "1D8",
       "sr": "5",
       "hp": 0,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Hoof"
     },
     {
       "name": "Spirit Combat",

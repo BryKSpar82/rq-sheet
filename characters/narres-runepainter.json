@@ -155,7 +155,8 @@
       "dmg": "1D6+1",
       "sr": "4",
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Rapier"
     },
     {
       "name": "Thrown Axe",
@@ -164,7 +165,8 @@
       "sr": "S/MR",
       "hp": 6,
       "enc": 1,
-      "dbMode": "half"
+      "dbMode": "half",
+      "skillRef": "Axe, Throwing"
     },
     {
       "name": "Small Shield",
@@ -172,14 +174,16 @@
       "dmg": "1D3",
       "sr": "5",
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Small Shield"
     },
     {
       "name": "Spirit Combat",
       "skill": 45,
       "dmg": "1D6",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

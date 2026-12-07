@@ -147,7 +147,8 @@
       "hp": 8,
       "enc": 2,
       "range": "100",
-      "dbMode": "none"
+      "dbMode": "none",
+      "skillRef": "Composite Bow"
     },
     {
       "name": "Battle Axe",
@@ -155,14 +156,16 @@
       "dmg": "1D8+2",
       "sr": 6,
       "hp": 8,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "1H Axe"
     },
     {
       "name": "Dagger",
       "skill": 35,
       "dmg": "1D4+2",
       "sr": "7",
-      "hp": 6
+      "hp": 6,
+      "skillRef": "Dagger"
     },
     {
       "name": "Medium Shield",
@@ -170,7 +173,8 @@
       "dmg": "1D4",
       "sr": 6,
       "hp": 12,
-      "enc": 2
+      "enc": 2,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Broadsword",
@@ -178,7 +182,8 @@
       "dmg": "1D8+1",
       "sr": "5",
       "hp": 12,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "Broadsword"
     },
     {
       "name": "Javelin, Held",
@@ -186,21 +191,24 @@
       "dmg": "1D6",
       "sr": "5",
       "hp": 8,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Javelin, Thrown",
       "skill": 30,
       "dmg": "1D10",
       "sr": "1/MR",
-      "hp": 8
+      "hp": 8,
+      "skillRef": "Javelin"
     },
     {
       "name": "Spirit Combat",
       "skill": 35,
       "dmg": "1D6",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

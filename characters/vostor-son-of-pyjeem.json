@@ -166,7 +166,8 @@
       "sr": "6",
       "hp": 12,
       "addDB": true,
-      "enc": 1
+      "enc": 1,
+      "skillRef": "1H Sword (Kopis)"
     },
     {
       "name": "Large Shield (Wood)",
@@ -175,7 +176,8 @@
       "sr": "7",
       "hp": 16,
       "addDB": true,
-      "enc": 3
+      "enc": 3,
+      "skillRef": "Large Shield"
     },
     {
       "name": "Dagger",
@@ -184,7 +186,8 @@
       "sr": "8",
       "hp": 6,
       "addDB": true,
-      "enc": 0
+      "enc": 0,
+      "skillRef": "Dagger"
     },
     {
       "name": "Medium Shield",
@@ -193,7 +196,8 @@
       "sr": "7",
       "hp": 12,
       "addDB": true,
-      "enc": 0
+      "enc": 0,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Javelin (held)",
@@ -202,7 +206,8 @@
       "sr": "6",
       "hp": 10,
       "addDB": true,
-      "enc": 0
+      "enc": 0,
+      "skillRef": "1H Spear"
     },
     {
       "name": "Javelin (thrown)",
@@ -211,7 +216,8 @@
       "sr": "1/MR",
       "hp": 8,
       "addDB": false,
-      "enc": 0
+      "enc": 0,
+      "skillRef": "Javelin"
     },
     {
       "name": "Composite Bow",
@@ -220,7 +226,8 @@
       "sr": "S/MR",
       "hp": 7,
       "addDB": false,
-      "enc": 0
+      "enc": 0,
+      "skillRef": "Composite Bow"
     },
     {
       "name": "Spirit Combat",
@@ -229,7 +236,8 @@
       "sr": "12",
       "hp": 0,
       "addDB": false,
-      "enc": 0
+      "enc": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

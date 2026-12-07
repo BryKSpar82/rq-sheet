@@ -169,7 +169,8 @@
       "skill": 35,
       "dmg": "1D4+2",
       "sr": "7",
-      "hp": 6
+      "hp": 6,
+      "skillRef": "Dagger"
     },
     {
       "name": "Sling",
@@ -178,7 +179,8 @@
       "sr": "S/MR",
       "hp": 0,
       "enc": 1,
-      "dbMode": "half"
+      "dbMode": "half",
+      "skillRef": "Sling"
     },
     {
       "name": "Grapple",
@@ -186,14 +188,16 @@
       "dmg": "Special",
       "sr": "7",
       "hp": 0,
-      "dbMode": "none"
+      "dbMode": "none",
+      "skillRef": "Grapple"
     },
     {
       "name": "Spirit Combat",
       "skill": 45,
       "dmg": "",
       "sr": "12",
-      "hp": 0
+      "hp": 0,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

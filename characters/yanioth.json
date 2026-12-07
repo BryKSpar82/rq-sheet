@@ -166,7 +166,8 @@
       "dmg": "1D4+2",
       "sr": "7",
       "hp": 6,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Dagger"
     },
     {
       "name": "Battle Axe",
@@ -174,7 +175,8 @@
       "dmg": "1D8+2",
       "sr": "6",
       "hp": 8,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "1H Axe"
     },
     {
       "name": "Medium Shield",
@@ -182,7 +184,8 @@
       "dmg": "1D4",
       "sr": "7",
       "hp": 12,
-      "addDB": true
+      "addDB": true,
+      "skillRef": "Medium Shield"
     },
     {
       "name": "Composite Bow",
@@ -190,7 +193,8 @@
       "dmg": "1D8+1",
       "sr": "S/MR",
       "hp": 7,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Composite Bow"
     },
     {
       "name": "Spirit Combat",
@@ -198,7 +202,8 @@
       "dmg": "1D6+1",
       "sr": "12",
       "hp": 0,
-      "addDB": false
+      "addDB": false,
+      "skillRef": "Spirit Combat"
     }
   ],
   "skills": [

@@ -32,7 +32,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `runeChecks{<rune name>: true}` (experience checks on runes), `passions[{name,value,check}]`,
 `hitLocations[{key,name,range,ap,hp,dmg}]`: keys `rleg lleg abd chest rarm larm head` (human); `rhl lhl hq fq rfl lfl head` (four-legged); centaur = four-legged keys + chest/arms/head. Unknown keys still work in the list but have no spot on the body diagram.
 `armor[{name,ap,enc,covers[location names],notes}]`,
-`weapons[{name,skill,dmg,sr,hp,enc,range,dbMode}]`,
+`weapons[{name,skill,skillRef?,dmg,sr,hp,enc,range,dbMode}]` (`skillRef` = name of the skill the weapon uses, e.g. Battle Axe → "1H Axe", held javelin → "1H Spear"; when set, `skill` is copied from that skill on every render and the attack row shows the skill's experience box),
 `skills[{cat,mod,list[{name,value,check,noCheck?}]}]`,
 `spiritMagic[{name,pts,notes}]`, `cults[{name,rank,rp,rpCur,spells[{name,pts,rune}],notes}]`,
 `sorcery{runes,techniques,spells[{name,pct,pts,intensity}],notes}`,
