@@ -216,8 +216,8 @@
           "check": false
         },
         {
-          "name": "Ride (Horse)",
-          "value": 40,
+          "name": "Ride (High Llama)",
+          "value": 65,
           "check": false
         }
       ]
@@ -253,7 +253,7 @@
         },
         {
           "name": "Speak Tradetalk",
-          "value": 20,
+          "value": 25,
           "check": false
         }
       ]
@@ -392,7 +392,7 @@
         },
         {
           "name": "Track",
-          "value": 10,
+          "value": 20,
           "check": false
         }
       ]
@@ -571,7 +571,8 @@
         "sr": 4,
         "mp": 13,
         "db": "+1D4",
-        "heal": 2
+        "heal": 2,
+        "mpCur": 13
       },
       "otherDamage": 0,
       "attacks": [
@@ -720,7 +721,29 @@
           "dmg": 0
         }
       ],
-      "notes": "Armor: fur (AP 1).\nSpirit magic: Countermagic 2, Heal 2, Mobility 1, Spirit Screen 2.\nHe's a coward and Vishi says he's of little value. Play up his antics!"
+      "notes": "Armor: fur (AP 1).\nHe's a coward and Vishi says he's of little value. Play up his antics!",
+      "spiritMagic": [
+        {
+          "name": "Countermagic",
+          "pts": 2,
+          "notes": ""
+        },
+        {
+          "name": "Heal",
+          "pts": 2,
+          "notes": ""
+        },
+        {
+          "name": "Mobility",
+          "pts": 1,
+          "notes": ""
+        },
+        {
+          "name": "Spirit Screen",
+          "pts": 2,
+          "notes": ""
+        }
+      ]
     },
     {
       "name": "High Llama",
@@ -733,7 +756,7 @@
         "POW": 13
       },
       "attributes": {
-        "hp": 22,
+        "hp": 23,
         "move": 12,
         "sr": 3,
         "mp": "",
@@ -746,21 +769,21 @@
           "name": "Bite",
           "skill": 35,
           "dmg": "1D8",
-          "sr": "8",
+          "sr": "7",
           "addDB": false
         },
         {
           "name": "Kick",
           "skill": 50,
           "dmg": "1D8",
-          "sr": "8",
+          "sr": "7",
           "addDB": true
         },
         {
           "name": "Rear and Plunge",
           "skill": 35,
           "dmg": "2D8",
-          "sr": "8",
+          "sr": "7",
           "addDB": true
         }
       ],
