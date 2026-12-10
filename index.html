@@ -143,6 +143,15 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .fold{margin-bottom:10px}
 .fold summary{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);padding:8px 2px;cursor:pointer}
 .fold summary small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.insp{color:var(--good);font-size:12px;margin-left:2px}
+.ieff{padding:8px 10px;border-radius:8px;margin:6px 0;font-size:14px;line-height:1.4;background:var(--panel2);border-left:3px solid var(--line)}
+.ieff.good{border-left-color:var(--good)} .ieff.warn{border-left-color:var(--warn)} .ieff.bad{border-left-color:var(--bad)}
+.ieff .btn{margin-left:6px;vertical-align:middle}
+.ieff small{color:var(--muted)}
+.rst{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;padding:1px 5px;border-radius:4px;vertical-align:middle}
+.rst.shaken{background:var(--warn);color:#1b140b} .rst.turmoil{background:var(--bad);color:#fff}
+.pside em{display:block;font:600 10px var(--sans);font-style:normal;text-transform:uppercase;color:var(--warn)}
+.pside.turm{opacity:.45} .pside.turm em{color:var(--bad)}
 .trk{padding:4px 0}
 .trkhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .trkhead .nm{flex:1;font:600 16px var(--serif)}
@@ -604,6 +613,8 @@ function normalize(c){
   if(!c.hitLocations || !c.hitLocations.length) c.hitLocations = b.hitLocations;
   c.sorcery ||= {runes:"", techniques:"", spells:[], notes:""}; c.sorcery.spells ||= [];
   if(!Array.isArray(c.trackers)) c.trackers = [];
+  if(!c.runeState || typeof c.runeState!=="object") c.runeState = {};
+  if(!Array.isArray(c.inspired)) c.inspired = [];
   c.armor ||= []; for(const a of c.armor) a.covers ||= [];
   for(const g of c.gear) g.cat ||= "everyday";
   c.bg ||= {}; c.bg.history ||= {}; c.bg.family ||= {}; c.bg.holdings ||= {};
@@ -663,6 +674,7 @@ function rollPct(label, target){
   App.log.length = Math.min(App.log.length, 20);
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
     <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000);
+  return {r, tier, t, text};
 }
 function rollExpr(expr){
   const clean = String(expr).replace(/\s+/g,"").toUpperCase();
@@ -731,25 +743,36 @@ const encOf = c => {
 function encPen(c){ const e = encOf(c), over = Math.max(0, Math.ceil(e.total - e.max));
   return {e, over, dodge: Math.floor(Math.min(e.total, e.max)) + 5*over, skill: 5*over, mov: over}; }
 const PEN_CATS = ["Agility","Manipulation","Stealth"];
+/* ---- Rune inspiration (RQG): a rune roll that boosts one ability for the scene. Results saved on the character:
+   c.inspired [{name, kind:"skill"|"passion", bonus, rune}] until "End scene";
+   c.runeState {<rune>: {state:"shaken"}} = failure, −20% on that rune until a day of meditation;
+   c.runeState {<rune>: {state:"turmoil"}} = fumble, rune can't be used (incl. its Rune magic) until the GM ends it. */
+const inspBonus = (c, name) => { const n = String(name||"").trim().toLowerCase(); return (c.inspired||[]).filter(x=>String(x.name).trim().toLowerCase()===n).reduce((t,x)=>t+num(x.bonus),0); };
+const runeSt = (c, k) => ((c.runeState||{})[k]||{}).state || "";
+const runeEff = (c, k, v) => runeSt(c,k)==="shaken" ? Math.max(0, num(v)-20) : num(v);
+function runeGroupOf(c, k){ for(const g of ["elemental","power","form"]) if(c.runes[g] && k in c.runes[g]) return g; return null; }
+function oppositeOf(k){ for(const [a,b] of [...POWER_PAIRS, ...FORM_PAIRS]){ if(a===k) return b; if(b===k) return a; } return null; }
 function adjSkill(c, cat, name, value){
-  const p = encPen(c), v = num(value);
-  if(/^dodge\b/i.test(name)) return {v: Math.max(0, v - p.dodge), pen: p.dodge};
-  if(PEN_CATS.includes(cat) && p.skill) return {v: Math.max(0, v - p.skill), pen: p.skill};
-  return {v, pen: 0};
+  const p = encPen(c), v = num(value), bon = inspBonus(c, name);
+  if(/^dodge\b/i.test(name)) return {v: Math.max(0, v - p.dodge) + bon, pen: p.dodge, bon};
+  if(PEN_CATS.includes(cat) && p.skill) return {v: Math.max(0, v - p.skill) + bon, pen: p.skill, bon};
+  return {v: v + bon, pen: 0, bon};
 }
-function adjWeapon(c, w){ const p = encPen(c);
-  if(/spirit combat/i.test(w.name) || !p.skill) return {v: num(w.skill), pen: 0};
-  return {v: Math.max(0, num(w.skill) - p.skill), pen: p.skill}; }
-const penVal = (a, orig) => a.pen ? `${a.v}<small>%</small><s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
-const penLabel = (name, a) => a.pen ? `${name} (−${a.pen}% ENC)` : name;
+function adjWeapon(c, w){ const p = encPen(c), bon = inspBonus(c, w.skillRef || w.name);
+  if(/spirit combat/i.test(w.name) || !p.skill) return {v: num(w.skill) + bon, pen: 0, bon};
+  return {v: Math.max(0, num(w.skill) - p.skill) + bon, pen: p.skill, bon}; }
+const penVal = (a, orig) => (a.pen || a.bon) ? `${a.v}<small>%</small>${a.bon?'<span class="insp">✦</span>':""}<s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
+const penLabel = (name, a) => name + (a.pen ? ` (−${a.pen}% ENC)` : "") + (a.bon ? ` (+${a.bon}% inspired)` : "");
 const armorAP = c => c.hitLocations.map(l=>c.armor.filter(a=>a.covers.includes(l.name)).reduce((t,a)=>t+num(a.ap),0));
 const holder = base => base ? getP(App.char, base) : App.char;
 /* Rune for a spell. Several runes ("Fire/Sky", "Fire, Beast", "Fire or Beast") → the highest one; Sky counts as Fire */
 function findRune(name){
   if(!name) return null; let best = null;
   for(const part of String(name).split(/\s*(?:\/|,|\bor\b|&|\+)\s*/i)){ const n = part.trim().toLowerCase(); if(!n) continue;
-    for(const g of ["elemental","power","form"]) for(const [k,v] of Object.entries(App.char.runes[g]||{}))
-      if((k.toLowerCase()===n || (n==="sky"&&k==="Fire")) && (!best || num(v) > num(best.value))) best = {name:k, value:v}; }
+    for(const g of ["elemental","power","form"]) for(const [k,v0] of Object.entries(App.char.runes[g]||{})){
+      if(runeSt(App.char,k)==="turmoil") continue;                  // a rune in turmoil can't be used, Rune magic included
+      const v = runeEff(App.char, k, v0);                            // shaken: −20%
+      if((k.toLowerCase()===n || (n==="sky"&&k==="Fire")) && (!best || num(v) > num(best.value))) best = {name:k, value:v}; } }
   return best;
 }
 
@@ -920,11 +943,12 @@ function tabChar(c){
   s += `<div class="card"><h2>Attributes</h2><div class="derived">${DV.map(([k,l])=>`<div class="dv"><span>${l}</span>${E()?inp("attributes."+k,{num:!["db","scd"].includes(k)}):(k==="move"&&encPen(c).mov?`<b>${Math.max(0,num(c.attributes.move)-encPen(c).mov)}</b><s class="was">${esc(c.attributes.move)}</s>`:`<b>${esc(c.attributes[k])}</b>`)}</div>`).join("")}</div>
     ${E()?`<button class="btn full" style="margin-top:10px" data-act="recalc">Recalculate from characteristics</button><p class="hint">Fills HP, Magic Points, damage bonus, spirit damage, healing rate, strike ranks and hit-location HP. Double-check against the rulebook.</p>`:""}</div>`;
 
+  if(!E()) s += inspirationCard(c);
   s += `<div class="card"><h2>Elemental Runes</h2>`;
   for(const [k,col,ab] of ELEMENTS){
-    const v = num(c.runes.elemental[k]); const label = k==="Fire"?"Fire / Sky":k;
+    const v = num(c.runes.elemental[k]); const label = k==="Fire"?"Fire / Sky":k, st = runeSt(c,k), ev = runeEff(c,k,v);
     s += E() ? `<div class="row ed"><span class="glyph" style="background:${col}">${ab}</span><span class="nm">${label}</span>${inp("runes.elemental."+k,{num:1,cls:"n"})}</div>`
-      : `<div class="row roll" ${rollAttrs(label,v)}>${chk("runeChecks."+k)}<span class="glyph" style="background:${col};opacity:${v?1:.35}">${ab}</span><span class="nm">${label}<div class="bar"><i style="width:${Math.min(v,100)}%;background:${col}"></i></div></span><span class="vl">${v}<small>%</small></span></div>`;
+      : `<div class="row ${st==="turmoil"?"dim":"roll"}" ${st==="turmoil"?"":rollAttrs(st?`${label} (shaken −20%)`:label, ev)}>${chk("runeChecks."+k)}<span class="glyph" style="background:${col};opacity:${v?1:.35}">${ab}</span><span class="nm">${label}${st?` <span class="rst ${st}">${st==="turmoil"?"turmoil":"shaken −20%"}</span>`:""}<div class="bar"><i style="width:${Math.min(v,100)}%;background:${col}"></i></div></span><span class="vl">${st==="shaken"?`<span style="color:var(--warn)">${ev}</span><small>%</small><s class="was">${v}</s>`:`${v}<small>%</small>`}</span></div>`;
   }
   s += `</div>`;
 
@@ -933,7 +957,7 @@ function tabChar(c){
     for(const [a,b] of list){
       const va=num(c.runes[group][a]), vb=num(c.runes[group][b]);
       o += E() ? `<div class="pair ed"><label>${a}</label><input type="number" inputmode="numeric" data-path="runes.${group}.${a}" data-num data-pair="runes.${group}.${b}" value="${va}"><input type="number" inputmode="numeric" data-path="runes.${group}.${b}" data-num data-pair="runes.${group}.${a}" value="${vb}"><label style="text-align:right">${b}</label></div>`
-        : `<div><div class="pair"><span class="pchk">${chk("runeChecks."+a)}</span><button class="pside ${va>vb?'hi':''}" ${rollAttrs(a,va)}><span>${a}</span><b>${va}%</b></button><div class="pmid"></div><button class="pside r ${vb>va?'hi':''}" ${rollAttrs(b,vb)}><span>${b}</span><b>${vb}%</b></button><span class="pchk r">${chk("runeChecks."+b)}</span></div>
+        : `<div><div class="pair"><span class="pchk">${chk("runeChecks."+a)}</span>${pside(c,a,va,va>vb,"")}<div class="pmid"></div>${pside(c,b,vb,vb>va,"r")}<span class="pchk r">${chk("runeChecks."+b)}</span></div>
            <div class="psplit" style="margin:-6px 6px 10px"><i style="width:${va+vb?va/(va+vb)*100:50}%"></i><u></u></div></div>`;
     }
     return o + `</div>`;
@@ -944,12 +968,28 @@ function tabChar(c){
   if(!c.passions.length && !E()) s += `<p class="hint">No passions yet — tap ✎ to add some.</p>`;
   c.passions.forEach((p,i)=>{
     s += E() ? `<div class="row ed">${inp(`passions.${i}.name`)}${inp(`passions.${i}.value`,{num:1,cls:"n"})}${delBtn("passions",i)}</div>`
-      : `<div class="row roll" ${rollAttrs(p.name,p.value)}>${chk(`passions.${i}.check`)}<span class="nm">${esc(p.name)}</span><span class="vl">${esc(p.value)}<small>%</small></span></div>`;
+      : (()=>{ const bon = inspBonus(c, p.name), v = num(p.value) + bon;
+          return `<div class="row roll" ${rollAttrs(bon?`${p.name} (+${bon}% inspired)`:p.name, v)}>${chk(`passions.${i}.check`)}<span class="nm">${esc(p.name)}</span><span class="vl">${bon?`${v}<small>%</small><span class="insp">✦</span><s class="was">${esc(p.value)}</s>`:`${esc(p.value)}<small>%</small>`}</span></div>`; })();
   });
   s += addBtn("passions","Add passion") + `</div>`;
   return s;
 }
 
+/* one side of a power/form rune pair, showing shaken/turmoil */
+function pside(c, k, v, hi, side){ const st = runeSt(c,k), ev = runeEff(c,k,v);
+  if(st==="turmoil") return `<button class="pside ${side} turm" disabled><span>${k}</span><b>${v}%</b><em>turmoil</em></button>`;
+  return `<button class="pside ${side} ${hi?'hi':''}" ${rollAttrs(st?`${k} (shaken −20%)`:k, ev)}><span>${k}</span><b ${st?'style="color:var(--warn)"':""}>${ev}%</b>${st?`<em>shaken −20%</em>`:""}</button>`; }
+function inspirationCard(c){
+  let s = `<div class="card insp-card"><h2>Rune inspiration<span class="sp"></span><button class="btn sm" data-act="inspire" style="text-transform:none;letter-spacing:0">✦ Roll inspiration</button></h2>`;
+  const st = Object.entries(c.runeState||{}).filter(([,x])=>x&&x.state);
+  if(!c.inspired.length && !st.length) return s + `<p class="hint" style="margin:0">Call on a Rune to boost one skill or passion for a scene: +20% on a success, +30% special, +50% critical. A failure gives −20% on that Rune until a day of meditation; a fumble costs 1D10% and puts the Rune in turmoil.</p></div>`;
+  c.inspired.forEach((x,i)=> s += `<div class="ieff good">✦ <b>+${num(x.bonus)}%</b> to ${esc(x.name)} <small>(from ${esc(x.rune)}) · rest of the scene</small></div>`);
+  if(c.inspired.length) s += `<button class="btn sm" data-act="inspEnd" style="margin:4px 0 8px">End scene (clear bonuses)</button>`;
+  st.forEach(([k,x])=> s += x.state==="turmoil"
+    ? `<div class="ieff bad"><b>${esc(k)}</b> in turmoil: can't be used at all, Rune magic included, and must avoid acting by it. <button class="btn sm" data-act="runeClear" data-k="${esc(k)}">Turmoil over</button><small style="display:block">The GM decides how long it lasts.</small></div>`
+    : `<div class="ieff warn"><b>${esc(k)}</b> shaken: −20% on all rolls using it until a day is spent meditating on it. <button class="btn sm" data-act="runeClear" data-k="${esc(k)}">Meditated a day</button></div>`);
+  return s + `</div>`;
+}
 function tabCombat(c){
   const max = num(c.attributes.hp), cur = hpNow(c);
   const pct = max ? Math.max(0, Math.min(100, cur/max*100)) : 0;
@@ -988,7 +1028,7 @@ function tabCombat(c){
       const ex = weaponExpr(w);
       const lk = findSkillRef(c, w.skillRef);
       s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
-        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${a.pen?`${a.v}%<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
+        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${(a.pen||a.bon)?`${a.v}%${a.bon?'<span class="insp">✦</span>':""}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
@@ -1832,6 +1872,32 @@ const ACTS = {
   trkApply(el){ const n = Math.abs(num($("#trkN").value)); if(!n){ toastMsg("Type an amount first."); return; } closeSheet(); trkChange(num(el.dataset.i), n*num(el.dataset.s)); },
   trkUndo(el){ const t = App.char.trackers[num(el.dataset.i)]; if(!t || !(t.log||[]).length) return; const d = t.log.pop(); t.value = num(t.value) - d; markDirty();
     const y = window.scrollY; render(); window.scrollTo(0, y); toastMsg(`Undid ${d>0?"+":""}${d}`); },
+  inspire(){ const c = App.char;
+    const runes = ["elemental","power","form"].flatMap(g=>Object.keys(c.runes[g]||{})).filter(k=>num(getP(c,`runes.${runeGroupOf(c,k)}.${k}`))>0 && runeSt(c,k)!=="turmoil");
+    const abil = [...c.skills.map(g=>`<optgroup label="${esc(g.cat)}">${g.list.map(k=>`<option value="skill|${esc(k.name)}">${esc(k.name)} (${esc(k.value)}%)</option>`).join("")}</optgroup>`),
+      c.passions.length ? `<optgroup label="Passions">${c.passions.map(p=>`<option value="passion|${esc(p.name)}">${esc(p.name)} (${esc(p.value)}%)</option>`).join("")}</optgroup>` : ""].join("");
+    openSheet(()=>`<h3>Rune inspiration<small>roll a Rune to boost one ability for the scene</small></h3>
+      <div class="fld"><label>Rune</label><select id="inRune">${runes.map(k=>{ const v=num(c.runes[runeGroupOf(c,k)][k]), ev=runeEff(c,k,v); return `<option value="${esc(k)}">${esc(k==="Fire"?"Fire / Sky":k)} (${ev}%${ev!==v?", shaken":""})</option>`; }).join("")}</select></div>
+      <div class="fld" style="margin-top:8px"><label>Ability to boost</label><select id="inAbil">${abil}</select></div>
+      <p class="hint">The GM decides whether the Rune fits what you're doing. Success +20% · special +30% · critical +50%, for the rest of the scene. Failure: −20% on that Rune until a day of meditation. Fumble: lose 1D10% from the Rune (its opposite gains it) and it's in turmoil.</p>
+      <button class="btn pri full" data-act="inspireRoll">✦ Roll</button>`); },
+  inspireRoll(){ const c = App.char, k = $("#inRune").value, [kind, name] = $("#inAbil").value.split("|"), g = runeGroupOf(c,k); if(!g) return;
+    const v = num(c.runes[g][k]), res = rollPct(`Inspiration: ${k==="Fire"?"Fire / Sky":k} → ${name}`, runeEff(c,k,v)); let out = "";
+    if(["Critical","Special","Success"].includes(res.tier)){
+      const bonus = res.tier==="Critical"?50:res.tier==="Special"?30:20;
+      c.inspired = c.inspired.filter(x=>String(x.name).toLowerCase()!==name.toLowerCase()); c.inspired.push({name, kind, bonus, rune:k});
+      c.runeChecks = c.runeChecks||{}; c.runeChecks[k] = true;
+      out = `+${bonus}% to ${name} for the rest of the scene. ${k} gets an experience check.`;
+    } else if(res.tier==="Failure"){ c.runeState[k] = {state:"shaken"}; out = `${k} is shaken: −20% on all rolls using it until a day is spent meditating on it.`; }
+    else { const opp = oppositeOf(k), floor = opp ? 1 : 0, loss = d(10), nv = Math.max(floor, v - loss), lost = v - nv;
+      c.runes[g][k] = nv; if(opp && lost) c.runes[g][opp] = num(c.runes[g][opp]) + lost;
+      c.runeState[k] = {state:"turmoil"};
+      out = `Lost ${lost}% (rolled ${loss} on 1D10): ${k} ${v}% → ${nv}%${opp&&lost?`, ${opp} +${lost}% → ${c.runes[g][opp]}%`:""}. ${k} is in turmoil and can't be used until the GM says it's over.`; }
+    markDirty(); closeSheet(); render();
+    showToast(`<div class="tst"><div class="roll t-${res.tier}">${res.r}</div><div class="info"><b>${esc(`Inspiration: ${k} → ${name}`)}</b><span>vs ${res.t}%</span><div class="tier t-${res.tier}">${res.tier}</div><span style="display:block;margin-top:4px;color:var(--text)">${esc(out)}</span></div>
+      <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(res.text+" — "+out)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 20000); },
+  inspEnd(){ App.char.inspired = []; markDirty(); render(); toastMsg("Scene over: inspiration bonuses cleared."); },
+  runeClear(el){ delete App.char.runeState[el.dataset.k]; markDirty(); render(); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },
