@@ -39,6 +39,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `gear[{name,qty,enc,notes,cat: "magic"|"everyday"}]`, `wealth`,
 `companions[...]` (mounts, elementals, allies; own characteristics/attributes/attacks/skills/hitLocations, plus `passions` and `spiritMagic` cast at the companion's POW×5 with its own `attributes.mpCur`),
 `bg{...}` (Background & Family worksheet), `background`, `notes`.
+`trackers[{name,value,log[]}]`: running totals shown at the top of the Character tab only when present (e.g. Vasana's "Battle Result Total" for the solo adventure The Battle for Dangerford); −1/+1/± amount/Undo, last 20 changes logged. Don't put the adventure's thresholds or paragraph numbers in the repo (adventure text, and spoilers for Bryan's brother).
 
 ## Campaign home page (`campaign.json`)
 The sheet opens to this page (`?char=<id>` still opens a character directly). Fields: `title, next (ISO time, shown in each device's time zone), where, expect, main (brother's character id), party [ids], recaps[{id,date,title,text}], messages[{id,from,at,text,reply?,replyAt?}]`.

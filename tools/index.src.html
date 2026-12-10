@@ -143,6 +143,13 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .fold{margin-bottom:10px}
 .fold summary{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);padding:8px 2px;cursor:pointer}
 .fold summary small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.trk{padding:4px 0}
+.trkhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.trkhead .nm{flex:1;font:600 16px var(--serif)}
+.trkhead .tv{font:700 32px var(--serif);color:var(--bronze2)}
+.trkbtns{display:flex;gap:6px}
+.trkbtns .btn{flex:1}
+.trkbtns .btn.sm{flex:none}
 .mult{display:flex;align-items:center;gap:3px;margin:-4px 0 0}
 .mult span{font-size:12px;color:var(--muted);margin-right:4px}
 .mult button{flex:1;min-width:0;padding:6px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--muted);font-size:12px}
@@ -399,6 +406,7 @@ function blankChar(name){
 }
 const TPL = {
   passions:()=>({name:"New passion",value:60,check:false}),
+  trackers:()=>({name:"New tracker",value:0,log:[]}),
   weapons:()=>({name:"Weapon",skill:30,dmg:"1D6",sr:6,hp:8}),
   spiritMagic:()=>({name:"Spell",pts:1,notes:""}),
   cults:()=>({name:"Cult",rank:"Initiate",rp:1,rpCur:1,spells:[],notes:""}),
@@ -595,6 +603,7 @@ function normalize(c){
   for(const g of ["elemental","power","form"]) c.runes[g] = Object.assign({}, b.runes[g], c.runes[g]);
   if(!c.hitLocations || !c.hitLocations.length) c.hitLocations = b.hitLocations;
   c.sorcery ||= {runes:"", techniques:"", spells:[], notes:""}; c.sorcery.spells ||= [];
+  if(!Array.isArray(c.trackers)) c.trackers = [];
   c.armor ||= []; for(const a of c.armor) a.covers ||= [];
   for(const g of c.gear) g.cat ||= "everyday";
   c.bg ||= {}; c.bg.history ||= {}; c.bg.family ||= {}; c.bg.holdings ||= {};
@@ -871,9 +880,27 @@ const charMult = () => Math.min(10, Math.max(1, num(LS.get("rq:charMult", 5)) ||
 const multStrip = () => { const M = charMult();
   return `<div class="mult"><span>Difficulty</span>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-act="charMult" data-n="${n}" class="${n===M?(n===5?'on':'on alt'):''}">×${n}</button>`).join("")}</div>
     <p class="hint" style="margin:2px 0 8px">×5 normal · ×10 simple · ×1 nearly impossible${M!==5?` · <b style="color:var(--warn)">set to ×${M}</b>, tap ×5 to go back`:""}</p>`; };
+/* Trackers: simple running totals for a character (e.g. the Battle Result Total in a solo adventure).
+   Each change is logged (last 20) so a slip can be undone. Shown at the top of the Character tab only when a
+   character has one; add/rename/remove in edit mode. */
+function trackersCard(c){
+  if(!c.trackers.length && !E()) return "";
+  let s = `<div class="card"><h2>Trackers</h2>`;
+  if(E()){
+    c.trackers.forEach((t,i)=> s += `<div class="row ed">${inp(`trackers.${i}.name`)}${inp(`trackers.${i}.value`,{num:1,cls:"n"})}${delBtn("trackers",i)}</div>`);
+    return s + addBtn("trackers","Add tracker") + `<p class="hint">A running total with − / + buttons, e.g. the Battle Result Total in a solo adventure. It saves with the character.</p></div>`;
+  }
+  c.trackers.forEach((t,i)=>{ const log = (t.log||[]).slice(-6).map(d=>(d>0?"+":"")+d).join(", ");
+    s += `<div class="trk"><div class="trkhead"><span class="nm">${esc(t.name)}</span><b class="tv">${num(t.value)}</b></div>
+      <div class="trkbtns"><button class="btn" data-act="trk" data-i="${i}" data-d="-1">−1</button><button class="btn" data-act="trk" data-i="${i}" data-d="1">+1</button><button class="btn" data-act="trkAmt" data-i="${i}">± amount</button>${(t.log||[]).length?`<button class="btn sm" data-act="trkUndo" data-i="${i}">Undo</button>`:""}</div>
+      ${log?`<div class="hint" style="margin:6px 0 0">Recent: ${esc(log)}</div>`:""}</div>`; });
+  return s + `</div>`;
+}
+function trkChange(i, d){ const t = App.char.trackers[i]; if(!t || !d) return;
+  t.value = num(t.value) + d; t.log = [...(t.log||[]), d].slice(-20); markDirty(); const y = window.scrollY; render(); window.scrollTo(0, y); }
 function tabChar(c){
   const idf = (label, path, wide) => `<div class="idf ${wide?'wide':''}"><label>${label}</label>${E()?inp(path):`<span>${esc(getP(c,path))||"—"}</span>`}</div>`;
-  let s = `<button class="btn full" style="margin-bottom:12px" data-act="openBG">📜 Background & Family worksheet</button><div class="card"><h2>Adventurer</h2><div class="idgrid">
+  let s = trackersCard(c) + `<button class="btn full" style="margin-bottom:12px" data-act="openBG">📜 Background & Family worksheet</button><div class="card"><h2>Adventurer</h2><div class="idgrid">
     ${E()?idf("Name","name",true):""}${idf("Player","player")}${idf("Homeland","homeland")}${idf("Occupation","occupation")}${idf("Cult","cultName")}
     ${E()?`<div class="idf wide"><label>Folder (groups characters in the list)</label><input data-path="folder" list="folderList" value="${esc(c.folder||"")}" placeholder="e.g. Premades"><datalist id="folderList">${allFolders().map(f=>`<option value="${esc(f)}">`).join("")}</datalist></div>`:""}
     ${idf("Clan / Tribe","clan")}${idf("Age","age")}${idf("Gender","gender")}${(c.ransom||E())?idf("Ransom","ransom"):""}
@@ -1797,6 +1824,14 @@ const ACTS = {
   async openChar(el){ closeSheet(); App.msg=""; await openChar(el.dataset.id); },
   party(){ closeSheet(); openParty(); },
   charMult(el){ LS.set("rq:charMult", num(el.dataset.n)); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  trk(el){ trkChange(num(el.dataset.i), num(el.dataset.d)); },
+  trkAmt(el){ const i = num(el.dataset.i), t = App.char.trackers[i];
+    openSheet(()=>`<h3>${esc(t.name)}<small>now ${num(t.value)}</small></h3><div class="fld"><label>Amount</label><input id="trkN" type="number" inputmode="numeric" min="0" placeholder="e.g. 3"></div>
+      <div class="grid2" style="margin-top:10px"><button class="btn" data-act="trkApply" data-i="${i}" data-s="-1">− Subtract</button><button class="btn pri" data-act="trkApply" data-i="${i}" data-s="1">+ Add</button></div>`);
+    setTimeout(()=>{ const f=$("#trkN"); if(f) f.focus(); }, 50); },
+  trkApply(el){ const n = Math.abs(num($("#trkN").value)); if(!n){ toastMsg("Type an amount first."); return; } closeSheet(); trkChange(num(el.dataset.i), n*num(el.dataset.s)); },
+  trkUndo(el){ const t = App.char.trackers[num(el.dataset.i)]; if(!t || !(t.log||[]).length) return; const d = t.log.pop(); t.value = num(t.value) - d; markDirty();
+    const y = window.scrollY; render(); window.scrollTo(0, y); toastMsg(`Undid ${d>0?"+":""}${d}`); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },
