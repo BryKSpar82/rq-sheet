@@ -144,6 +144,7 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .fold summary{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);padding:8px 2px;cursor:pointer}
 .fold summary small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
 .insp{color:var(--good);font-size:12px;margin-left:2px}
+.insp.neg{color:var(--bad)}
 .ieff{padding:8px 10px;border-radius:8px;margin:6px 0;font-size:14px;line-height:1.4;background:var(--panel2);border-left:3px solid var(--line)}
 .ieff.good{border-left-color:var(--good)} .ieff.warn{border-left-color:var(--warn)} .ieff.bad{border-left-color:var(--bad)}
 .ieff .btn{margin-left:6px;vertical-align:middle}
@@ -661,7 +662,9 @@ async function save(){
 /* ============ dice ============ */
 function d(n){ return 1+Math.floor(Math.random()*n); }
 function rollPct(label, target){
-  const t = Math.max(0, Math.round(num(target)));
+  const desp = App.char && App.char.mood && App.char.mood.state==="despondent" && App.view!=="home";
+  if(desp) label += " (despondent −10%)";
+  const t = Math.max(0, Math.round(num(target)) - (desp?10:0));
   const r = d(100);
   const crit = Math.max(1, Math.round(t/20)), spec = Math.max(1, Math.round(t/5));
   const fum = Math.max(1, Math.round((100-Math.min(t,100))/20));
@@ -747,6 +750,8 @@ const PEN_CATS = ["Agility","Manipulation","Stealth"];
    c.inspired [{name, kind:"skill"|"passion", bonus, rune}] until "End scene";
    c.runeState {<rune>: {state:"shaken"}} = failure, −20% on that rune until a day of meditation;
    c.runeState {<rune>: {state:"turmoil"}} = fumble, rune can't be used (incl. its Rune magic) until the GM ends it. */
+/* Augments (passion/rune/skill) share c.inspired; a skill augment is "once" (just the next roll, then tap Used).
+   c.mood: {state:"despondent"} (failed passion augment: −10% on every roll, cleared by End scene) or {state:"despair"} (fumbled passion: retreat/hide only, GM ends it). */
 const inspBonus = (c, name) => { const n = String(name||"").trim().toLowerCase(); return (c.inspired||[]).filter(x=>String(x.name).trim().toLowerCase()===n).reduce((t,x)=>t+num(x.bonus),0); };
 const runeSt = (c, k) => ((c.runeState||{})[k]||{}).state || "";
 const runeEff = (c, k, v) => runeSt(c,k)==="shaken" ? Math.max(0, num(v)-20) : num(v);
@@ -754,15 +759,17 @@ function runeGroupOf(c, k){ for(const g of ["elemental","power","form"]) if(c.ru
 function oppositeOf(k){ for(const [a,b] of [...POWER_PAIRS, ...FORM_PAIRS]){ if(a===k) return b; if(b===k) return a; } return null; }
 function adjSkill(c, cat, name, value){
   const p = encPen(c), v = num(value), bon = inspBonus(c, name);
-  if(/^dodge\b/i.test(name)) return {v: Math.max(0, v - p.dodge) + bon, pen: p.dodge, bon};
-  if(PEN_CATS.includes(cat) && p.skill) return {v: Math.max(0, v - p.skill) + bon, pen: p.skill, bon};
-  return {v: v + bon, pen: 0, bon};
+  if(/^dodge\b/i.test(name)) return {v: Math.max(0, Math.max(0, v - p.dodge) + bon), pen: p.dodge, bon};
+  if(PEN_CATS.includes(cat) && p.skill) return {v: Math.max(0, Math.max(0, v - p.skill) + bon), pen: p.skill, bon};
+  return {v: Math.max(0, v + bon), pen: 0, bon};
 }
 function adjWeapon(c, w){ const p = encPen(c), bon = inspBonus(c, w.skillRef || w.name);
-  if(/spirit combat/i.test(w.name) || !p.skill) return {v: num(w.skill) + bon, pen: 0, bon};
-  return {v: Math.max(0, num(w.skill) - p.skill) + bon, pen: p.skill, bon}; }
-const penVal = (a, orig) => (a.pen || a.bon) ? `${a.v}<small>%</small>${a.bon?'<span class="insp">✦</span>':""}<s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
-const penLabel = (name, a) => name + (a.pen ? ` (−${a.pen}% ENC)` : "") + (a.bon ? ` (+${a.bon}% inspired)` : "");
+  if(/spirit combat/i.test(w.name) || !p.skill) return {v: Math.max(0, num(w.skill) + bon), pen: 0, bon};
+  return {v: Math.max(0, Math.max(0, num(w.skill) - p.skill) + bon), pen: p.skill, bon}; }
+const augMark = b => b>0 ? '<span class="insp">✦</span>' : b<0 ? '<span class="insp neg">▼</span>' : "";
+const augTxt = b => b ? ` (${b>0?"+":"−"}${Math.abs(b)}% augment)` : "";
+const penVal = (a, orig) => (a.pen || a.bon) ? `${a.v}<small>%</small>${augMark(a.bon)}<s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
+const penLabel = (name, a) => name + (a.pen ? ` (−${a.pen}% ENC)` : "") + augTxt(a.bon);
 const armorAP = c => c.hitLocations.map(l=>c.armor.filter(a=>a.covers.includes(l.name)).reduce((t,a)=>t+num(a.ap),0));
 const holder = base => base ? getP(App.char, base) : App.char;
 /* Rune for a spell. Several runes ("Fire/Sky", "Fire, Beast", "Fire or Beast") → the highest one; Sky counts as Fire */
@@ -969,22 +976,51 @@ function tabChar(c){
   c.passions.forEach((p,i)=>{
     s += E() ? `<div class="row ed">${inp(`passions.${i}.name`)}${inp(`passions.${i}.value`,{num:1,cls:"n"})}${delBtn("passions",i)}</div>`
       : (()=>{ const bon = inspBonus(c, p.name), v = num(p.value) + bon;
-          return `<div class="row roll" ${rollAttrs(bon?`${p.name} (+${bon}% inspired)`:p.name, v)}>${chk(`passions.${i}.check`)}<span class="nm">${esc(p.name)}</span><span class="vl">${bon?`${v}<small>%</small><span class="insp">✦</span><s class="was">${esc(p.value)}</s>`:`${esc(p.value)}<small>%</small>`}</span></div>`; })();
+          return `<div class="row roll" ${rollAttrs(p.name+augTxt(bon), Math.max(0,v))}>${chk(`passions.${i}.check`)}<span class="nm">${esc(p.name)}</span><span class="vl">${bon?`${Math.max(0,v)}<small>%</small>${augMark(bon)}<s class="was">${esc(p.value)}</s>`:`${esc(p.value)}<small>%</small>`}</span></div>`; })();
   });
   s += addBtn("passions","Add passion") + `</div>`;
   return s;
 }
 
+/* Passion or skill used to augment another ability (RQG corrected table, p.144) */
+function augOther(c, sk, src, kind, name){
+  const same = x => String(x.name).toLowerCase()===String(name).toLowerCase();
+  let res, out = "";
+  if(sk==="passion"){
+    const p = c.passions.find(x=>x.name===src); if(!p) return; const v = num(p.value);
+    res = rollPct(`Augment: ${src} → ${name}`, v);
+    if(["Critical","Special","Success"].includes(res.tier)){ const bonus = res.tier==="Critical"?50:res.tier==="Special"?30:20;
+      c.inspired = c.inspired.filter(x=>!same(x)); c.inspired.push({name, kind, bonus, src, srcKind:"passion"}); p.check = true;
+      out = `+${bonus}% to ${name} for the rest of the scene. ${src} gets an experience check.`; }
+    else if(res.tier==="Failure"){ c.mood = {state:"despondent", source:src}; out = `Despondent: −10% on every roll for the rest of this situation.`; }
+    else { const loss = d(10), nv = Math.max(0, v - loss); p.value = nv; c.mood = {state:"despair", source:src};
+      out = `Lost ${v-nv}% (rolled ${loss} on 1D10): ${src} ${v}% → ${nv}%. In despair: can only retreat or hide, for as long as the GM decides.${nv===0?" A Passion at 0% is removed from the sheet.":""}`; }
+  } else {
+    let k = null, cat = ""; c.skills.forEach(g=>g.list.forEach(x=>{ if(!k && x.name===src){ k = x; cat = g.cat; } })); if(!k) return;
+    res = rollPct(`Augment: ${src} → ${name}`, adjSkill(c, cat, k.name, k.value).v);
+    const bonus = {Critical:50, Special:30, Success:20, Failure:-20, Fumble:-50}[res.tier];
+    c.inspired = c.inspired.filter(x=>!same(x)); c.inspired.push({name, kind, bonus, src, srcKind:"skill", once:true});
+    if(bonus>0 && !noCheck(k)) k.check = true;
+    out = bonus>0 ? `+${bonus}% to ${name} for the next roll only. ${src} gets an experience check.` : `−${Math.abs(bonus)}% to ${name} for the next roll only.`;
+  }
+  augDone(res, `Augment: ${src} → ${name}`, out);
+}
+function augDone(res, title, out){
+  markDirty(); closeSheet(); render();
+  showToast(`<div class="tst"><div class="roll t-${res.tier}">${res.r}</div><div class="info"><b>${esc(title)}</b><span>vs ${res.t}%</span><div class="tier t-${res.tier}">${res.tier}</div><span style="display:block;margin-top:4px;color:var(--text)">${esc(out)}</span></div>
+    <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(res.text+" — "+out)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 20000);
+}
 /* one side of a power/form rune pair, showing shaken/turmoil */
 function pside(c, k, v, hi, side){ const st = runeSt(c,k), ev = runeEff(c,k,v);
   if(st==="turmoil") return `<button class="pside ${side} turm" disabled><span>${k}</span><b>${v}%</b><em>turmoil</em></button>`;
   return `<button class="pside ${side} ${hi?'hi':''}" ${rollAttrs(st?`${k} (shaken −20%)`:k, ev)}><span>${k}</span><b ${st?'style="color:var(--warn)"':""}>${ev}%</b>${st?`<em>shaken −20%</em>`:""}</button>`; }
 function inspirationCard(c){
-  let s = `<div class="card insp-card"><h2>Rune inspiration<span class="sp"></span><button class="btn sm" data-act="inspire" style="text-transform:none;letter-spacing:0">✦ Roll inspiration</button></h2>`;
+  let s = `<div class="card insp-card"><h2>Augment<span class="sp"></span><button class="btn sm" data-act="inspire" style="text-transform:none;letter-spacing:0">✦ Augment</button></h2>`;
   const st = Object.entries(c.runeState||{}).filter(([,x])=>x&&x.state);
-  if(!c.inspired.length && !st.length) return s + `<p class="hint" style="margin:0">Call on a Rune to boost one skill or passion for a scene: +20% on a success, +30% special, +50% critical. A failure gives −20% on that Rune until a day of meditation; a fumble costs 1D10% and puts the Rune in turmoil.</p></div>`;
-  c.inspired.forEach((x,i)=> s += `<div class="ieff good">✦ <b>+${num(x.bonus)}%</b> to ${esc(x.name)} <small>(from ${esc(x.rune)}) · rest of the scene</small></div>`);
-  if(c.inspired.length) s += `<button class="btn sm" data-act="inspEnd" style="margin:4px 0 8px">End scene (clear bonuses)</button>`;
+  if(!c.inspired.length && !st.length) return s + `<p class="hint" style="margin:0">Roll a Rune, Passion or skill to boost another ability: +20% on a success, +30% special, +50% critical. What goes wrong on a failure or fumble depends on what you rolled.</p></div>`;
+  c.inspired.forEach((x,i)=>{ const b = num(x.bonus);
+    s += `<div class="ieff ${b>0?"good":"bad"}">${b>0?"✦":"▼"} <b>${b>0?"+":"−"}${Math.abs(b)}%</b> to ${esc(x.name)} <small>(${b>0?"from":"failed"} ${esc(x.src||x.rune)}) · ${x.once?"next roll only":"rest of the scene"}</small>${x.once?` <button class="btn sm" data-act="augUsed" data-i="${i}">Used</button>`:""}</div>`; });
+  if(c.inspired.some(x=>!x.once)) s += `<button class="btn sm" data-act="inspEnd" style="margin:4px 0 8px">End scene (clear bonuses)</button>`;
   st.forEach(([k,x])=> s += x.state==="turmoil"
     ? `<div class="ieff bad"><b>${esc(k)}</b> in turmoil: can't be used at all, Rune magic included, and must avoid acting by it. <button class="btn sm" data-act="runeClear" data-k="${esc(k)}">Turmoil over</button><small style="display:block">The GM decides how long it lasts.</small></div>`
     : `<div class="ieff warn"><b>${esc(k)}</b> shaken: −20% on all rolls using it until a day is spent meditating on it. <button class="btn sm" data-act="runeClear" data-k="${esc(k)}">Meditated a day</button></div>`);
@@ -1028,7 +1064,7 @@ function tabCombat(c){
       const ex = weaponExpr(w);
       const lk = findSkillRef(c, w.skillRef);
       s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
-        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${(a.pen||a.bon)?`${a.v}%${a.bon?'<span class="insp">✦</span>':""}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
+        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${(a.pen||a.bon)?`${a.v}%${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
@@ -1552,6 +1588,9 @@ function render(){
   else if(App.msg) s += `<div class="banner">${esc(App.msg)}</div>`;
   if(App.edit) s += `<div class="banner" style="border-color:var(--bronze);background:#2c2316">Editing — changes save on this phone automatically. Tap ☁ to send them to GitHub.</div>`;
   const c = App.char;
+  if(c.mood && c.mood.state) s += c.mood.state==="despair"
+    ? `<div class="banner" style="border-color:var(--bad)"><b>In despair</b> (fumbled ${esc(c.mood.source||"a Passion")}): can only retreat or hide. The GM decides how long. <div class="btns"><button class="btn sm" data-act="moodClear">Despair over</button></div></div>`
+    : `<div class="banner" style="border-color:var(--warn)"><b>Despondent</b> (failed ${esc(c.mood.source||"a Passion")}): −10% is taken off every roll for the rest of this situation. <div class="btns"><button class="btn sm" data-act="moodClear">Situation over</button></div></div>`;
   s += ({char:tabChar, combat:tabCombat, skills:tabSkills, magic:tabMagic, comp:tabComp, gear:tabGear}[App.tab] || tabChar)(c);
   m.innerHTML = s;
 }
@@ -1876,16 +1915,22 @@ const ACTS = {
     const runes = ["elemental","power","form"].flatMap(g=>Object.keys(c.runes[g]||{})).filter(k=>num(getP(c,`runes.${runeGroupOf(c,k)}.${k}`))>0 && runeSt(c,k)!=="turmoil");
     const abil = [...c.skills.map(g=>`<optgroup label="${esc(g.cat)}">${g.list.map(k=>`<option value="skill|${esc(k.name)}">${esc(k.name)} (${esc(k.value)}%)</option>`).join("")}</optgroup>`),
       c.passions.length ? `<optgroup label="Passions">${c.passions.map(p=>`<option value="passion|${esc(p.name)}">${esc(p.name)} (${esc(p.value)}%)</option>`).join("")}</optgroup>` : ""].join("");
-    openSheet(()=>`<h3>Rune inspiration<small>roll a Rune to boost one ability for the scene</small></h3>
-      <div class="fld"><label>Rune</label><select id="inRune">${runes.map(k=>{ const v=num(c.runes[runeGroupOf(c,k)][k]), ev=runeEff(c,k,v); return `<option value="${esc(k)}">${esc(k==="Fire"?"Fire / Sky":k)} (${ev}%${ev!==v?", shaken":""})</option>`; }).join("")}</select></div>
+    const srcs = `<optgroup label="Runes">${runes.map(k=>{ const v=num(c.runes[runeGroupOf(c,k)][k]), ev=runeEff(c,k,v); return `<option value="rune|${esc(k)}">${esc(k==="Fire"?"Fire / Sky":k)} (${ev}%${ev!==v?", shaken":""})</option>`; }).join("")}</optgroup>`
+      + (c.passions.length ? `<optgroup label="Passions">${c.passions.map(p=>`<option value="passion|${esc(p.name)}">${esc(p.name)} (${esc(p.value)}%)</option>`).join("")}</optgroup>` : "")
+      + c.skills.map(g=>`<optgroup label="Skills: ${esc(g.cat)}">${g.list.map(k=>`<option value="skill|${esc(k.name)}">${esc(k.name)} (${esc(adjSkill(c,g.cat,k.name,k.value).v)}%)</option>`).join("")}</optgroup>`).join("");
+    openSheet(()=>`<h3>Augment<small>roll one ability to boost another</small></h3>
+      <div class="fld"><label>Roll with (Rune, Passion or skill)</label><select id="inRune">${srcs}</select></div>
       <div class="fld" style="margin-top:8px"><label>Ability to boost</label><select id="inAbil">${abil}</select></div>
-      <p class="hint">The GM decides whether the Rune fits what you're doing. Success +20% · special +30% · critical +50%, for the rest of the scene. Failure: −20% on that Rune until a day of meditation. Fumble: lose 1D10% from the Rune (its opposite gains it) and it's in turmoil.</p>
+      <p class="hint">The GM decides whether it fits what you're doing. Success +20% · special +30% · critical +50% (Rune or Passion: rest of the scene; skill: next roll only), and an experience check.<br>
+      Failure / fumble: <b>Rune</b> −20% on that Rune until a day of meditation / lose 1D10% and turmoil. <b>Passion</b> despondent, −10% on every roll this situation / lose 1D10% and despair. <b>Skill</b> −20% / −50% on the next roll of the boosted ability.</p>
       <button class="btn pri full" data-act="inspireRoll">✦ Roll</button>`); },
-  inspireRoll(){ const c = App.char, k = $("#inRune").value, [kind, name] = $("#inAbil").value.split("|"), g = runeGroupOf(c,k); if(!g) return;
-    const v = num(c.runes[g][k]), res = rollPct(`Inspiration: ${k==="Fire"?"Fire / Sky":k} → ${name}`, runeEff(c,k,v)); let out = "";
+  inspireRoll(){ const c = App.char, [sk, k] = $("#inRune").value.split("|"), [kind, name] = $("#inAbil").value.split("|");
+    if(sk==="passion" || sk==="skill") return augOther(c, sk, k, kind, name);
+    const g = runeGroupOf(c,k); if(!g) return;
+    const v = num(c.runes[g][k]), res = rollPct(`Augment: ${k==="Fire"?"Fire / Sky":k} → ${name}`, runeEff(c,k,v)); let out = "";
     if(["Critical","Special","Success"].includes(res.tier)){
       const bonus = res.tier==="Critical"?50:res.tier==="Special"?30:20;
-      c.inspired = c.inspired.filter(x=>String(x.name).toLowerCase()!==name.toLowerCase()); c.inspired.push({name, kind, bonus, rune:k});
+      c.inspired = c.inspired.filter(x=>String(x.name).toLowerCase()!==name.toLowerCase()); c.inspired.push({name, kind, bonus, rune:k, src:k});
       c.runeChecks = c.runeChecks||{}; c.runeChecks[k] = true;
       out = `+${bonus}% to ${name} for the rest of the scene. ${k} gets an experience check.`;
     } else if(res.tier==="Failure"){ c.runeState[k] = {state:"shaken"}; out = `${k} is shaken: −20% on all rolls using it until a day is spent meditating on it.`; }
@@ -1893,10 +1938,10 @@ const ACTS = {
       c.runes[g][k] = nv; if(opp && lost) c.runes[g][opp] = num(c.runes[g][opp]) + lost;
       c.runeState[k] = {state:"turmoil"};
       out = `Lost ${lost}% (rolled ${loss} on 1D10): ${k} ${v}% → ${nv}%${opp&&lost?`, ${opp} +${lost}% → ${c.runes[g][opp]}%`:""}. ${k} is in turmoil and can't be used until the GM says it's over.`; }
-    markDirty(); closeSheet(); render();
-    showToast(`<div class="tst"><div class="roll t-${res.tier}">${res.r}</div><div class="info"><b>${esc(`Inspiration: ${k} → ${name}`)}</b><span>vs ${res.t}%</span><div class="tier t-${res.tier}">${res.tier}</div><span style="display:block;margin-top:4px;color:var(--text)">${esc(out)}</span></div>
-      <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(res.text+" — "+out)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 20000); },
-  inspEnd(){ App.char.inspired = []; markDirty(); render(); toastMsg("Scene over: inspiration bonuses cleared."); },
+    augDone(res, `Augment: ${k} → ${name}`, out); },
+  augUsed(el){ App.char.inspired.splice(num(el.dataset.i),1); markDirty(); render(); },
+  moodClear(){ delete App.char.mood; markDirty(); render(); },
+  inspEnd(){ const c = App.char; c.inspired = c.inspired.filter(x=>x.once); if(c.mood && c.mood.state==="despondent") delete c.mood; markDirty(); render(); toastMsg("Scene over: augment bonuses cleared."); },
   runeClear(el){ delete App.char.runeState[el.dataset.k]; markDirty(); render(); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },

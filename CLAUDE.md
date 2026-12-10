@@ -29,7 +29,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `characteristics {STR CON SIZ DEX INT POW CHA}`,
 `attributes {hp, mp, mpCur, db, scd (spirit combat dmg), heal, dexSR, sizSR, move}`, `otherDamage`,
 `runes {elemental{Darkness Water Earth Air Fire Moon}, power{Fertility Death Harmony Disorder Truth Illusion Stasis Movement}, form{Man Beast}}`,
-`runeChecks{<rune name>: true}` (experience checks on runes), `runeState{<rune>:{state:"shaken"|"turmoil"}}` and `inspired[{name,kind,bonus,rune}]` (Rune inspiration, see below), `passions[{name,value,check}]`,
+`runeChecks{<rune name>: true}` (experience checks on runes), `runeState{<rune>:{state:"shaken"|"turmoil"}}`, `inspired[{name,kind,bonus,src,srcKind,once?}]` and `mood` (Augment, see below), `passions[{name,value,check}]`,
 `hitLocations[{key,name,range,ap,hp,dmg}]`: keys `rleg lleg abd chest rarm larm head` (human); `rhl lhl hq fq rfl lfl head` (four-legged); centaur = four-legged keys + chest/arms/head. Unknown keys still work in the list but have no spot on the body diagram.
 `armor[{name,ap,enc,covers[location names],notes}]`,
 `weapons[{name,skill,skillRef?,dmg,sr,hp,enc,range,dbMode}]` (`skillRef` = name of the skill the weapon uses, e.g. Battle Axe → "1H Axe", held javelin → "1H Spear"; when set, `skill` is copied from that skill on every render and the attack row shows the skill's experience box),
@@ -67,7 +67,10 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Magic Points: editing POW moves MP max by the same amount (so extra points Bryan adds for magic items stay); a full pool stays full when the max changes (MP, Rune points, Recalculate).
 - Defense card (Combat tab): first dodge or parry in a round at full skill, each later one a further −20% (one shared count per character, this device only, not saved); "New round" resets it.
 - Characteristic rolls: a Difficulty strip (×1–×10, default ×5) on the Characteristics card (and companions'); the choice is kept per device (`localStorage rq:charMult`) and shown in amber when it isn't ×5.
-- Rune inspiration (Character tab card, "✦ Roll inspiration"): pick a Rune and a skill/passion. Success/special/critical → +20/+30/+50% on that ability (`inspired`, shown with ✦ on skills, weapons via `skillRef`, passions) until "End scene", and the Rune's experience box is ticked. Failure → Rune "shaken": −20% on rune rolls and Rune spells using it until "Meditated a day". Fumble → lose 1D10% (not below 0, or 1 if it has an opposite; the opposite Rune gains what was lost) and the Rune is in "turmoil": can't be rolled, and `findRune` skips it for spells, until "Turmoil over" (GM's call).
+- Augment (Character tab card "✦ Augment", official corrected table p.144): roll a Rune, Passion or skill to boost another skill/passion. Success/special/critical → +20/+30/+50% (`inspired`, shown with ✦ on skills, weapons via `skillRef`, passions) and an experience check on what was rolled; Rune/Passion bonuses last until "End scene", skill augments are `once` (next roll only, "Used" clears them).
+  Rune failure → "shaken" (−20% on that Rune and its Rune spells until "Meditated a day"); Rune fumble → lose 1D10% (not below 0, or 1 if it has an opposite; the opposite gains it) and "turmoil" (can't be rolled, `findRune` skips it) until "Turmoil over".
+  Passion failure → `mood:{state:"despondent"}`: rollPct takes −10% off every d100 roll, banner on every tab, cleared by "Situation over" or End scene; Passion fumble → lose 1D10% and `mood:{state:"despair"}` (retreat/hide only) until "Despair over" (GM's call).
+  Skill failure/fumble → −20%/−50% on the boosted ability's next roll (`once`, negative bonus shown with a red ▼).
 - d100 results: critical ≤ 1/20, special ≤ 1/5, 01–05 always succeeds, 96–00 always fails, fumble = top 1/20 of the failure range.
 - "Recalculate from characteristics" fills HP, MP, damage bonus, spirit combat damage, healing rate, strike ranks, and human hit-location HP (verified against the premades; one premade, Yanioth, has a misprint).
 
