@@ -143,6 +143,11 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .fold{margin-bottom:10px}
 .fold summary{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);padding:8px 2px;cursor:pointer}
 .fold summary small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.mult{display:flex;align-items:center;gap:3px;margin:-4px 0 0}
+.mult span{font-size:12px;color:var(--muted);margin-right:4px}
+.mult button{flex:1;min-width:0;padding:6px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--muted);font-size:12px}
+.mult button.on{background:var(--bronze);border-color:var(--bronze);color:#1b140b;font-weight:700}
+.mult button.on.alt{background:var(--warn);border-color:var(--warn)}
 .defbar{display:flex;align-items:center;gap:8px;margin:-4px 0 6px;font-size:13px;color:var(--muted)}
 .defbar span{flex:1}
 .pchk{display:grid;place-items:center;background:var(--panel2);padding-left:8px}
@@ -860,6 +865,12 @@ function renderHeader(){
 }
 
 /* ============ tabs ============ */
+/* Characteristic roll multiplier: ×5 is normal; the GM can make a roll easier (up to ×10) or harder (down to ×1).
+   Kept on this device until changed; 01–05 still always succeeds and 96–00 always fails. */
+const charMult = () => Math.min(10, Math.max(1, num(LS.get("rq:charMult", 5)) || 5));
+const multStrip = () => { const M = charMult();
+  return `<div class="mult"><span>Difficulty</span>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-act="charMult" data-n="${n}" class="${n===M?(n===5?'on':'on alt'):''}">×${n}</button>`).join("")}</div>
+    <p class="hint" style="margin:2px 0 8px">×5 normal · ×10 simple · ×1 nearly impossible${M!==5?` · <b style="color:var(--warn)">set to ×${M}</b>, tap ×5 to go back`:""}</p>`; };
 function tabChar(c){
   const idf = (label, path, wide) => `<div class="idf ${wide?'wide':''}"><label>${label}</label>${E()?inp(path):`<span>${esc(getP(c,path))||"—"}</span>`}</div>`;
   let s = `<button class="btn full" style="margin-bottom:12px" data-act="openBG">📜 Background & Family worksheet</button><div class="card"><h2>Adventurer</h2><div class="idgrid">
@@ -869,11 +880,12 @@ function tabChar(c){
     <div class="idf"><label>Reputation</label>${E()?inp("reputation",{num:1}):`<button class="btn sm" ${rollAttrs("Reputation",c.reputation)}>${esc(c.reputation)}%</button>`}</div>
   </div></div>`;
 
-  s += `<div class="card"><h2>Characteristics<span class="sp"></span>${E()?"":'<span class="mod">tap: roll ×5</span>'}</h2><div class="stats">`;
+  const M = charMult();
+  s += `<div class="card"><h2>Characteristics<span class="sp"></span>${E()?"":`<span class="mod">tap: roll ×${M}</span>`}</h2>${E()?"":multStrip()}<div class="stats">`;
   for(const k of ["STR","CON","SIZ","DEX","INT","POW","CHA"]){
     const v = num(c.characteristics[k]);
     s += E() ? `<div class="stat"><span>${k}</span>${inp("characteristics."+k,{num:1})}</div>`
-             : `<button class="stat" ${rollAttrs(k+"×5", v*5)}><span>${k}</span><b>${v}</b><small>${v*5}%</small></button>`;
+             : `<button class="stat" ${rollAttrs(`${k}×${M}`, v*M)}><span>${k}</span><b>${v}</b><small ${M!==5?'style="color:var(--warn)"':""}>${v*M}%</small></button>`;
   }
   s += `</div></div>`;
 
@@ -1131,7 +1143,8 @@ function tabComp(c){
       <div class="hpbar"><i style="width:${pct}%;background:${st[1]}"></i></div>
       <div class="tracker"><span class="lbl">General damage</span><button class="tb" data-act="inc" data-path="${B}.otherDamage" data-d="-1" data-min="0">−</button><b>${num(m.otherDamage)}</b><button class="tb" data-act="inc" data-path="${B}.otherDamage" data-d="1" data-min="0">+</button></div>
       <div class="grid2" style="margin-top:12px">${m.hitLocations.length?`<button class="btn" data-act="hitloc" data-base="${B}">🎯 Roll hit location</button>`:""}<button class="btn" data-act="healAll" data-base="${B}">Heal all</button></div></div>`;
-    s += `<div class="card"><h2>Characteristics<span class="sp"></span><span class="mod">tap: roll ×5</span></h2><div class="stats cstats">${["STR","CON","SIZ","DEX","INT","POW","CHA"].filter(k=>m.characteristics[k]!==undefined&&m.characteristics[k]!=="").map(k=>{ const v=num(m.characteristics[k]); return `<button class="stat" ${rollAttrs(`${m.name} ${k}×5`, v*5)}><span>${k}</span><b>${v}</b><small>${v*5}%</small></button>`; }).join("")}</div>
+    const CM = charMult();
+    s += `<div class="card"><h2>Characteristics<span class="sp"></span><span class="mod">tap: roll ×${CM}</span></h2>${multStrip()}<div class="stats cstats">${["STR","CON","SIZ","DEX","INT","POW","CHA"].filter(k=>m.characteristics[k]!==undefined&&m.characteristics[k]!=="").map(k=>{ const v=num(m.characteristics[k]); return `<button class="stat" ${rollAttrs(`${m.name} ${k}×${CM}`, v*CM)}><span>${k}</span><b>${v}</b><small ${CM!==5?'style="color:var(--warn)"':""}>${v*CM}%</small></button>`; }).join("")}</div>
       <div class="derived" style="margin-top:10px">${[["move","Move"],["sr","Strike Rank"],["db","Dmg Bonus"],["heal","Healing"]].map(([k,l])=>`<div class="dv"><span>${l}</span><b>${esc(m.attributes[k]===""||m.attributes[k]==null?"—":m.attributes[k])}</b></div>`).join("")}</div></div>`;
     if(m.attacks.length) s += `<div class="card"><h2>Attacks<span class="sp"></span><span class="mod">DB ${esc(m.attributes.db)}</span></h2>`;
     m.attacks.forEach(a=>{ const ex = withDB(a.dmg, m.attributes.db, a.addDB);
@@ -1783,6 +1796,7 @@ const ACTS = {
   picker(){ openSheet(pickerSheet()); },
   async openChar(el){ closeSheet(); App.msg=""; await openChar(el.dataset.id); },
   party(){ closeSheet(); openParty(); },
+  charMult(el){ LS.set("rq:charMult", num(el.dataset.n)); const y = window.scrollY; render(); window.scrollTo(0, y); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },

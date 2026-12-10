@@ -65,6 +65,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Rune points: non-stackable spells spend exactly their cost; cost ranges (1–3) get a picker; stackable spells can't go below base cost.
 - Magic Points: editing POW moves MP max by the same amount (so extra points Bryan adds for magic items stay); a full pool stays full when the max changes (MP, Rune points, Recalculate).
 - Defense card (Combat tab): first dodge or parry in a round at full skill, each later one a further −20% (one shared count per character, this device only, not saved); "New round" resets it.
+- Characteristic rolls: a Difficulty strip (×1–×10, default ×5) on the Characteristics card (and companions'); the choice is kept per device (`localStorage rq:charMult`) and shown in amber when it isn't ×5.
 - d100 results: critical ≤ 1/20, special ≤ 1/5, 01–05 always succeeds, 96–00 always fails, fumble = top 1/20 of the failure range.
 - "Recalculate from characteristics" fills HP, MP, damage bonus, spirit combat damage, healing rate, strike ranks, and human hit-location HP (verified against the premades; one premade, Yanioth, has a misprint).
 
