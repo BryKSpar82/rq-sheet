@@ -661,7 +661,7 @@ async function save(){
 
 /* ============ dice ============ */
 function d(n){ return 1+Math.floor(Math.random()*n); }
-function rollPct(label, target){
+function rollPct(label, target, opts){
   const desp = App.char && App.char.mood && App.char.mood.state==="despondent" && App.view!=="home";
   if(desp) label += " (despondent −10%)";
   const t = Math.max(0, Math.round(num(target)) - (desp?10:0));
@@ -676,7 +676,7 @@ function rollPct(label, target){
   App.log.unshift({r, label:`${label} (${t}%)`, tier});
   App.log.length = Math.min(App.log.length, 20);
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
-    <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000);
+    <div class="acts">${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
   return {r, tier, t, text};
 }
 function rollExpr(expr){
@@ -1069,7 +1069,7 @@ function tabCombat(c){
       const ex = weaponExpr(w);
       const lk = findSkillRef(c, w.skillRef);
       s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
-        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}>${(a.pen||a.bon)?`${a.v}%${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
+        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}${isSpiritCombat(w)?"":' data-cbt="1"'}>${(a.pen||a.bon)?`${a.v}%${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
@@ -1084,7 +1084,7 @@ function tabCombat(c){
 App.defRound = {};
 const defPen = () => 20 * num(App.defRound[App.id]);
 const defAttrs = (label, v) => { const p = defPen(), n = num(App.defRound[App.id]);
-  return rollAttrs(p ? `${label} (${ordinal(n+1)} defense, −${p}%)` : label, Math.max(0, v - p)) + ' data-def="1"'; };
+  return rollAttrs(p ? `${label} (${ordinal(n+1)} defense, −${p}%)` : label, Math.max(0, v - p)) + ' data-def="1" data-cbt="1"'; };
 const ordinal = n => n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10] || "th"));
 const defVal = (a, raw) => { const p = defPen(); return p ? `<span style="color:var(--warn)">${Math.max(0, a.v - p)}</span><small>%</small>` : penVal(a, raw); };
 function defenseCard(c){
@@ -1257,7 +1257,7 @@ function tabComp(c){
     if(m.attacks.length) s += `<div class="card"><h2>Attacks<span class="sp"></span><span class="mod">DB ${esc(m.attributes.db)}</span></h2>`;
     m.attacks.forEach(a=>{ const ex = withDB(a.dmg, m.attributes.db, a.addDB);
       s += `<div class="wrow"><div class="nm"><b>${esc(a.name)}</b><small>${esc(ex)} · SR ${esc(a.sr)}</small></div>
-        <button class="pct" ${rollAttrs(`${m.name}: ${a.name}`, a.skill)}>${esc(a.skill)}%</button>
+        <button class="pct" ${rollAttrs(`${m.name}: ${a.name}`, a.skill)} data-cbt="1" data-who="${esc(m.name)}">${esc(a.skill)}%</button>
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(m.name)}: ${esc(a.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`; });
     if(m.attacks.length) s += `</div>`;
     if(m.skills.length){ s += `<div class="card"><h2>Skills<span class="sp"></span><span class="mod">tap to roll</span></h2>`;
@@ -1799,7 +1799,7 @@ function diceSheet(){
 /* ============ actions ============ */
 const ACTS = {
   tab(el){ App.tab = el.dataset.tab; LS.set("rq:tab", App.tab); render(); window.scrollTo(0,0); },
-  roll(el){ rollPct(el.dataset.label, el.dataset.target);
+  roll(el){ rollPct(el.dataset.label, el.dataset.target, el.dataset.cbt ? {combat:true, who:el.dataset.who||""} : null);
     if(el.dataset.def){ App.defRound[App.id] = num(App.defRound[App.id]) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } },
   defReset(){ App.defRound[App.id] = 0; const y = window.scrollY; render(); window.scrollTo(0, y); },
   defUndo(){ App.defRound[App.id] = Math.max(0, num(App.defRound[App.id]) - 1); const y = window.scrollY; render(); window.scrollTo(0, y); },
@@ -1962,6 +1962,19 @@ const ACTS = {
     if(pv===""){ toastMsg("Type the opposing value first."); return; }
     LS.set("rq:resistK", k); LS.set("rq:resistP", pv); closeSheet();
     rollPct(`Resistance: ${k==="other"?"":k==="MP"?"MP ":k+" "}${a} vs ${num(pv)}`, resistChance(a, pv)); },
+  /* Fumbles table (D20), in our own words. 16–18 also rolls the hit location for the lost armor. */
+  fumble(el){ const r = d(20), who = el.dataset.who || (App.char ? App.char.name : "");
+    const res = r<=4 ? "Can't parry next melee round." : r<=8 ? "Can't attack next melee round." : r<=12 ? "Can't attack or parry next melee round."
+      : r<=15 ? "Can't attack, parry or dodge next melee round." : r<=18 ? "Loses a piece of armor" : "Drops weapon and/or shield: 5 SR to recover it.";
+    let extra = "";
+    if(r>=16 && r<=18){ const holderObj = el.dataset.who && App.char ? (App.char.companions||[]).find(m=>m.name===el.dataset.who) : App.char;
+      const locs = (holderObj && holderObj.hitLocations && holderObj.hitLocations.length) ? holderObj.hitLocations : (App.char ? App.char.hitLocations : []);
+      const hl = d(20), loc = locs.find(l=>{ const m = String(l.range||"").match(/(\d+)\s*[-–]\s*(\d+)/); return m ? hl>=+m[1] && hl<=+m[2] : +String(l.range).trim()===hl; });
+      extra = ` from the ${loc ? loc.name.toLowerCase() : "location"} (hit location roll ${hl}).`; }
+    const text = `🎲 ${who} — Fumbles (D20): **${r}** → ${res}${extra}`;
+    App.log.unshift({r, label:"Fumbles (D20)", tier:""});
+    showToast(`<div class="tst"><div class="roll t-Fumble">${r}</div><div class="info"><b>Fumbles${who?` · ${esc(who)}`:""}</b><span>D20</span><span style="display:block;margin-top:4px;color:var(--text)">${esc(res+extra)}</span></div>
+      <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 30000); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },
