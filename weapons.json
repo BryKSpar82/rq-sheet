@@ -667,5 +667,44 @@
   "missile": true,
   "rate": "1/MR",
   "range": "100 m"
+ },
+ {
+  "name": "Small Shield",
+  "cat": "Shield",
+  "base": 15,
+  "str": 5,
+  "dex": 0,
+  "dmg": "1D3",
+  "hp": 8,
+  "enc": 1,
+  "type": "C",
+  "sr": 3,
+  "note": "Covers the shield arm against missiles."
+ },
+ {
+  "name": "Medium Shield",
+  "cat": "Shield",
+  "base": 15,
+  "str": 9,
+  "dex": 0,
+  "dmg": "1D4",
+  "hp": 12,
+  "enc": 2,
+  "type": "C",
+  "sr": 3,
+  "note": "Covers the shield arm plus one other location against missiles."
+ },
+ {
+  "name": "Large Shield",
+  "cat": "Shield",
+  "base": 15,
+  "str": 12,
+  "dex": 0,
+  "dmg": "1D6",
+  "hp": 16,
+  "enc": 3,
+  "type": "C",
+  "sr": 3,
+  "note": "Covers the shield arm plus two other adjoining locations against missiles."
  }
 ]
