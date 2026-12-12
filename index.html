@@ -2051,9 +2051,13 @@ const ACTS = {
     else w.sr = String(num(c.attributes.dexSR) + num(c.attributes.sizSR) + num(e.sr));
     if(/lasso/i.test(e.name)) w.sr = e.sr, w.dbMode = "none";
     const ref = guessSkillFor(c, e);
-    if(ref) w.skillRef = ref; else { const man = c.skills.find(g=>/^manip/i.test(g.cat)); w.skill = num(e.base) + num(man&&man.mod); }
+    let note = "";
+    if(ref) w.skillRef = ref; else { const man = c.skills.find(g=>/^manip/i.test(g.cat)); w.skill = num(e.base) + num(man&&man.mod);
+      /* any other shield: half the best shield skill, or base, whichever is better */
+      if(/shield/i.test(e.cat||e.name)){ const best = c.skills.flatMap(g=>g.list).filter(k=>/shield/i.test(k.name)).reduce((m,k)=>Math.max(m,num(k.value)),0);
+        if(Math.ceil(best/2) > w.skill){ w.skill = Math.ceil(best/2); note = " (half her best shield skill)".replace("her", "your"); } } }
     syncWeaponSkills(c); c.weapons.push(w); if(!ref) w.skill = w.skill; markDirty(); closeSheet(); render();
-    toastMsg(`Added ${e.name}${ref?` (uses ${ref})`:` at its base ${w.skill}%`}${e.missile?"":` · SR ${w.sr}`}`); },
+    toastMsg(`Added ${e.name}${ref?` (uses ${ref})`:note?` at ${w.skill}%${note}`:` at its base ${w.skill}%`}${e.missile?"":` · SR ${w.sr}`}`); },
   async wSave(el){ const w = App.char.weapons[num(el.dataset.i)], c = App.char; if(!w || !w.name) return;
     const srN = /^\d+$/.test(String(w.sr).trim()) ? Math.max(0, num(w.sr) - num(c.attributes.dexSR) - num(c.attributes.sizSR)) : null;
     const e = {name:w.name, cat:"", base:0, str:0, dex:0, dmg:w.dmg||"", hp:num(w.hp), enc:num(w.enc), type:wtypeOf(w)||"", src:"custom"};
