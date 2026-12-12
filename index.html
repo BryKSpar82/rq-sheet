@@ -753,7 +753,10 @@ function specialDamage(w, tier, kind){
   if(kind==="crush") expr = crit ? String(maxOf(base) + 2*maxDB) : `${base}${db}${maxDB?`+${maxDB}`:""}`;
   else expr = crit ? `${2*maxOf(base)}${db}` : `${base}+${base}${db}`;
   const kname = {crush:"crushing", slash:"slashing", impale:"impaling"}[kind];
-  const note = (crit ? "Ignores armor. " : "") + (kind==="impale" ? "The weapon may be stuck in the target." : "");
+  const note = (crit ? "Ignores armor. " : "")
+    + (kind==="impale" ? "If it gets through armor, the weapon is stuck: pull it free with a roll of half your weapon skill (a miss leaves it in the target)." : "")
+    + (kind==="slash" ? "If this matches or beats the location's HP, the target rolls (CON − damage)×5 or less to stay conscious." : "")
+    + (kind==="crush" && !maxOf(App.char.attributes.db) ? "No damage bonus, so the crush adds nothing extra." : "");
   return {expr, label:`${w.name}: ${crit?"critical":"special"} ${kname}`, note};
 }
 /* Weapon ↔ skill link: weapon.skillRef names a skill (e.g. Battle Axe → "1H Axe"); the weapon's % then comes from that
