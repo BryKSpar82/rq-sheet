@@ -661,6 +661,11 @@ async function save(){
 
 /* ============ dice ============ */
 function d(n){ return 1+Math.floor(Math.random()*n); }
+function specialButtons(wi, tier){ const w = App.char && App.char.weapons[wi]; if(!w || !hasDice(w.dmg)) return "";
+  const t = wtypeOf(w), b = (kind, txt) => `<button class="btn sm pri" data-act="specDmg" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}">${txt}</button>`;
+  const word = tier==="Critical" ? "Crit" : "Special";
+  if(t==="CT") return b("slash", `${word}: cut`) + b("impale", `${word}: thrust`);
+  const kind = {C:"crush", H:"crush", S:"slash", I:"impale"}[t]; return kind ? b(kind, `${word} damage`) : ""; }
 function rollPct(label, target, opts){
   const desp = App.char && App.char.mood && App.char.mood.state==="despondent" && App.view!=="home";
   if(desp) label += " (despondent −10%)";
@@ -676,7 +681,7 @@ function rollPct(label, target, opts){
   App.log.unshift({r, label:`${label} (${t}%)`, tier});
   App.log.length = Math.min(App.log.length, 20);
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
-    <div class="acts">${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
+    <div class="acts">${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
   return {r, tier, t, text};
 }
 function rollExpr(expr){
@@ -691,13 +696,13 @@ function rollExpr(expr){
   }
   return ok ? {total, parts:parts.join(" ")} : null;
 }
-function rollDamage(label, expr){
+function rollDamage(label, expr, note){
   const res = rollExpr(expr);
   if(!res){ toastMsg("Can't read dice: "+expr); return; }
   const who = App.char ? App.char.name : "";
   const text = `🎲 ${who} — ${label} (${expr}): **${res.total}**  ${res.parts}`;
   App.log.unshift({r:res.total, label:`${label} (${expr})`, tier:""});
-  showToast(`<div class="tst"><div class="roll">${res.total}</div><div class="info"><b>${esc(label)}</b><span>${esc(expr)} → ${esc(res.parts)}</span></div>
+  showToast(`<div class="tst"><div class="roll">${res.total}</div><div class="info"><b>${esc(label)}</b><span>${esc(expr)} → ${esc(res.parts)}</span>${note?`<span style="display:block;margin-top:4px;color:var(--warn)">${esc(note)}</span>`:""}</div>
     <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000);
 }
 function withDB(dmg, db, on){
@@ -721,6 +726,36 @@ function halfDB(db){
   return n === 1 ? `${sign}${half}` : `${sign}${(n-1)/2}D${d}+${half}`;
 }
 const isSpiritCombat = w => /spirit combat/i.test(w.name||"");
+/* Weapon types (RQG): decide what a special or critical hit does. Guessed from the name; set per weapon in edit mode (w.wtype, "" = none). */
+const W_TYPES = {C:"Crushing", CT:"Cut-and-thrust", H:"Hand-to-hand", I:"Impaling", S:"Slashing"};
+function guessWType(name){ const n = String(name||"").toLowerCase();
+  if(/spirit combat|lasso|net|bolas/.test(n)) return "";
+  if(/grapple|fist|punch|kick|head ?butt|cestus/.test(n)) return "H";
+  if(/claw/.test(n)) return "S";
+  if(/axe|kopis|scimitar|sickle|falchion|scythe/.test(n)) return "S";
+  if(/broadsword|shortsword|short sword|rapier|dagger|knife|greatsword|bastard/.test(n)) return "CT";
+  if(/spear|lance|javelin|pike|bow|dart|arrow|trident|harpoon/.test(n)) return "I";
+  if(/mace|club|maul|flail|hammer|sling|shield|staff|hoof|rock|stone|morning ?star|cudgel/.test(n)) return "C";
+  return ""; }
+const wtypeOf = w => (w.wtype!==undefined && w.wtype!==null) ? w.wtype : guessWType(w.name);
+/* highest possible result of a dice expression like "1D8+2" or "+1D4" */
+function maxOf(expr){ const clean = String(expr||"").replace(/\s+/g,"").toUpperCase(); let t = 0, m; const re = /([+-]?)(\d*)D(\d+)|([+-]?)(\d+)/g;
+  while((m = re.exec(clean))){ if(m[3]) t += (m[1]==="-"?-1:1)*parseInt(m[2]||"1")*parseInt(m[3]); else t += (m[4]==="-"?-1:1)*parseInt(m[5]); } return t; }
+/* Special: slash/impale roll the weapon's dice twice + damage bonus; crush adds the maximum damage bonus on top.
+   Critical: slash/impale = twice the weapon's maximum + rolled damage bonus; crush = weapon maximum + twice the maximum damage bonus.
+   A critical ignores armor; an impale can leave the weapon stuck. */
+function specialDamage(w, tier, kind){
+  const mode = dbModeOf(w), db0 = String(App.char.attributes.db||"").trim();
+  let db = mode==="none" || !db0 || db0==="0" || /^none$/i.test(db0) ? "" : (mode==="half" ? halfDB(db0) : db0);
+  if(db && !/^[+-]/.test(db)) db = "+"+db;
+  const base = String(w.dmg||"").trim(), maxDB = Math.max(0, maxOf(db)), crit = tier==="Critical";
+  let expr;
+  if(kind==="crush") expr = crit ? String(maxOf(base) + 2*maxDB) : `${base}${db}${maxDB?`+${maxDB}`:""}`;
+  else expr = crit ? `${2*maxOf(base)}${db}` : `${base}+${base}${db}`;
+  const kname = {crush:"crushing", slash:"slashing", impale:"impaling"}[kind];
+  const note = (crit ? "Ignores armor. " : "") + (kind==="impale" ? "The weapon may be stuck in the target." : "");
+  return {expr, label:`${w.name}: ${crit?"critical":"special"} ${kname}`, note};
+}
 /* Weapon ↔ skill link: weapon.skillRef names a skill (e.g. Battle Axe → "1H Axe"); the weapon's % then comes from that
    skill, and the attack row shows the skill's experience box. Unlinked weapons keep their own %. */
 function findSkillRef(c, ref){ const r = String(ref||"").trim().toLowerCase(); if(!r) return null;
@@ -1064,16 +1099,17 @@ function tabCombat(c){
         ${(()=>{ const f = findSkillRef(c, w.skillRef); return `<div class="full"><label>Uses skill</label><select data-path="weapons.${i}.skillRef" data-rr2><option value="">— its own % (not linked to a skill) —</option>${skillOptions(c, w.skillRef)}</select></div>
         <div><label>Skill %</label>${f?`<div class="fixedpts" style="font-size:16px">${esc(f.k.value)}% <small>(from the skill)</small></div>`:inp(`weapons.${i}.skill`,{num:1})}</div>`; })()}<div><label>Damage</label>${isSpiritCombat(w)?`<div class="fixedpts" style="font-size:16px">${esc(c.attributes.scd||"—")} <small>(Spirit combat damage: change it on the Character tab)</small></div>`:inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
         <div><label>HP</label>${inp(`weapons.${i}.hp`,{num:1})}</div><div><label>ENC</label>${inp(`weapons.${i}.enc`,{num:1,dec:1})}</div><div><label>Range</label>${inp(`weapons.${i}.range`,{ph:"missile"})}</div>
+        <div class="db" style="grid-column:1/-1"><label style="margin:0">Weapon type</label><select data-path="weapons.${i}.wtype" data-rr2><option value="" ${!wtypeOf(w)?"selected":""}>— none —</option>${Object.entries(W_TYPES).map(([k,l])=>`<option value="${k}" ${wtypeOf(w)===k?"selected":""}>${k} · ${l}</option>`).join("")}</select></div>
         <div class="db" style="grid-column:1/-1"><label style="margin:0">Damage bonus</label><select data-path="weapons.${i}.dbMode" data-rr2>${[["full","Full (melee)"],["half","Half (thrown, sling)"],["none","None (bow, crossbow)"]].map(([v,l])=>`<option value="${v}" ${dbModeOf(w)===v?"selected":""}>${l}</option>`).join("")}</select></div></div>`;
     } else {
       const ex = weaponExpr(w);
       const lk = findSkillRef(c, w.skillRef);
-      s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
-        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}${isSpiritCombat(w)?"":' data-cbt="1"'}>${(a.pen||a.bon)?`${a.v}%${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
+      s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · <span title="${esc(W_TYPES[wtypeOf(w)]||"")}">${esc(wtypeOf(w))}</span>`:""} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
+        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}"`}>${(a.pen||a.bon)?`${a.v}%${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
-  s += addBtn("weapons","Add weapon") + `<p class="hint">Tick the box for an experience check (it ticks the weapon's skill too). Tap the % to attack, the die to roll damage. Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
+  s += addBtn("weapons","Add weapon") + `<p class="hint">Tick the box for an experience check (it ticks the weapon's skill too). Tap the % to attack, the die to roll damage; on a special or critical hit the result offers the right damage for the weapon type (C crushing, CT cut-and-thrust, H hand-to-hand, I impaling, S slashing). Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
   return s;
 }
 
@@ -1799,7 +1835,7 @@ function diceSheet(){
 /* ============ actions ============ */
 const ACTS = {
   tab(el){ App.tab = el.dataset.tab; LS.set("rq:tab", App.tab); render(); window.scrollTo(0,0); },
-  roll(el){ rollPct(el.dataset.label, el.dataset.target, el.dataset.cbt ? {combat:true, who:el.dataset.who||""} : null);
+  roll(el){ rollPct(el.dataset.label, el.dataset.target, el.dataset.cbt ? {combat:true, who:el.dataset.who||"", wi:el.dataset.wi} : null);
     if(el.dataset.def){ App.defRound[App.id] = num(App.defRound[App.id]) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } },
   defReset(){ App.defRound[App.id] = 0; const y = window.scrollY; render(); window.scrollTo(0, y); },
   defUndo(){ App.defRound[App.id] = Math.max(0, num(App.defRound[App.id]) - 1); const y = window.scrollY; render(); window.scrollTo(0, y); },
@@ -1975,6 +2011,7 @@ const ACTS = {
     App.log.unshift({r, label:"Fumbles (D20)", tier:""});
     showToast(`<div class="tst"><div class="roll t-Fumble">${r}</div><div class="info"><b>Fumbles${who?` · ${esc(who)}`:""}</b><span>D20</span><span style="display:block;margin-top:4px;color:var(--text)">${esc(res+extra)}</span></div>
       <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 30000); },
+  specDmg(el){ const w = App.char.weapons[num(el.dataset.wi)]; if(!w) return; const r = specialDamage(w, el.dataset.tier, el.dataset.kind); rollDamage(r.label, r.expr, r.note); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },
