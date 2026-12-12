@@ -13,6 +13,7 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 | `index.html` | **Generated. Never edit by hand.** Run `python3 tools/build.py` after changing the source. |
 | `characters/*.json` | One file per character (the file name is the character id, e.g. `vasana.json`). |
 | `spells.json` | Shared spell library for all characters (Spirit, Rune, Sorcery). |
+| `weapons.json` | Weapons list (stats only, from Bryan's core-rulebook tables; custom entries have `src:"custom"`). |
 | `campaign.json` | Campaign home page data (created by the GM's first save; absent = empty page). |
 | `manifest.webmanifest`, `icon*` | "Add to Home Screen" support. |
 | `README.md` | Setup and usage guide for Bryan. |
@@ -69,6 +70,8 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Characteristic rolls: a Difficulty strip (×1–×10, default ×5) on the Characteristics card (and companions'); the choice is kept per device (`localStorage rq:charMult`) and shown in amber when it isn't ×5.
 - Resistance roll ("⚖ Resistance roll" on the Characteristics card): chance = 50 + 5 × (active − passive), the Resistance Table as a formula; active = a characteristic, current Magic Points or a typed value; passive typed in; last choice remembered per device.
 - Weapon types & special damage: a special/critical attack with a character's weapon offers the matching damage in the result pop-up (`specialDamage`). Special: slash/impale = weapon dice twice + damage bonus; crush = normal + maximum damage bonus. Critical: slash/impale = 2 × weapon maximum + rolled damage bonus; crush = weapon maximum + 2 × maximum damage bonus; ignores armor. Impales note the weapon may stick. CT weapons get "cut" and "thrust" buttons; H (fist, kick) counts as crushing.
+- Weapons list: "＋ From weapons list" (edit mode, Combat tab) adds a listed weapon: melee SR = character's DEX SR + SIZ SR + the weapon's SR; missiles use the rate of fire and range; links `skillRef` by name/category (Axe (1H) → "1H Axe", held javelin → "1H Spear") or else uses base % + Manipulation modifier. "⤴ Save to weapons list" stores a character's weapon (SR minus that character's DEX/SIZ SR), fetch-and-replace like the other shared files.
+- Throwing axes (and rocks) are type I per the official Q&A: on a special they're stuck but do NOT do impaling double damage (`specialDamage` handles it).
 - Fumbles: a fumbled attack, parry or dodge (buttons marked `data-cbt`, not Spirit Combat or skills) offers "Roll on Fumbles" in the result pop-up: D20 on the Fumbles table in our own short wording; 16–18 also rolls the hit location for the lost armor.
 - Augment (Character tab card "✦ Augment", official corrected table p.144): roll a Rune, Passion or skill to boost another skill/passion. Success/special/critical → +20/+30/+50% (`inspired`, shown with ✦ on skills, weapons via `skillRef`, passions) and an experience check on what was rolled; Rune/Passion bonuses last until "End scene", skill augments are `once` (next roll only, "Used" clears them).
   Rune failure → "shaken" (−20% on that Rune and its Rune spells until "Meditated a day"); Rune fumble → lose 1D10% (not below 0, or 1 if it has an opposite; the opposite gains it) and "turmoil" (can't be rolled, `findRune` skips it) until "Turmoil over".
@@ -85,6 +88,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 ## Ideas parked for later
 - **Simple battle map** (Bryan, Dec 2026): a plain grid on a white or tan background with colored dots for the characters and the enemies, moved by tapping/dragging. Open questions: shared between both phones (saved to GitHub like campaign.json, so the other phone needs ↻ or a poll to see moves; no true live sync on GitHub Pages) or GM-only and screen-shared on Discord; whether only the GM moves tokens. Pairs naturally with the strike rank tracker (same token list).
 - **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes. Could also hold a **combat results helper**: pick the attack result and the parry/dodge result, see the outcome. Write it in our own short wording, never the book's Attack & Parry / Dodge Results text (public repo). Bryan keeps the full tables privately in Obsidian.
+- **Core-rulebook D100 Fumbles table** (Bryan, Dec 2026): keep the Starter Set D20 table for now; switch to the core D100 table (in our own short wording, separate attack/parry results, sheet rolls the extra dice) after more sessions.
 - **Characteristics roller** for creating characters from scratch (after the premades).
 - **Starter-mode switch** to hide advanced rules. Decided against for now; they'll just ignore those rules early on.
 - **Worn / Carried checkboxes** for armor and gear. Decided against for now.

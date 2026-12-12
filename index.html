@@ -469,6 +469,15 @@ const online = () => !!(App.cfg.owner && App.cfg.repo);
    so one person's save can never undo another person's changes to other spells or fields. */
 App.lib = {}; App.libSha = null; App.libDirty = false; App.libEdits = {};
 const LIB_FILE = "spells.json";
+/* Weapons list (weapons.json): stats only (name, cat, base, str, dex, dmg, hp, enc, sr or rate/range, type, missile?).
+   "From weapons list" adds one to a character; "Save to weapons list" stores a character's weapon for everyone.
+   Saves re-fetch the file and add/replace just that one entry. */
+const WLIST_FILE = "weapons.json";
+App.wlist = [];
+async function loadWList(){
+  try{ if(online()){ const r = await ghGetFile(WLIST_FILE); App.wlist = Array.isArray(r.data) ? r.data : []; LS.set("rq:wlist", App.wlist); return; } }catch(e){ if(e.status===404){ App.wlist = []; return; } }
+  try{ const r = await fetch(WLIST_FILE, {cache:"no-store"}); if(r.ok){ App.wlist = await r.json(); return; } }catch(e){}
+  App.wlist = LS.get("rq:wlist", []) || []; }
 const libKey = n => String(n||"").toLowerCase().replace(/\s+\d+$/,"").trim();
 /* library key for a spell of a given kind: same-named spells of other kinds live under "<name> (<kind>)" */
 const LIB_PLACEHOLDER = /\((type|substance|species|entity|weapon|metal|body part|animal|elemental|humanoid|discorporate spirit)\)$/;
@@ -732,6 +741,7 @@ function guessWType(name){ const n = String(name||"").toLowerCase();
   if(/spirit combat|lasso|net|bolas/.test(n)) return "";
   if(/grapple|fist|punch|kick|head ?butt|cestus/.test(n)) return "H";
   if(/claw/.test(n)) return "S";
+  if(/throw(n|ing)? axe|axe,? throw/.test(n)) return "I";            // official: type I, gets stuck, but no impaling damage
   if(/axe|kopis|scimitar|sickle|falchion|scythe/.test(n)) return "S";
   if(/broadsword|shortsword|short sword|rapier|dagger|knife|greatsword|bastard/.test(n)) return "CT";
   if(/spear|lance|javelin|pike|bow|dart|arrow|trident|harpoon/.test(n)) return "I";
@@ -749,11 +759,13 @@ function specialDamage(w, tier, kind){
   let db = mode==="none" || !db0 || db0==="0" || /^none$/i.test(db0) ? "" : (mode==="half" ? halfDB(db0) : db0);
   if(db && !/^[+-]/.test(db)) db = "+"+db;
   const base = String(w.dmg||"").trim(), maxDB = Math.max(0, maxOf(db)), crit = tier==="Critical";
-  let expr;
-  if(kind==="crush") expr = crit ? String(maxOf(base) + 2*maxDB) : `${base}${db}${maxDB?`+${maxDB}`:""}`;
+  let expr; const noImp = kind==="impale" && /axe|\brock\b/i.test(w.name||"");   // throwing axes and rocks: stuck, but no impaling damage
+  if(noImp) expr = crit ? `${maxOf(base)}${db}` : `${base}${db}`;
+  else if(kind==="crush") expr = crit ? String(maxOf(base) + 2*maxDB) : `${base}${db}${maxDB?`+${maxDB}`:""}`;
   else expr = crit ? `${2*maxOf(base)}${db}` : `${base}+${base}${db}`;
   const kname = {crush:"crushing", slash:"slashing", impale:"impaling"}[kind];
   const note = (crit ? "Ignores armor. " : "")
+    + (noImp ? "Thrown axes and rocks don't do impaling (double) damage. " : "")
     + (kind==="impale" ? "If it gets through armor, the weapon is stuck: pull it free with a roll of half your weapon skill (a miss leaves it in the target)." : "")
     + (kind==="slash" ? "If this matches or beats the location's HP, the target rolls (CON − damage)×5 or less to stay conscious." : "")
     + (kind==="crush" && !maxOf(App.char.attributes.db) ? "No damage bonus, so the crush adds nothing extra." : "");
@@ -1069,6 +1081,22 @@ function inspirationCard(c){
     : `<div class="ieff warn"><b>${esc(k)}</b> shaken: −20% on all rolls using it until a day is spent meditating on it. <button class="btn sm" data-act="runeClear" data-k="${esc(k)}">Meditated a day</button></div>`);
   return s + `</div>`;
 }
+/* which of the character's skills a listed weapon uses: its own name, then the category (Axe (1H) → 1H Axe) */
+function guessSkillFor(c, e){ const cands = [e.name, e.name.replace(/\s*\(.*\)$/,"")];
+  const m = String(e.cat||"").match(/^(.*?)\s*\((1H|2H)\)$/); if(m) cands.push(`${m[2]} ${m[1]}`);
+  if(/javelin \(held\)|short spear \(1h\)/i.test(e.name)) cands.unshift("1H Spear");
+  if(/short spear \(2h\)/i.test(e.name)) cands.unshift("2H Spear");
+  if(/\(thrown\)/i.test(e.name)) cands.unshift(e.cat, e.name.replace(/\s*\(thrown\)/i,""));
+  if(e.cat) cands.push(e.cat);
+  for(const n of cands){ const f = findSkillRef(c, n); if(f) return f.k.name; } return ""; }
+function wPickSheet(){ const q = String(App.wq||"").toLowerCase(), c = App.char;
+  const list = App.wlist.filter(e=>!q || (e.name+" "+e.cat).toLowerCase().includes(q));
+  const cats = [...new Set(list.map(e=>e.cat||"Custom"))];
+  return `<h3>Weapons list<small>${App.wlist.length} weapons · tap to add</small></h3>
+    <input id="wq" placeholder="Search, e.g. axe, bow, mace" value="${esc(App.wq||"")}" style="margin-bottom:8px">
+    ${cats.map(cat=>`<div class="unt" style="margin-top:10px">${esc(cat)}</div>${list.filter(e=>(e.cat||"Custom")===cat).map(e=>{
+      const sr = e.missile ? (e.rate||"") : `SR ${num(c.attributes.dexSR)+num(c.attributes.sizSR)+num(e.sr)}`;
+      return `<button class="pick" data-act="wAdd" data-n="${esc(e.name)}"><div style="flex:1;min-width:0"><b>${esc(e.name)}</b><small>${esc([e.dmg||"no damage", sr, e.type?`type ${e.type}`:"", typeof e.hp==="number"&&e.hp?`HP ${e.hp}`:e.hp&&e.hp!==0?`parry: ${e.hp}`:"", e.enc?`ENC ${e.enc}`:"", e.range||""].filter(Boolean).join(" · "))}</small>${(num(e.str)>num(c.characteristics.STR)||num(e.dex)>num(c.characteristics.DEX))?`<small style="color:var(--warn)">needs STR ${e.str||"–"} / DEX ${e.dex||"–"}</small>`:""}</div></button>`; }).join("")}`).join("") || `<p class="hint">No weapons match.</p>`}`; }
 function tabCombat(c){
   const max = num(c.attributes.hp), cur = hpNow(c);
   const pct = max ? Math.max(0, Math.min(100, cur/max*100)) : 0;
@@ -1103,6 +1131,7 @@ function tabCombat(c){
         <div><label>Skill %</label>${f?`<div class="fixedpts" style="font-size:16px">${esc(f.k.value)}% <small>(from the skill)</small></div>`:inp(`weapons.${i}.skill`,{num:1})}</div>`; })()}<div><label>Damage</label>${isSpiritCombat(w)?`<div class="fixedpts" style="font-size:16px">${esc(c.attributes.scd||"—")} <small>(Spirit combat damage: change it on the Character tab)</small></div>`:inp(`weapons.${i}.dmg`)}</div><div><label>SR</label>${inp(`weapons.${i}.sr`)}</div>
         <div><label>HP</label>${inp(`weapons.${i}.hp`,{num:1})}</div><div><label>ENC</label>${inp(`weapons.${i}.enc`,{num:1,dec:1})}</div><div><label>Range</label>${inp(`weapons.${i}.range`,{ph:"missile"})}</div>
         <div class="db" style="grid-column:1/-1"><label style="margin:0">Weapon type</label><select data-path="weapons.${i}.wtype" data-rr2><option value="" ${!wtypeOf(w)?"selected":""}>— none —</option>${Object.entries(W_TYPES).map(([k,l])=>`<option value="${k}" ${wtypeOf(w)===k?"selected":""}>${k} · ${l}</option>`).join("")}</select></div>
+        <div style="grid-column:1/-1;text-align:right"><button class="btn sm" data-act="wSave" data-i="${i}">⤴ Save to weapons list</button></div>
         <div class="db" style="grid-column:1/-1"><label style="margin:0">Damage bonus</label><select data-path="weapons.${i}.dbMode" data-rr2>${[["full","Full (melee)"],["half","Half (thrown, sling)"],["none","None (bow, crossbow)"]].map(([v,l])=>`<option value="${v}" ${dbModeOf(w)===v?"selected":""}>${l}</option>`).join("")}</select></div></div>`;
     } else {
       const ex = weaponExpr(w);
@@ -1112,7 +1141,7 @@ function tabCombat(c){
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
     }
   });
-  s += addBtn("weapons","Add weapon") + `<p class="hint">Tick the box for an experience check (it ticks the weapon's skill too). Tap the % to attack, the die to roll damage; on a special or critical hit the result offers the right damage for the weapon type (C crushing, CT cut-and-thrust, H hand-to-hand, I impaling, S slashing). Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
+  s += (E() ? `<div class="grid2" style="margin-top:8px"><button class="btn add" data-act="wPick">＋ From weapons list</button>${addBtn("weapons","Add weapon (blank)").replace('class="btn add"','class="btn add" style="margin:0"')}</div>` : "") + `<p class="hint">Tick the box for an experience check (it ticks the weapon's skill too). Tap the % to attack, the die to roll damage; on a special or critical hit the result offers the right damage for the weapon type (C crushing, CT cut-and-thrust, H hand-to-hand, I impaling, S slashing). Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
   return s;
 }
 
@@ -2015,6 +2044,29 @@ const ACTS = {
     showToast(`<div class="tst"><div class="roll t-Fumble">${r}</div><div class="info"><b>Fumbles${who?` · ${esc(who)}`:""}</b><span>D20</span><span style="display:block;margin-top:4px;color:var(--text)">${esc(res+extra)}</span></div>
       <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 30000); },
   specDmg(el){ const w = App.char.weapons[num(el.dataset.wi)]; if(!w) return; const r = specialDamage(w, el.dataset.tier, el.dataset.kind); rollDamage(r.label, r.expr, r.note); },
+  wPick(){ if(!App.wlist.length){ toastMsg("The weapons list couldn't be loaded."); return; } App.wq = ""; openSheet(wPickSheet); setTimeout(()=>{ const f=$("#wq"); if(f) f.focus(); }, 50); },
+  wAdd(el){ const e = App.wlist.find(x=>x.name===el.dataset.n); if(!e) return; const c = App.char;
+    const w = {name:e.name, dmg:e.dmg||"", hp:typeof e.hp==="number"?e.hp:0, enc:e.enc||0, wtype:e.type||""};
+    if(e.missile){ w.sr = e.rate||""; w.range = e.range||""; w.dbMode = /bow|crossbow|atlatl/i.test(e.cat) ? "none" : "half"; }
+    else w.sr = String(num(c.attributes.dexSR) + num(c.attributes.sizSR) + num(e.sr));
+    if(/lasso/i.test(e.name)) w.sr = e.sr, w.dbMode = "none";
+    const ref = guessSkillFor(c, e);
+    if(ref) w.skillRef = ref; else { const man = c.skills.find(g=>/^manip/i.test(g.cat)); w.skill = num(e.base) + num(man&&man.mod); }
+    syncWeaponSkills(c); c.weapons.push(w); if(!ref) w.skill = w.skill; markDirty(); closeSheet(); render();
+    toastMsg(`Added ${e.name}${ref?` (uses ${ref})`:` at its base ${w.skill}%`}${e.missile?"":` · SR ${w.sr}`}`); },
+  async wSave(el){ const w = App.char.weapons[num(el.dataset.i)], c = App.char; if(!w || !w.name) return;
+    const srN = /^\d+$/.test(String(w.sr).trim()) ? Math.max(0, num(w.sr) - num(c.attributes.dexSR) - num(c.attributes.sizSR)) : null;
+    const e = {name:w.name, cat:"", base:0, str:0, dex:0, dmg:w.dmg||"", hp:num(w.hp), enc:num(w.enc), type:wtypeOf(w)||"", src:"custom"};
+    if(srN===null){ e.missile = true; e.rate = String(w.sr||""); e.range = w.range||""; } else e.sr = srN;
+    const old = App.wlist.find(x=>x.name.toLowerCase()===w.name.toLowerCase()); if(old) e.cat = old.cat, e.base = old.base, e.str = old.str, e.dex = old.dex;
+    const put = list => { const i = list.findIndex(x=>x.name.toLowerCase()===e.name.toLowerCase()); if(i>=0) list[i] = e; else list.push(e); return list; };
+    if(!online()){ App.wlist = put(App.wlist); LS.set("rq:wlist", App.wlist); toastMsg(`${e.name} saved to the weapons list on this device.`); return; }
+    if(!App.cfg.token){ toastMsg("Add your GitHub token in Settings to save."); return; }
+    for(let t=0; t<2; t++){ let cur = [], sha = null;
+      try{ const r = await ghGetFile(WLIST_FILE); cur = Array.isArray(r.data) ? r.data : []; sha = r.sha; }catch(err){ if(err.status!==404){ toastMsg("Couldn't reach GitHub: "+err.message); return; } }
+      try{ await ghPutFile(WLIST_FILE, put(cur), sha, `Weapons list: ${old?"update":"add"} ${e.name}`); App.wlist = cur; LS.set("rq:wlist", cur);
+        toastMsg(`${e.name} ${old?"updated in":"added to"} the weapons list ✓ (SR ${e.missile?e.rate:e.sr} without this character's DEX/SIZ SR)`); return; }
+      catch(err){ if((err.status===409||err.status===422) && !t) continue; toastMsg("Couldn't save: "+err.message); return; } } },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },
@@ -2079,6 +2131,7 @@ document.addEventListener("input", e=>{
     return; }
   if(el.dataset.lib){ const [k, f] = [el.dataset.lib.slice(0, el.dataset.lib.lastIndexOf(".")), el.dataset.lib.slice(el.dataset.lib.lastIndexOf(".")+1)];
     libSet(k, f, el.value); return; }
+  if(el.id==="wq"){ App.wq = el.value; const y = $("#sheet .body") ? $("#sheet .body").scrollTop : 0; refreshSheet(); const f = $("#wq"); if(f){ f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
   if(el.id==="rsA" || el.id==="rsP" || el.id==="rsK"){ const k = $("#rsK").value, av = $("#rsA");
     if(el.id==="rsK" && k!=="other") av.value = k==="MP" ? num(App.char.attributes.mpCur) : num(App.char.characteristics[k]);
     const out = $("#rsOut"); if(out) out.innerHTML = resistText(av.value, $("#rsP").value); return; }
@@ -2112,7 +2165,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Enter"){ if(e.target.id===
 
 /* ============ start ============ */
 async function start(){
-  await Promise.all([loadRoster(), loadLib(), loadCamp()]);
+  await Promise.all([loadRoster(), loadLib(), loadCamp(), loadWList()]);
   const want = new URL(location.href).searchParams.get("char");
   if(want && App.ids.includes(want)) await openChar(want);   // ?char=<id> still opens a character directly
   else { App.view = "home"; render(); }
