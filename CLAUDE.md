@@ -67,6 +67,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 - Magic Points: editing POW moves MP max by the same amount (so extra points Bryan adds for magic items stay); a full pool stays full when the max changes (MP, Rune points, Recalculate).
 - Defense card (Combat tab): first dodge or parry in a round at full skill, each later one a further −20% (one shared count per character, this device only, not saved); "New round" resets it.
 - Characteristic rolls: a Difficulty strip (×1–×10, default ×5) on the Characteristics card (and companions'); the choice is kept per device (`localStorage rq:charMult`) and shown in amber when it isn't ×5.
+- Resistance roll ("⚖ Resistance roll" on the Characteristics card): chance = 50 + 5 × (active − passive), the Resistance Table as a formula; active = a characteristic, current Magic Points or a typed value; passive typed in; last choice remembered per device.
 - Augment (Character tab card "✦ Augment", official corrected table p.144): roll a Rune, Passion or skill to boost another skill/passion. Success/special/critical → +20/+30/+50% (`inspired`, shown with ✦ on skills, weapons via `skillRef`, passions) and an experience check on what was rolled; Rune/Passion bonuses last until "End scene", skill augments are `once` (next roll only, "Used" clears them).
   Rune failure → "shaken" (−20% on that Rune and its Rune spells until "Meditated a day"); Rune fumble → lose 1D10% (not below 0, or 1 if it has an opposite; the opposite gains it) and "turmoil" (can't be rolled, `findRune` skips it) until "Turmoil over".
   Passion failure → `mood:{state:"despondent"}`: rollPct takes −10% off every d100 roll, banner on every tab, cleared by "Situation over" or End scene; Passion fumble → lose 1D10% and `mood:{state:"despair"}` (retreat/hide only) until "Despair over" (GM's call).
@@ -81,7 +82,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
 
 ## Ideas parked for later
 - **Simple battle map** (Bryan, Dec 2026): a plain grid on a white or tan background with colored dots for the characters and the enemies, moved by tapping/dragging. Open questions: shared between both phones (saved to GitHub like campaign.json, so the other phone needs ↻ or a poll to see moves; no true live sync on GitHub Pages) or GM-only and screen-shared on Discord; whether only the GM moves tokens. Pairs naturally with the strike rank tracker (same token list).
-- **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes.
+- **Strike rank tracker:** a GM-only view on Bryan's device, with a round counter, a 1–12 strike rank strip, and quick name-only tokens for foes. Could also hold a **combat results helper**: pick the attack result and the parry/dodge result, see the outcome. Write it in our own short wording, never the book's Attack & Parry / Dodge Results text (public repo). Bryan keeps the full tables privately in Obsidian.
 - **Characteristics roller** for creating characters from scratch (after the premades).
 - **Starter-mode switch** to hide advanced rules. Decided against for now; they'll just ignore those rules early on.
 - **Worn / Carried checkboxes** for armor and gear. Decided against for now.

@@ -907,6 +907,11 @@ function renderHeader(){
 /* Characteristic roll multiplier: ×5 is normal; the GM can make a roll easier (up to ×10) or harder (down to ×1).
    Kept on this device until changed; 01–05 still always succeeds and 96–00 always fails. */
 const charMult = () => Math.min(10, Math.max(1, num(LS.get("rq:charMult", 5)) || 5));
+/* Resistance Table as a formula: chance = 50% + 5% × (active − passive). Over 100 or under 0 is shown as is;
+   01–05 still always succeeds and 96–00 always fails (rollPct). */
+const resistChance = (a, p) => 50 + 5*(num(a) - num(p));
+const resistText = (a, p) => { const ch = resistChance(a, p), d = num(a) - num(p);
+  return `<b style="font:700 28px var(--serif)">${ch}%</b><br><small style="color:var(--muted)">50% ${d>=0?"+":"−"} 5 × ${Math.abs(d)} (${num(a)} vs ${num(p)})${ch>95?" · 96–00 still fails":ch<5?" · 01–05 still succeeds":""}</small>`; };
 const multStrip = () => { const M = charMult();
   return `<div class="mult"><span>Difficulty</span>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-act="charMult" data-n="${n}" class="${n===M?(n===5?'on':'on alt'):''}">×${n}</button>`).join("")}</div>
     <p class="hint" style="margin:2px 0 8px">×5 normal · ×10 simple · ×1 nearly impossible${M!==5?` · <b style="color:var(--warn)">set to ×${M}</b>, tap ×5 to go back`:""}</p>`; };
@@ -944,7 +949,7 @@ function tabChar(c){
     s += E() ? `<div class="stat"><span>${k}</span>${inp("characteristics."+k,{num:1})}</div>`
              : `<button class="stat" ${rollAttrs(`${k}×${M}`, v*M)}><span>${k}</span><b>${v}</b><small ${M!==5?'style="color:var(--warn)"':""}>${v*M}%</small></button>`;
   }
-  s += `</div></div>`;
+  s += `</div>${E()?"":`<button class="btn full" style="margin-top:10px" data-act="resist">⚖ Resistance roll</button>`}</div>`;
 
   const DV = [["hp","Hit Points"],["mp","Magic Pts"],["db","Dmg Bonus"],["scd","Spirit Dmg"],["heal","Healing"],["dexSR","DEX SR"],["sizSR","SIZ SR"],["move","Move"]];
   s += `<div class="card"><h2>Attributes</h2><div class="derived">${DV.map(([k,l])=>`<div class="dv"><span>${l}</span>${E()?inp("attributes."+k,{num:!["db","scd"].includes(k)}):(k==="move"&&encPen(c).mov?`<b>${Math.max(0,num(c.attributes.move)-encPen(c).mov)}</b><s class="was">${esc(c.attributes.move)}</s>`:`<b>${esc(c.attributes[k])}</b>`)}</div>`).join("")}</div>
@@ -1943,6 +1948,20 @@ const ACTS = {
   moodClear(){ delete App.char.mood; markDirty(); render(); },
   inspEnd(){ const c = App.char; c.inspired = c.inspired.filter(x=>x.once); if(c.mood && c.mood.state==="despondent") delete c.mood; markDirty(); render(); toastMsg("Scene over: augment bonuses cleared."); },
   runeClear(el){ delete App.char.runeState[el.dataset.k]; markDirty(); render(); },
+  resist(){ const c = App.char, last = LS.get("rq:resistK","STR"), K = ["STR","CON","SIZ","DEX","INT","POW","CHA"];
+    const startA = last==="MP" ? num(c.attributes.mpCur) : last==="other" ? 10 : num(c.characteristics[last]);
+    openSheet(()=>`<h3>Resistance roll<small>active vs passive, like the Resistance Table</small></h3>
+      <div class="grid2"><div class="fld"><label>Active (you)</label><select id="rsK">${K.map(k=>`<option value="${k}" ${k===last?"selected":""}>${k} ${num(c.characteristics[k])}</option>`).join("")}<option value="MP" ${last==="MP"?"selected":""}>Magic Points ${num(c.attributes.mpCur)}</option><option value="other" ${last==="other"?"selected":""}>Other (type it)</option></select></div>
+        <div class="fld"><label>Your value</label><input id="rsA" type="number" inputmode="numeric" value="${startA}"></div></div>
+      <div class="fld" style="margin-top:8px"><label>Passive (the opposing value)</label><input id="rsP" type="number" inputmode="numeric" placeholder="e.g. the foe's SIZ" value="${esc(LS.get("rq:resistP",""))}"></div>
+      <div id="rsOut" style="text-align:center;margin:12px 0">${resistText(startA, LS.get("rq:resistP","") || startA)}</div>
+      <button class="btn pri full" data-act="resistRoll">Roll</button>
+      <p class="hint">Chance = 50% + 5% for every point you're ahead (or − 5% for every point behind). Examples: STR vs SIZ to lift or push someone, POW vs POW, Magic Points vs Magic Points for spells.</p>`);
+    setTimeout(()=>{ const f=$("#rsP"); if(f && !f.value) f.focus(); }, 50); },
+  resistRoll(){ const k = $("#rsK").value, a = num($("#rsA").value), pv = $("#rsP").value;
+    if(pv===""){ toastMsg("Type the opposing value first."); return; }
+    LS.set("rq:resistK", k); LS.set("rq:resistP", pv); closeSheet();
+    rollPct(`Resistance: ${k==="other"?"":k==="MP"?"MP ":k+" "}${a} vs ${num(pv)}`, resistChance(a, pv)); },
   togglePartyAll(){ App.showAllParty = !App.showAllParty; render(); },
   closeParty(){ App.view = App.char ? "sheet" : "home"; render(); },
   home(){ openHome(); },
@@ -2007,6 +2026,9 @@ document.addEventListener("input", e=>{
     return; }
   if(el.dataset.lib){ const [k, f] = [el.dataset.lib.slice(0, el.dataset.lib.lastIndexOf(".")), el.dataset.lib.slice(el.dataset.lib.lastIndexOf(".")+1)];
     libSet(k, f, el.value); return; }
+  if(el.id==="rsA" || el.id==="rsP" || el.id==="rsK"){ const k = $("#rsK").value, av = $("#rsA");
+    if(el.id==="rsK" && k!=="other") av.value = k==="MP" ? num(App.char.attributes.mpCur) : num(App.char.characteristics[k]);
+    const out = $("#rsOut"); if(out) out.innerHTML = resistText(av.value, $("#rsP").value); return; }
   if(el.id==="spBoost"){ const b = $("[data-act=spendSpell]"); if(b && b.dataset.base!==undefined) b.textContent = `Spend ${num(b.dataset.base)+num(el.value)} MP`; return; }
   if(el.id==="spPts"){ App.spellPts = el.value; if($("#spMod")) App.spellMod = $("#spMod").value; if($("#spBoost")) App.spellBoost = $("#spBoost").value; refreshSheet(); return; }
   if(el.dataset.camp!==undefined){ let v = el.value;
