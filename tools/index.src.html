@@ -169,6 +169,9 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .mntoff span{flex:1;font:600 15px var(--serif)}
 .card.mnt .ieff{margin:8px 0 0}
 .chargerow{margin:-4px 0 8px 32px}
+.jlog{max-height:45vh;overflow:auto;font-size:13px;line-height:1.35;border-top:1px solid var(--line)}
+.jlog div{padding:6px 2px;border-bottom:1px solid var(--line)}
+.jlog small{display:block;color:var(--muted);font-size:11px}
 .defbar{display:flex;align-items:center;gap:8px;margin:-4px 0 6px;font-size:13px;color:var(--muted)}
 .defbar span{flex:1}
 .pchk{display:grid;place-items:center;background:var(--panel2);padding-left:8px}
@@ -695,6 +698,7 @@ function rollPct(label, target, opts){
   const text = `🎲 ${who} — ${label} (${t}%): **${r}** → ${tier}`;
   App.log.unshift({r, label:`${label} (${t}%)`, tier});
   App.log.length = Math.min(App.log.length, 20);
+  logEvent(`d100 ${label}: rolled ${r} vs ${t}% (crit ≤${crit}, special ≤${spec}, fumble ≥${101-fum}) → ${tier}`);
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
     <div class="acts">${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
   return {r, tier, t, text};
@@ -711,12 +715,34 @@ function rollExpr(expr){
   }
   return ok ? {total, parts:parts.join(" ")} : null;
 }
+/* ---- Session log: every roll and key change, saved on this device (last 500), shown in the dice panel with Copy / Download / Clear.
+   Meant for playtests: Bryan shares it so the sheet's math can be checked. */
+App.journal = (()=>{ try{ return LS.get("rq:journal", []) || []; }catch(e){ return []; } })();
+function logEvent(text, who){
+  const w = who!==undefined ? who : (App.char && App.view!=="home" ? App.char.name : "");
+  App.journal.push({at:new Date().toISOString(), who:w, text:String(text)});
+  if(App.journal.length > 500) App.journal.splice(0, App.journal.length - 500);
+  LS.set("rq:journal", App.journal);
+}
+const fmtLogTime = iso => { const d0 = new Date(iso); return isNaN(d0) ? "" : d0.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"}); };
+function journalText(){
+  let last = "";
+  return `RuneQuest sheet log — exported ${new Date().toLocaleString()}\n` + App.journal.map(e=>{ const day = new Date(e.at).toDateString(); const head = day!==last ? `\n— ${new Date(e.at).toLocaleDateString()} —\n` : ""; last = day;
+    return `${head}[${fmtLogTime(e.at)}] ${e.who?e.who+" — ":""}${e.text}`; }).join("\n");
+}
+function logPathName(p){ const c = App.char||{};
+  if(p==="attributes.mpCur") return "Magic Points"; if(p==="otherDamage") return "General damage";
+  let m = /^cults\.(\d+)\.rpCur$/.exec(p); if(m) return `Rune points (${(c.cults[+m[1]]||{}).name||"cult"})`;
+  m = /^companions\.(\d+)\.attributes\.mpCur$/.exec(p); if(m) return `${(c.companions[+m[1]]||{}).name||"Companion"} Magic Points`;
+  m = /^companions\.(\d+)\.otherDamage$/.exec(p); if(m) return `${(c.companions[+m[1]]||{}).name||"Companion"} general damage`;
+  return p; }
 function rollDamage(label, expr, note){
   const res = rollExpr(expr);
   if(!res){ toastMsg("Can't read dice: "+expr); return; }
   const who = App.char ? App.char.name : "";
   const text = `🎲 ${who} — ${label} (${expr}): **${res.total}**  ${res.parts}`;
   App.log.unshift({r:res.total, label:`${label} (${expr})`, tier:""});
+  logEvent(`Damage ${label}: ${expr} → ${res.parts} = ${res.total}${note?` [${note}]`:""}`);
   showToast(`<div class="tst"><div class="roll">${res.total}</div><div class="info"><b>${esc(label)}</b><span>${esc(expr)} → ${esc(res.parts)}</span>${note?`<span style="display:block;margin-top:4px;color:var(--warn)">${esc(note)}</span>`:""}</div>
     <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000);
 }
@@ -990,7 +1016,7 @@ function trackersCard(c){
   return s + `</div>`;
 }
 function trkChange(i, d){ const t = App.char.trackers[i]; if(!t || !d) return;
-  t.value = num(t.value) + d; t.log = [...(t.log||[]), d].slice(-20); markDirty(); const y = window.scrollY; render(); window.scrollTo(0, y); }
+  t.value = num(t.value) + d; t.log = [...(t.log||[]), d].slice(-20); markDirty(); logEvent(`${t.name} ${d>0?"+":""}${d} → ${t.value}`); const y = window.scrollY; render(); window.scrollTo(0, y); }
 function tabChar(c){
   const idf = (label, path, wide) => `<div class="idf ${wide?'wide':''}"><label>${label}</label>${E()?inp(path):`<span>${esc(getP(c,path))||"—"}</span>`}</div>`;
   let s = trackersCard(c) + `<button class="btn full" style="margin-bottom:12px" data-act="openBG">📜 Background & Family worksheet</button><div class="card"><h2>Adventurer</h2><div class="idgrid">
@@ -1069,6 +1095,7 @@ function augOther(c, sk, src, kind, name){
   augDone(res, `Augment: ${src} → ${name}`, out);
 }
 function augDone(res, title, out){
+  logEvent(`${title} → ${res.tier}: ${out}`);
   markDirty(); closeSheet(); render();
   showToast(`<div class="tst"><div class="roll t-${res.tier}">${res.r}</div><div class="info"><b>${esc(title)}</b><span>vs ${res.t}%</span><div class="tier t-${res.tier}">${res.tier}</div><span style="display:block;margin-top:4px;color:var(--text)">${esc(out)}</span></div>
     <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(res.text+" — "+out)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 20000);
@@ -1912,7 +1939,10 @@ function diceSheet(){
     <div class="grid3" style="margin-top:8px">${["1D100","1D20","1D12","1D10","1D8","1D6","1D4","1D3","2D6"].map(x=>`<button class="btn" data-act="dmg" data-label="${x}" data-expr="${x}">${x.replace(/^1/,"")}</button>`).join("")}</div>
     <div class="fld"><label>Any roll, e.g. 1D8+1+1D4</label><div style="display:flex;gap:8px"><input id="exprIn" autocapitalize="characters"><button class="btn pri" data-act="exprRoll">Roll</button></div></div>
     <div class="fld"><label>d100 against a target %</label><div style="display:flex;gap:8px"><input id="pctIn" type="number" inputmode="numeric" placeholder="e.g. 65"><button class="btn pri" data-act="pctRoll">Roll</button></div></div>
-    <div class="log">${App.log.map(l=>`<div><b class="t-${l.tier}">${l.r}</b><span>${esc(l.label)}${l.tier?` — <span class="t-${l.tier}">${l.tier}</span>`:""}</span></div>`).join("") || '<p class="hint">Your recent rolls will show here.</p>'}</div>`;
+    <div class="unt" style="margin-top:14px">Session log <small style="text-transform:none;letter-spacing:0">${App.journal.length} entries, saved on this device</small></div>
+    <div style="display:flex;gap:6px;margin:4px 0 8px"><button class="btn sm pri" data-act="copyLog">Copy log</button><button class="btn sm" data-act="downloadLog">Download</button><button class="btn sm dng" data-act="clearLog">Clear</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px"><input id="logNote" placeholder="Add a note to the log, e.g. 'Charging the broo'"><button class="btn sm" data-act="logNote">Add</button></div>
+    <div class="jlog">${App.journal.slice(-40).reverse().map(e=>`<div><small>${esc(fmtLogTime(e.at))}${e.who?` · ${esc(e.who)}`:""}</small>${esc(e.text)}</div>`).join("") || '<p class="hint">Rolls and changes will show here.</p>'}</div>`;
 }
 
 /* ============ actions ============ */
@@ -1920,7 +1950,7 @@ const ACTS = {
   tab(el){ App.tab = el.dataset.tab; LS.set("rq:tab", App.tab); render(); window.scrollTo(0,0); },
   roll(el){ rollPct(el.dataset.label, el.dataset.target, el.dataset.cbt ? {combat:true, who:el.dataset.who||"", wi:el.dataset.wi} : null);
     if(el.dataset.def){ App.defRound[App.id] = num(App.defRound[App.id]) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } },
-  defReset(){ App.defRound[App.id] = 0; const y = window.scrollY; render(); window.scrollTo(0, y); },
+  defReset(){ logEvent("New round (defense count reset)"); App.defRound[App.id] = 0; const y = window.scrollY; render(); window.scrollTo(0, y); },
   defUndo(){ App.defRound[App.id] = Math.max(0, num(App.defRound[App.id]) - 1); const y = window.scrollY; render(); window.scrollTo(0, y); },
   dmg(el){ rollDamage(el.dataset.label, el.dataset.expr); refreshSheet(); },
   copy(el){ copyText(el.dataset.text); },
@@ -1964,10 +1994,12 @@ const ACTS = {
       const pk = $("#spPts"); if(pk) App.spellPts = pk.value;
       const n = (pk ? num(pk.value) : num(s.pts)) + boost; if(num(c.attributes.mpCur) < n){ toastMsg(`Not enough Magic Points (${num(c.attributes.mpCur)} left).`); return; }
       c.attributes.mpCur = num(c.attributes.mpCur) - n; toastMsg(`Spent ${n} MP · ${c.attributes.mpCur} left`);
+      logEvent(`Spent ${n} MP on ${s.name}${pk?` (cast at ${pk.value} pt)`:""}${boost?` incl. ${boost} boost`:""} → ${c.attributes.mpCur}/${num(c.attributes.mp)} MP`);
     } else { const k = c.cults[sel.ci], r = rpInfo(App.lib[libKeyFor(s.name,"rune")]||{}, s);
       let n = Math.max(r.base, num($("#spRP").value)); if(r.mode==="fixed") n = r.base; if(r.mode==="range") n = Math.min(r.hi, Math.max(r.lo, n)); App.spellRP = String(n);
       if(num(k.rpCur) < n){ toastMsg(`Not enough Rune points (${num(k.rpCur)} left).`); return; }
-      k.rpCur = num(k.rpCur) - n; toastMsg(`Spent ${n} Rune point${n>1?"s":""} · ${k.rpCur} left`); }
+      k.rpCur = num(k.rpCur) - n; toastMsg(`Spent ${n} Rune point${n>1?"s":""} · ${k.rpCur} left`);
+      logEvent(`Spent ${n} Rune point${n>1?"s":""} on ${s.name} → ${k.rpCur}/${num(k.rp)} RP (${k.name})`); }
     markDirty(); render(); refreshSheet(); },
   addCommon(el){ const ci = num(el.dataset.ci), k = App.char.cults[ci];
     const runes = k.spells.map(sp=>sp.rune).filter(Boolean), guess = runes.sort((a,b)=>runes.filter(x=>x===b).length-runes.filter(x=>x===a).length)[0] || "";
@@ -1993,11 +2025,16 @@ const ACTS = {
       <button class="btn pri full" style="margin-top:10px" data-act="learnTyped" data-gi="${gi}" data-si="${si}">Add with experience check</button>`); },
   learnTyped(el){ const t=$("#typeIn").value.trim(); if(!t) return; closeSheet(); learnSkill(num(el.dataset.gi), num(el.dataset.si), t); },
   toggle(el,e){ e.stopPropagation(); setP(App.char, el.dataset.path, !getP(App.char, el.dataset.path)); markDirty(); render(); },
-  inc(el){ const p=el.dataset.path; let v=num(getP(App.char,p))+num(el.dataset.d);
+  inc(el){ const p=el.dataset.path, old=num(getP(App.char,p)); let v=old+num(el.dataset.d);
     if(el.dataset.min!==undefined) v=Math.max(num(el.dataset.min),v);
     if(el.dataset.maxp) v=Math.min(num(getP(App.char,el.dataset.maxp)),v);
-    setP(App.char,p,v); markDirty(); render(); },
-  fill(el){ setP(App.char, el.dataset.path, num(getP(App.char, el.dataset.from))); markDirty(); render(); },
+    setP(App.char,p,v); markDirty(); render(); if(v!==old) logEvent(`${logPathName(p)}: ${old} → ${v}`); },
+  fill(el){ const old=num(getP(App.char, el.dataset.path)); setP(App.char, el.dataset.path, num(getP(App.char, el.dataset.from))); markDirty(); render(); logEvent(`${logPathName(el.dataset.path)} refilled: ${old} → ${num(getP(App.char, el.dataset.path))}`); },
+  copyLog(){ copyText(journalText()); toastMsg(`Copied ${App.journal.length} log entries.`); },
+  downloadLog(){ const b=new Blob([journalText()],{type:"text/plain"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`runequest-log-${new Date().toISOString().slice(0,10)}.txt`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); },
+  clearLog(el){ if(el.dataset.armed!=="1"){ el.dataset.armed="1"; el.textContent="Tap again to clear"; setTimeout(()=>{ if(el.isConnected){ el.dataset.armed=""; el.textContent="Clear"; } }, 3500); return; }
+    App.journal = []; LS.set("rq:journal", []); App.log = []; refreshSheet(); toastMsg("Log cleared."); },
+  logNote(){ const t = ($("#logNote")||{}).value||""; if(!t.trim()) return; logEvent(`📝 ${t.trim()}`); refreshSheet(); },
   editToggle(){ App.edit=!App.edit; render(); },
   save(){ save(); },
   add(el){ const p=el.dataset.path; const key=p.split(".").pop(); const arr=getP(App.char,p); arr.push((TPL[key]||TPL.list)()); markDirty(); render(); },
@@ -2015,25 +2052,27 @@ const ACTS = {
   hit(el){ const i=num(el.dataset.i), l=holder(el.dataset.base||"").hitLocations[i]; const raw=num($("#dmgAmt").value); if(!raw) return;
     const dmg = el.dataset.armor==="1" ? Math.max(0, raw-num(l.ap)) : raw;
     l.dmg = num(l.dmg)+dmg; markDirty(); render(); refreshSheet();
+    logEvent(`${holder(el.dataset.base||"").name}: ${raw} damage to ${l.name}${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:" (armor ignored)"} = ${dmg} taken → ${l.name} ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP, total ${hpNow(holder(el.dataset.base||""))}/${num(holder(el.dataset.base||"").attributes.hp)}`, "");
     toastMsg(`${l.name}: ${raw} damage${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:""} = ${dmg} taken`); },
-  locd(el){ const l=holder(el.dataset.base||"").hitLocations[num(el.dataset.i)]; l.dmg=Math.max(0,num(l.dmg)+num(el.dataset.d)); markDirty(); render(); refreshSheet(); },
-  locheal(el){ holder(el.dataset.base||"").hitLocations[num(el.dataset.i)].dmg=0; markDirty(); render(); refreshSheet(); },
-  healAll(el){ const o=holder(el.dataset.base||""); o.hitLocations.forEach(l=>l.dmg=0); o.otherDamage=0; markDirty(); render(); toastMsg("All wounds healed."); },
+  locd(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=Math.max(0,num(l.dmg)+num(el.dataset.d)); markDirty(); render(); refreshSheet();
+    logEvent(`${o.name}: ${l.name} damage ${num(el.dataset.d)>0?"+":""}${num(el.dataset.d)} → ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP`, ""); },
+  locheal(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=0; markDirty(); render(); refreshSheet(); logEvent(`${o.name}: ${l.name} healed fully`, ""); },
+  healAll(el){ const o=holder(el.dataset.base||""); o.hitLocations.forEach(l=>l.dmg=0); o.otherDamage=0; markDirty(); render(); toastMsg("All wounds healed."); logEvent(`${o.name}: all wounds healed`, ""); },
   hitloc(el){ const base=el.dataset.base||"", o=holder(base); const r=d(20); const l=o.hitLocations.find(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
     App.flash = l ? base+":"+l.key : null; render(); setTimeout(()=>{App.flash=null;},3200);
-    const text = `🎯 ${o.name} — hit location: **${r}** → ${l?l.name:"?"}`;
+    const text = `🎯 ${o.name} — hit location: **${r}** → ${l?l.name:"?"}`; logEvent(`Hit location (D20): ${r} → ${l?l.name:"?"}`, o.name);
     showToast(`<div class="tst"><div class="roll">${r}</div><div class="info"><b>${base?esc(o.name)+": ":""}Hit location</b><span>d20 → ${esc(l?l.name:"no match")}</span></div><div class="acts">${l?`<button class="btn sm pri" data-act="loc" data-base="${base}" data-i="${o.hitLocations.indexOf(l)}">Open</button>`:""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button></div></div>`, 10000); },
   picker(){ openSheet(pickerSheet()); },
   async openChar(el){ closeSheet(); App.msg=""; await openChar(el.dataset.id); },
   party(){ closeSheet(); openParty(); },
-  charMult(el){ LS.set("rq:charMult", num(el.dataset.n)); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  charMult(el){ LS.set("rq:charMult", num(el.dataset.n)); logEvent(`Characteristic multiplier set to ×${num(el.dataset.n)}`); const y = window.scrollY; render(); window.scrollTo(0, y); },
   trk(el){ trkChange(num(el.dataset.i), num(el.dataset.d)); },
   trkAmt(el){ const i = num(el.dataset.i), t = App.char.trackers[i];
     openSheet(()=>`<h3>${esc(t.name)}<small>now ${num(t.value)}</small></h3><div class="fld"><label>Amount</label><input id="trkN" type="number" inputmode="numeric" min="0" placeholder="e.g. 3"></div>
       <div class="grid2" style="margin-top:10px"><button class="btn" data-act="trkApply" data-i="${i}" data-s="-1">− Subtract</button><button class="btn pri" data-act="trkApply" data-i="${i}" data-s="1">+ Add</button></div>`);
     setTimeout(()=>{ const f=$("#trkN"); if(f) f.focus(); }, 50); },
   trkApply(el){ const n = Math.abs(num($("#trkN").value)); if(!n){ toastMsg("Type an amount first."); return; } closeSheet(); trkChange(num(el.dataset.i), n*num(el.dataset.s)); },
-  trkUndo(el){ const t = App.char.trackers[num(el.dataset.i)]; if(!t || !(t.log||[]).length) return; const d = t.log.pop(); t.value = num(t.value) - d; markDirty();
+  trkUndo(el){ const t = App.char.trackers[num(el.dataset.i)]; if(!t || !(t.log||[]).length) return; const d = t.log.pop(); t.value = num(t.value) - d; markDirty(); logEvent(`${t.name}: undid ${d>0?"+":""}${d} → ${t.value}`);
     const y = window.scrollY; render(); window.scrollTo(0, y); toastMsg(`Undid ${d>0?"+":""}${d}`); },
   inspire(){ const c = App.char;
     const runes = ["elemental","power","form"].flatMap(g=>Object.keys(c.runes[g]||{})).filter(k=>num(getP(c,`runes.${runeGroupOf(c,k)}.${k}`))>0 && runeSt(c,k)!=="turmoil");
@@ -2063,10 +2102,10 @@ const ACTS = {
       c.runeState[k] = {state:"turmoil"};
       out = `Lost ${lost}% (rolled ${loss} on 1D10): ${k} ${v}% → ${nv}%${opp&&lost?`, ${opp} +${lost}% → ${c.runes[g][opp]}%`:""}. ${k} is in turmoil and can't be used until the GM says it's over.`; }
     augDone(res, `Augment: ${k} → ${name}`, out); },
-  augUsed(el){ App.char.inspired.splice(num(el.dataset.i),1); markDirty(); render(); },
-  moodClear(){ delete App.char.mood; markDirty(); render(); },
-  inspEnd(){ const c = App.char; c.inspired = c.inspired.filter(x=>x.once); if(c.mood && c.mood.state==="despondent") delete c.mood; markDirty(); render(); toastMsg("Scene over: augment bonuses cleared."); },
-  runeClear(el){ delete App.char.runeState[el.dataset.k]; markDirty(); render(); },
+  augUsed(el){ const x = App.char.inspired.splice(num(el.dataset.i),1)[0]; markDirty(); render(); if(x) logEvent(`One-roll augment on ${x.name} used`); },
+  moodClear(){ const m = App.char.mood; delete App.char.mood; markDirty(); render(); if(m) logEvent(`${m.state==="despair"?"Despair":"Despondent"} cleared`); },
+  inspEnd(){ logEvent("End scene: scene bonuses cleared"); const c = App.char; c.inspired = c.inspired.filter(x=>x.once); if(c.mood && c.mood.state==="despondent") delete c.mood; markDirty(); render(); toastMsg("Scene over: augment bonuses cleared."); },
+  runeClear(el){ const st = runeSt(App.char, el.dataset.k); delete App.char.runeState[el.dataset.k]; markDirty(); render(); logEvent(`${el.dataset.k}: ${st} cleared`); },
   resist(){ const c = App.char, last = LS.get("rq:resistK","STR"), K = ["STR","CON","SIZ","DEX","INT","POW","CHA"];
     const startA = last==="MP" ? num(c.attributes.mpCur) : last==="other" ? 10 : num(c.characteristics[last]);
     openSheet(()=>`<h3>Resistance roll<small>active vs passive, like the Resistance Table</small></h3>
@@ -2090,7 +2129,7 @@ const ACTS = {
       const locs = (holderObj && holderObj.hitLocations && holderObj.hitLocations.length) ? holderObj.hitLocations : (App.char ? App.char.hitLocations : []);
       const hl = d(20), loc = locs.find(l=>{ const m = String(l.range||"").match(/(\d+)\s*[-–]\s*(\d+)/); return m ? hl>=+m[1] && hl<=+m[2] : +String(l.range).trim()===hl; });
       extra = ` from the ${loc ? loc.name.toLowerCase() : "location"} (hit location roll ${hl}).`; }
-    const text = `🎲 ${who} — Fumbles (D20): **${r}** → ${res}${extra}`;
+    const text = `🎲 ${who} — Fumbles (D20): **${r}** → ${res}${extra}`; logEvent(`Fumbles (D20): ${r} → ${res}${extra}`, who);
     App.log.unshift({r, label:"Fumbles (D20)", tier:""});
     showToast(`<div class="tst"><div class="roll t-Fumble">${r}</div><div class="info"><b>Fumbles${who?` · ${esc(who)}`:""}</b><span>D20</span><span style="display:block;margin-top:4px;color:var(--text)">${esc(res+extra)}</span></div>
       <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 30000); },
@@ -2099,9 +2138,10 @@ const ACTS = {
     rollDamage(ms ? r.label+" (charge)" : r.label, r.expr, (ms ? `Uses ${ms.m.name}'s damage bonus. ` : "")+r.note); },
   charge(el){ const w = App.char.weapons[num(el.dataset.wi)], ms = mountState(App.char); if(!w || !ms) return; const db = mountDB(ms.m);
     rollDamage(`${w.name}: charge`, w.dmg + (db ? (/^[+-]/.test(db)?"":"+")+db : ""), `Uses ${ms.m.name}'s damage bonus instead of yours. Only on a straight run of 20 m or more.`); },
-  mountUp(){ const c = App.char, i = c.companions.findIndex(isMountComp); if(i<0) return; c.mounted = {on:true, comp:i, ride:guessRide(c, c.companions[i])}; markDirty(); render(); },
-  dismount(){ App.char.mounted = Object.assign({}, App.char.mounted, {on:false}); markDirty(); render(); },
-  hitDown(){ const hl = 10 + d(10), loc = locDown(hl);
+  mountUp(){ const c = App.char, i = c.companions.findIndex(isMountComp); if(i<0) return; c.mounted = {on:true, comp:i, ride:guessRide(c, c.companions[i])}; markDirty(); render();
+    const ms = mountState(c); if(ms) logEvent(`Mounted ${ms.m.name} (${ms.training}); weapons capped at ${ms.ride} ${ms.cap}%`); },
+  dismount(){ App.char.mounted = Object.assign({}, App.char.mounted, {on:false}); markDirty(); render(); logEvent("Dismounted"); },
+  hitDown(){ const hl = 10 + d(10), loc = locDown(hl); logEvent(`Hit location striking down (D10+10): ${hl} → ${loc}`);
     showToast(`<div class="tst"><div class="roll">${hl}</div><div class="info"><b>Hit location, striking down</b><span>D10+10 → ${esc(loc)}</span></div><div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(`🎯 Striking down from the saddle (D10+10): **${hl}** → ${loc}`)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000); },
   wPick(){ if(!App.wlist.length){ toastMsg("The weapons list couldn't be loaded."); return; } App.wq = ""; openSheet(wPickSheet); setTimeout(()=>{ const f=$("#wq"); if(f) f.focus(); }, 50); },
   wAdd(el){ const e = App.wlist.find(x=>x.name===el.dataset.n); if(!e) return; const c = App.char;

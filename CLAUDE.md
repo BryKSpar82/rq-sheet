@@ -78,6 +78,7 @@ Uniform wording (from the rulebook trait lines): Range = Ranged / Touch / Self /
   Rune failure → "shaken" (−20% on that Rune and its Rune spells until "Meditated a day"); Rune fumble → lose 1D10% (not below 0, or 1 if it has an opposite; the opposite gains it) and "turmoil" (can't be rolled, `findRune` skips it) until "Turmoil over".
   Passion failure → `mood:{state:"despondent"}`: rollPct takes −10% off every d100 roll, banner on every tab, cleared by "Situation over" or End scene; Passion fumble → lose 1D10% and `mood:{state:"despair"}` (retreat/hide only) until "Despair over" (GM's call).
   Skill failure/fumble → −20%/−50% on the boosted ability's next roll (`once`, negative bonus shown with a red ▼).
+- Session log (🎲 dice panel): `logEvent()` records every d100 and damage roll (target, crit/special/fumble ranges, dice parts), hit locations, fumbles, MP/RP spent, damage taken/healed, counters, augment outcomes, tracker changes, mount/dismount and typed notes; saved per device in `localStorage rq:journal` (last 500). Copy / Download (.txt) / Clear. Bryan shares it from playtests so the math can be checked; add a `logEvent` line to any new feature that rolls or changes state.
 - d100 results: critical ≤ 1/20, special ≤ 1/5, 01–05 always succeeds, 96–00 always fails, fumble = top 1/20 of the failure range.
 - "Recalculate from characteristics" fills HP, MP, damage bonus, spirit combat damage, healing rate, strike ranks, and human hit-location HP (verified against the premades; one premade, Yanioth, has a misprint).
 
