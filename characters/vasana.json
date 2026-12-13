@@ -167,7 +167,7 @@
     {
       "name": "Lance (mounted)",
       "skill": 70,
-      "dmg": "1D10+1+3D6",
+      "dmg": "1D10+1",
       "sr": "5",
       "hp": 10,
       "addDB": false,

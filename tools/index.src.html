@@ -165,6 +165,10 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .mult button{flex:1;min-width:0;padding:6px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--muted);font-size:12px}
 .mult button.on{background:var(--bronze);border-color:var(--bronze);color:#1b140b;font-weight:700}
 .mult button.on.alt{background:var(--warn);border-color:var(--warn)}
+.mntoff{display:flex;align-items:center;gap:10px}
+.mntoff span{flex:1;font:600 15px var(--serif)}
+.card.mnt .ieff{margin:8px 0 0}
+.chargerow{margin:-4px 0 8px 32px}
 .defbar{display:flex;align-items:center;gap:8px;margin:-4px 0 6px;font-size:13px;color:var(--muted)}
 .defbar span{flex:1}
 .pchk{display:grid;place-items:center;background:var(--panel2);padding-left:8px}
@@ -674,7 +678,9 @@ function specialButtons(wi, tier){ const w = App.char && App.char.weapons[wi]; i
   const t = wtypeOf(w), b = (kind, txt) => `<button class="btn sm pri" data-act="specDmg" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}">${txt}</button>`;
   const word = tier==="Critical" ? "Crit" : "Special";
   if(t==="CT") return b("slash", `${word}: cut`) + b("impale", `${word}: thrust`);
-  const kind = {C:"crush", H:"crush", S:"slash", I:"impale"}[t]; return kind ? b(kind, `${word} damage`) : ""; }
+  const kind = {C:"crush", H:"crush", S:"slash", I:"impale"}[t]; if(!kind) return "";
+  const charge = isLance(w) && mountState(App.char) ? `<button class="btn sm pri" data-act="specDmg" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}" data-charge="1">${word}: charge</button>` : "";
+  return b(kind, `${word} damage`) + charge; }
 function rollPct(label, target, opts){
   const desp = App.char && App.char.mood && App.char.mood.state==="despondent" && App.view!=="home";
   if(desp) label += " (despondent −10%)";
@@ -754,8 +760,8 @@ function maxOf(expr){ const clean = String(expr||"").replace(/\s+/g,"").toUpperC
 /* Special: slash/impale roll the weapon's dice twice + damage bonus; crush adds the maximum damage bonus on top.
    Critical: slash/impale = twice the weapon's maximum + rolled damage bonus; crush = weapon maximum + twice the maximum damage bonus.
    A critical ignores armor; an impale can leave the weapon stuck. */
-function specialDamage(w, tier, kind){
-  const mode = dbModeOf(w), db0 = String(App.char.attributes.db||"").trim();
+function specialDamage(w, tier, kind, dbOverride){
+  const mode = dbOverride!==undefined ? "full" : dbModeOf(w), db0 = String(dbOverride!==undefined ? dbOverride : App.char.attributes.db||"").trim();
   let db = mode==="none" || !db0 || db0==="0" || /^none$/i.test(db0) ? "" : (mode==="half" ? halfDB(db0) : db0);
   if(db && !/^[+-]/.test(db)) db = "+"+db;
   const base = String(w.dmg||"").trim(), maxDB = Math.max(0, maxOf(db)), crit = tier==="Critical";
@@ -814,12 +820,14 @@ function adjSkill(c, cat, name, value){
   return {v: Math.max(0, v + bon), pen: 0, bon};
 }
 function adjWeapon(c, w){ const p = encPen(c), bon = inspBonus(c, w.skillRef || w.name);
-  if(/spirit combat/i.test(w.name) || !p.skill) return {v: Math.max(0, num(w.skill) + bon), pen: 0, bon};
-  return {v: Math.max(0, Math.max(0, num(w.skill) - p.skill) + bon), pen: p.skill, bon}; }
+  const a = (/spirit combat/i.test(w.name) || !p.skill) ? {v: Math.max(0, num(w.skill) + bon), pen: 0, bon} : {v: Math.max(0, Math.max(0, num(w.skill) - p.skill) + bon), pen: p.skill, bon};
+  const ms = !isSpiritCombat(w) && typeof mountState==="function" ? mountState(c) : null;   // mounted: the lesser of the weapon skill and Ride
+  if(ms && a.v > ms.cap){ a.v = ms.cap; a.cap = ms.cap; a.capBy = ms.ride; }
+  return a; }
 const augMark = b => b>0 ? '<span class="insp">✦</span>' : b<0 ? '<span class="insp neg">▼</span>' : "";
 const augTxt = b => b ? ` (${b>0?"+":"−"}${Math.abs(b)}% augment)` : "";
-const penVal = (a, orig) => (a.pen || a.bon) ? `${a.v}<small>%</small>${augMark(a.bon)}<s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
-const penLabel = (name, a) => name + (a.pen ? ` (−${a.pen}% ENC)` : "") + augTxt(a.bon);
+const penVal = (a, orig) => (a.pen || a.bon || a.cap) ? `<span ${a.cap?'style="color:var(--warn)"':""}>${a.v}</span><small>%</small>${augMark(a.bon)}${a.cap?'<span class="insp" style="color:var(--warn)">🐎</span>':""}<s class="was">${esc(orig)}</s>` : `${esc(orig)}<small>%</small>`;
+const penLabel = (name, a) => name + (a.pen ? ` (−${a.pen}% ENC)` : "") + augTxt(a.bon) + (a.cap ? ` (capped at ${a.capBy} ${a.cap}%)` : "");
 const armorAP = c => c.hitLocations.map(l=>c.armor.filter(a=>a.covers.includes(l.name)).reduce((t,a)=>t+num(a.ap),0));
 const holder = base => base ? getP(App.char, base) : App.char;
 /* Rune for a spell. Several runes ("Fire/Sky", "Fire, Beast", "Fire or Beast") → the highest one; Sky counts as Fire */
@@ -1097,11 +1105,51 @@ function wPickSheet(){ const q = String(App.wq||"").toLowerCase(), c = App.char;
     ${cats.map(cat=>`<div class="unt" style="margin-top:10px">${esc(cat)}</div>${list.filter(e=>(e.cat||"Custom")===cat).map(e=>{
       const sr = e.missile ? (e.rate||"") : `SR ${num(c.attributes.dexSR)+num(c.attributes.sizSR)+num(e.sr)}`;
       return `<button class="pick" data-act="wAdd" data-n="${esc(e.name)}"><div style="flex:1;min-width:0"><b>${esc(e.name)}</b><small>${esc([e.dmg||"no damage", sr, e.type?`type ${e.type}`:"", typeof e.hp==="number"&&e.hp?`HP ${e.hp}`:e.hp&&e.hp!==0?`parry: ${e.hp}`:"", e.enc?`ENC ${e.enc}`:"", e.range||""].filter(Boolean).join(" · "))}</small>${(num(e.str)>num(c.characteristics.STR)||num(e.dex)>num(c.characteristics.DEX))?`<small style="color:var(--warn)">needs STR ${e.str||"–"} / DEX ${e.dex||"–"}</small>`:""}</div></button>`; }).join("")}`).join("") || `<p class="hint">No weapons match.</p>`}`; }
+/* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
+   each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
+   two-handed swinging weapons can't be used; a lance charge uses the mount's damage bonus instead of the rider's. */
+const isMountComp = m => (m.hitLocations||[]).some(h=>/^(hq|fq|rhl|lhl)$/.test(h.key)) || /horse|bison|llama|antelope|zebra|impala|rhino|lizard|beetle|steed|ox\b|mount/i.test(`${m.name} ${m.kind||""}`);
+const mountTraining = m => m.training || (/war\b/i.test(m.kind||"") ? "war" : /cavalry/i.test(m.kind||"") ? "cavalry" : "riding");
+const rideSkills = c => c.skills.flatMap(g=>g.list.map(k=>({k, cat:g.cat}))).filter(x=>/^ride\b/i.test(String(x.k.name).trim()));
+function guessRide(c, m){ const rs = rideSkills(c); if(!rs.length) return "";
+  const words = `${m.name} ${m.kind||""}`.toLowerCase();
+  const hit = rs.find(x=>{ const inner = (String(x.k.name).match(/\(([^)]+)\)/)||[])[1]; return inner && words.includes(inner.toLowerCase()); });
+  return (hit || rs[0]).k.name; }
+function mountState(c){ const mt = c.mounted; if(!mt || !mt.on) return null; const m = c.companions[num(mt.comp)]; if(!m) return null;
+  const r = rideSkills(c).find(x=>x.k.name===mt.ride) || rideSkills(c).find(x=>x.k.name===guessRide(c,m));
+  const cap = r ? adjSkill(c, r.cat, r.k.name, r.k.value).v : 0;
+  return {m, ride: r ? r.k.name : "", cap, training: mountTraining(m)}; }
+function mountDB(m){ const S = num(m.characteristics.STR), Z = num(m.characteristics.SIZ);
+  if(S && Z) return D.db({STR:S, SIZ:Z}); const d = String(m.attributes.db||"").trim(); return d && d!=="0" ? d : ""; }
+const isSwing2H = w => /maul|great ?hammer|greatsword|great sword|rhomphaia|rhomphia|great ?axe|battle axe \(2h\)|dagger-axe/i.test(w.name||"");
+const isLance = w => /lance/i.test(w.name||"");
+function locDown(hl){ return hl<=11 ? "Abdomen" : hl===12 ? "Chest" : hl<=15 ? "Right Arm" : hl<=18 ? "Left Arm" : "Head"; }
+function mountedCard(c){
+  const mounts = c.companions.map((m,i)=>[m,i]).filter(([m])=>isMountComp(m)), rs = rideSkills(c);
+  if(!mounts.length && !rs.length) return "";
+  const ms = mountState(c);
+  if(!ms) return `<div class="card mnt"><div class="mntoff"><span>🐎 On foot</span>${mounts.length?`<button class="btn sm" data-act="mountUp">Mount up</button>`:`<small style="color:var(--muted)">add the mount as a companion to ride it here</small>`}</div></div>`;
+  const {m, ride, cap, training} = ms;
+  let s = `<div class="card mnt"><h2>🐎 Mounted<span class="sp"></span><button class="btn sm" data-act="dismount" style="text-transform:none;letter-spacing:0">Dismount</button></h2>
+    <div class="grid2"><div class="fld"><label>Riding</label><select data-mnt="comp">${mounts.map(([x,i])=>`<option value="${i}" ${x===m?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+    <div class="fld"><label>Ride skill</label><select data-mnt="ride">${rs.map(x=>`<option value="${esc(x.k.name)}" ${x.k.name===ride?"selected":""}>${esc(x.k.name)} (${esc(x.k.value)}%)</option>`).join("") || `<option>none</option>`}</select></div></div>
+    <div class="fld" style="margin-top:6px"><label>Training</label><select data-mnt="training">${[["riding","Riding animal (not trained for battle)"],["cavalry","Cavalry (stays under control)"],["war","War animal (fights for itself)"]].map(([v,l])=>`<option value="${v}" ${training===v?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="ieff warn">Weapons and shields are capped at your <b>${esc(ride||"Ride")} ${cap}%</b>. Two-handed swinging weapons can't be used.</div>`;
+  if(training==="riding") s += `<div class="ieff bad">Not trained for battle: roll Ride every round and whenever it's hurt. On a failure, spend the next round calming it (another Ride roll), or it bolts. Active spells like Fireblade can't be kept up. It won't fight.</div>`;
+  else if(training==="cavalry") s += `<div class="ieff good">Cavalry mount: stays under control. No Ride rolls needed, and active spells can be kept up. It won't attack on its own.</div>`;
+  else s += `<div class="ieff good">War mount: fights for itself. No Ride rolls needed, and active spells can be kept up.</div>`;
+  if(training==="war" && (m.attacks||[]).length){ const mi = c.companions.indexOf(m);
+    s += `<div class="unt" style="margin-top:8px">${esc(m.name)}'s attacks</div>` + m.attacks.map(a=>{ const ex = withDB(a.dmg, m.attributes.db, a.addDB);
+      return `<div class="wrow"><div class="nm"><b>${esc(a.name)}</b><small>${esc(ex)} · SR ${esc(a.sr)}</small></div><button class="pct" ${rollAttrs(`${m.name}: ${a.name}`, a.skill)} data-cbt="1" data-who="${esc(m.name)}">${esc(a.skill)}%</button>${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(m.name)}: ${esc(a.name)} damage" data-expr="${esc(ex)}">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`; }).join(""); }
+  s += `<div class="grid2" style="margin-top:10px"><button class="btn" ${rollAttrs(`${ride} (keep control)`, cap)}>Roll ${esc(ride||"Ride")}</button><button class="btn" data-act="hitDown">🎯 Strike down (D10+10)</button></div>
+    <p class="hint">Striking down at someone on foot with a one-handed weapon only reaches their upper half. A lance charge (a straight run of 20 m or more) uses ${esc(m.name)}'s damage bonus${mountDB(m)?` (${esc(mountDB(m))})`:""} instead of yours.</p></div>`;
+  return s;
+}
 function tabCombat(c){
   const max = num(c.attributes.hp), cur = hpNow(c);
   const pct = max ? Math.max(0, Math.min(100, cur/max*100)) : 0;
   const st = cur<=0 ? ["0 or less!","var(--bad)"] : cur<max/2 ? ["Badly hurt","var(--warn)"] : cur<max ? ["Wounded","var(--warn)"] : ["Healthy","var(--good)"];
-  let s = `<div class="card"><h2>Hit Points</h2>
+  let s = (E() ? "" : mountedCard(c)) + `<div class="card"><h2>Hit Points</h2>
     <div class="hpbig"><b>${cur}</b><span>/ ${max}</span><em style="color:${st[1]}">${st[0]}</em></div>
     <div class="hpbar"><i style="width:${pct}%;background:${st[1]}"></i></div>
     <div class="tracker"><span class="lbl">General damage<br><small>poison, fire, bleeding…</small></span>
@@ -1137,8 +1185,11 @@ function tabCombat(c){
       const ex = weaponExpr(w);
       const lk = findSkillRef(c, w.skillRef);
       s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · <span title="${esc(W_TYPES[wtypeOf(w)]||"")}">${esc(wtypeOf(w))}</span>`:""} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
-        ${(()=>{ const a = adjWeapon(c, w); return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}"`}>${(a.pen||a.bon)?`${a.v}%${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
-        ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`;
+        ${(()=>{ const a = adjWeapon(c, w), ms = mountState(c);
+          if(ms && isSwing2H(w)) return `<button class="pct" disabled style="opacity:.4;font-size:11px;line-height:1.1">not while<br>mounted</button>`;
+          return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}"`}>${(a.pen||a.bon||a.cap)?`<span ${a.cap?'style="color:var(--warn)"':""}>${a.v}%</span>${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
+        ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(w.name)} damage" data-expr="${esc(ex)}" aria-label="roll damage">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>
+        ${mountState(c) && isLance(w) && hasDice(w.dmg) ? `<div class="chargerow"><button class="btn sm pri" data-act="charge" data-wi="${i}">🐎 Charge damage: ${esc(w.dmg)}${esc(mountDB(mountState(c).m) ? (/^[+-]/.test(mountDB(mountState(c).m))?"":"+")+mountDB(mountState(c).m) : "")}</button></div>` : ""}`;
     }
   });
   s += (E() ? `<div class="grid2" style="margin-top:8px"><button class="btn add" data-act="wPick">＋ From weapons list</button>${addBtn("weapons","Add weapon (blank)").replace('class="btn add"','class="btn add" style="margin:0"')}</div>` : "") + `<p class="hint">Tick the box for an experience check (it ticks the weapon's skill too). Tap the % to attack, the die to roll damage; on a special or critical hit the result offers the right damage for the weapon type (C crushing, CT cut-and-thrust, H hand-to-hand, I impaling, S slashing). Damage bonus is added in full for melee, halved for thrown weapons and slings, and not at all for bows.</p></div>`;
@@ -2043,7 +2094,15 @@ const ACTS = {
     App.log.unshift({r, label:"Fumbles (D20)", tier:""});
     showToast(`<div class="tst"><div class="roll t-Fumble">${r}</div><div class="info"><b>Fumbles${who?` · ${esc(who)}`:""}</b><span>D20</span><span style="display:block;margin-top:4px;color:var(--text)">${esc(res+extra)}</span></div>
       <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 30000); },
-  specDmg(el){ const w = App.char.weapons[num(el.dataset.wi)]; if(!w) return; const r = specialDamage(w, el.dataset.tier, el.dataset.kind); rollDamage(r.label, r.expr, r.note); },
+  specDmg(el){ const w = App.char.weapons[num(el.dataset.wi)]; if(!w) return; const ms = el.dataset.charge ? mountState(App.char) : null;
+    const r = specialDamage(w, el.dataset.tier, el.dataset.kind, ms ? mountDB(ms.m) : undefined);
+    rollDamage(ms ? r.label+" (charge)" : r.label, r.expr, (ms ? `Uses ${ms.m.name}'s damage bonus. ` : "")+r.note); },
+  charge(el){ const w = App.char.weapons[num(el.dataset.wi)], ms = mountState(App.char); if(!w || !ms) return; const db = mountDB(ms.m);
+    rollDamage(`${w.name}: charge`, w.dmg + (db ? (/^[+-]/.test(db)?"":"+")+db : ""), `Uses ${ms.m.name}'s damage bonus instead of yours. Only on a straight run of 20 m or more.`); },
+  mountUp(){ const c = App.char, i = c.companions.findIndex(isMountComp); if(i<0) return; c.mounted = {on:true, comp:i, ride:guessRide(c, c.companions[i])}; markDirty(); render(); },
+  dismount(){ App.char.mounted = Object.assign({}, App.char.mounted, {on:false}); markDirty(); render(); },
+  hitDown(){ const hl = 10 + d(10), loc = locDown(hl);
+    showToast(`<div class="tst"><div class="roll">${hl}</div><div class="info"><b>Hit location, striking down</b><span>D10+10 → ${esc(loc)}</span></div><div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(`🎯 Striking down from the saddle (D10+10): **${hl}** → ${loc}`)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000); },
   wPick(){ if(!App.wlist.length){ toastMsg("The weapons list couldn't be loaded."); return; } App.wq = ""; openSheet(wPickSheet); setTimeout(()=>{ const f=$("#wq"); if(f) f.focus(); }, 50); },
   wAdd(el){ const e = App.wlist.find(x=>x.name===el.dataset.n); if(!e) return; const c = App.char;
     const w = {name:e.name, dmg:e.dmg||"", hp:typeof e.hp==="number"?e.hp:0, enc:e.enc||0, wtype:e.type||""};
@@ -2135,6 +2194,11 @@ document.addEventListener("input", e=>{
     return; }
   if(el.dataset.lib){ const [k, f] = [el.dataset.lib.slice(0, el.dataset.lib.lastIndexOf(".")), el.dataset.lib.slice(el.dataset.lib.lastIndexOf(".")+1)];
     libSet(k, f, el.value); return; }
+  if(el.dataset.mnt){ const c = App.char, k = el.dataset.mnt; c.mounted = c.mounted || {on:true, comp:0, ride:""};
+    if(k==="comp"){ c.mounted.comp = num(el.value); c.mounted.ride = guessRide(c, c.companions[c.mounted.comp]); }
+    else if(k==="ride") c.mounted.ride = el.value;
+    else if(k==="training"){ const m = c.companions[num(c.mounted.comp)]; if(m) m.training = el.value; }
+    markDirty(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if(el.id==="wq"){ App.wq = el.value; const y = $("#sheet .body") ? $("#sheet .body").scrollTop : 0; refreshSheet(); const f = $("#wq"); if(f){ f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
   if(el.id==="rsA" || el.id==="rsP" || el.id==="rsK"){ const k = $("#rsK").value, av = $("#rsA");
     if(el.id==="rsK" && k!=="other") av.value = k==="MP" ? num(App.char.attributes.mpCur) : num(App.char.characteristics[k]);

@@ -162,7 +162,7 @@
     {
       "name": "Lance (mounted charge)",
       "skill": 50,
-      "dmg": "1D10+1+4D6",
+      "dmg": "1D10+1",
       "sr": "4",
       "hp": 10,
       "addDB": false,
