@@ -212,6 +212,36 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .lt .rng{width:52px;color:var(--muted);font-size:13px;flex:none}
 .lt .ap{width:46px;text-align:center;font-size:13px;color:var(--muted);flex:none}
 .lt .vl{min-width:58px}
+/* NPC statblock view */
+.sbtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sbname{font:600 24px/1.15 var(--serif)}
+.sbcopies{display:flex;flex-wrap:wrap;gap:6px}
+.cpy{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;align-items:flex-start;font:600 15px var(--serif)}
+.cpy small{font:12px var(--sans);color:var(--muted)}
+.cpy.on{border-color:var(--bronze);box-shadow:0 0 0 1px var(--bronze)}
+.cpy.down{opacity:.55;text-decoration:line-through}
+.sbtrk{display:flex;align-items:center;gap:8px;padding:5px 0}
+.sbtrk span{flex:1;color:var(--muted);font-size:14px}
+.sbtrk b{font:600 20px var(--serif);min-width:48px;text-align:center}
+.sbtrk b small{font-size:13px;color:var(--muted)}
+.sbtrk .tb{width:40px;height:40px}
+.sbstats{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.sbstats .stat{padding:6px 0}
+.sbstats .stat span{font-size:10px}
+.sbstats .stat b{font-size:19px}
+.sbchips{display:flex;flex-wrap:wrap;gap:6px}
+.sbchip{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 9px;font-size:14px;text-align:left}
+.sbchip b{font-family:var(--serif);color:var(--bronze)}
+.sbchip small{color:var(--muted)}
+.sbloc{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sbloc:last-of-type{border-bottom:0}
+.sbloc .nm{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column}
+.sbloc .nm b{font:600 16px var(--serif)}
+.sbloc .nm small{color:var(--muted);font-size:12px}
+.sbloc .hp{font:600 19px var(--serif);min-width:54px;text-align:right}
+.sbloc .hp small{font-size:12px;color:var(--muted)}
+.sbloc .tb{width:38px;height:38px;font-size:19px}
+.sbloc.flash{background:#3a3024;border-radius:8px}
 .wrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .wrow:last-child{border-bottom:0}
 .wrow .nm{flex:1;min-width:0}
@@ -719,7 +749,8 @@ function rollExpr(expr){
    Meant for playtests: Bryan shares it so the sheet's math can be checked. */
 App.journal = (()=>{ try{ return LS.get("rq:journal", []) || []; }catch(e){ return []; } })();
 function logEvent(text, who){
-  const w = who!==undefined ? who : (App.char && App.view!=="home" ? App.char.name : "");
+  let w = who!==undefined ? who : (App.char && App.view!=="home" ? App.char.name : "");
+  if(App.char && App.char.npc && w===App.char.name && npcCopy(App.char)) w = npcCopy(App.char).name;
   App.journal.push({at:new Date().toISOString(), who:w, text:String(text)});
   if(App.journal.length > 500) App.journal.splice(0, App.journal.length - 500);
   LS.set("rq:journal", App.journal);
@@ -1132,6 +1163,216 @@ function wPickSheet(){ const q = String(App.wq||"").toLowerCase(), c = App.char;
     ${cats.map(cat=>`<div class="unt" style="margin-top:10px">${esc(cat)}</div>${list.filter(e=>(e.cat||"Custom")===cat).map(e=>{
       const sr = e.missile ? (e.rate||"") : `SR ${num(c.attributes.dexSR)+num(c.attributes.sizSR)+num(e.sr)}`;
       return `<button class="pick" data-act="wAdd" data-n="${esc(e.name)}"><div style="flex:1;min-width:0"><b>${esc(e.name)}</b><small>${esc([e.dmg||"no damage", sr, e.type?`type ${e.type}`:"", typeof e.hp==="number"&&e.hp?`HP ${e.hp}`:e.hp&&e.hp!==0?`parry: ${e.hp}`:"", e.enc?`ENC ${e.enc}`:"", e.range||""].filter(Boolean).join(" · "))}</small>${(num(e.str)>num(c.characteristics.STR)||num(e.dex)>num(c.characteristics.DEX))?`<small style="color:var(--warn)">needs STR ${e.str||"–"} / DEX ${e.dex||"–"}</small>`:""}</div></button>`; }).join("")}`).join("") || `<p class="hint">No weapons match.</p>`}`; }
+/* ---- Statblock import: turn pasted RQG statblock text (as copied from a PDF) into character data.
+   Reads: name and description, characteristics, the Attacks / Hit Locations / Attributes tables, and the labeled
+   lines (Runes, Cults, Rune Spells, Spirit Magic, Magic Points, Passions, Reputation, Armor, Skills, Languages,
+   Ransom, Gifts, Geases, Magic Items, Treasure), plus Allied and Bound Spirits as companions.
+   Anything it can't place goes into notes, so nothing is lost. */
+const SB_LABELS = ["Rune Spells","Rune Magic","Spirit Magic","Sorcery","Magic Points","Runes","Cults","Cult","Passions","Reputation","Armor","Skills","Languages","Ransom","Gifts","Geases","Magic Items","Treasure","Notes","Special","Abilities","Move","Hit Points"];
+const SB_LOCKEYS = {"right leg":"rleg","left leg":"lleg","abdomen":"abd","chest":"chest","right arm":"rarm","left arm":"larm","head":"head",
+  "right hind leg":"rhl","r hind leg":"rhl","left hind leg":"lhl","l hind leg":"lhl","hindquarters":"hq","hindq":"hq","forequarters":"fq","foreq":"fq",
+  "right foreleg":"rfl","r foreleg":"rfl","right fore leg":"rfl","left foreleg":"lfl","l foreleg":"lfl","left fore leg":"lfl"};
+function sbSplitTop(str){ const out = []; let depth = 0, cur = "";
+  for(const ch of str){ if(ch==="(") depth++; if(ch===")") depth = Math.max(0, depth-1);
+    if((ch===","||ch===";") && !depth){ if(cur.trim()) out.push(cur.trim()); cur = ""; } else cur += ch; }
+  if(cur.trim()) out.push(cur.trim()); return out.map(x=>x.replace(/\.$/,"").trim()).filter(Boolean); }
+function sbSkillCat(name){
+  const n = String(name).toLowerCase(), base = n.replace(/\s*\(.*$/,"").trim();
+  if(typeof STD_SKILLS!=="undefined") for(const [cat, list] of Object.entries(STD_SKILLS)) if(list.some(([s])=>String(s).toLowerCase().replace(/\s*\(.*$/,"").trim()===base)) return cat;
+  if(/^(speak|read|write|read\/write)\b/.test(n)) return "Communication";
+  if(/^(climb|dodge|jump|ride|swim|boat|drive)\b/.test(n)) return "Agility";
+  if(/^(bargain|charm|dance|disguise|fast talk|intimidate|intrigue|orate|sing|act|art)\b/.test(n)) return "Communication";
+  if(/^(insight|listen|scan|search|track|sense)\b/.test(n)) return "Perception";
+  if(/^(hide|move quietly)\b/.test(n)) return "Stealth";
+  if(/^(meditate|worship|spirit|prepare corpse|understand)\b/.test(n)) return "Magic";
+  if(/^(conceal|craft|devise|play instrument|sleight)\b/.test(n)) return "Manipulation";
+  return "Knowledge";
+}
+function parseStatblock(raw){
+  // join words hyphenated across PDF line breaks ("Dis-\nmiss" → "Dismiss"), tidy dashes and spaces
+  const text = String(raw||"").replace(/\r/g,"").replace(/([a-z])-\n([a-z])/g,"$1$2").replace(/\/\s*\n\s*/g,"/").replace(/[ \t]+/g," ");
+  const lines = text.split("\n").map(l=>l.trim()).filter(Boolean);
+  const c = {name: lines[0] || "New NPC", occupation: "", characteristics:{}, attributes:{}, weapons:[], hitLocations:[], skills:[], passions:[],
+    spiritMagic:[], cults:[], runes:{elemental:{}, power:{}, form:{}}, companions:[], notes:"", npc:true, folder:"NPCs"};
+  const notes = [], unknown = [];
+  if(lines[1] && !/^STR\b/.test(lines[1])) c.occupation = lines[1];
+  // characteristics: the 7 numbers after the STR … CHA header (any of them may be missing for monsters)
+  const flat = lines.join(" ");
+  const chm = flat.match(/STR\s+CON\s+SIZ\s+DEX\s+INT\s+POW\s+CHA\s+((?:\d+\s*){7})/);
+  if(chm){ const v = chm[1].trim().split(/\s+/).map(Number); ["STR","CON","SIZ","DEX","INT","POW","CHA"].forEach((k,i)=>c.characteristics[k]=v[i]); }
+  else for(const k of ["STR","CON","SIZ","DEX","INT","POW","CHA"]){ const m = flat.match(new RegExp(`\\b${k}\\s+(\\d+)\\b`)); if(m) c.characteristics[k] = +m[1]; }
+  const ch = c.characteristics, db = (typeof D!=="undefined" && ch.STR && ch.SIZ) ? D.db({STR:ch.STR, SIZ:ch.SIZ}) : "0";
+  const dbS = db && db!=="0" ? (/^[+-]/.test(db) ? db : "+"+db) : "", halfS = dbS ? (typeof halfDB==="function" ? halfDB(dbS) : "") : "";
+  // table rows
+  for(const l of lines){
+    let m = l.match(/^(.+?)\s+(\d{1,3})%?\s+(Special|[0-9]+D[0-9]+(?:\s*[+\-–]\s*[0-9D]+)*)\s+(\d{1,2}|S\/MR|\d\/MR|\d\/\d?R|—|-)\s+(\d{1,2}|—|-|N\/A|Arm|Leg)$/i);
+    if(m && !/^(location|weapon|quality)/i.test(m[1])){
+      const name = m[1].replace(/\*+/g,"").trim(); let dmg = m[3].replace(/\s+/g,"").replace(/–/g,"-"), mode = "full";
+      if(/spirit combat/i.test(name)){ c.attributes.scd = dmg; c.weapons.push({name:"Spirit Combat", skill:+m[2], dmg, sr:m[4]==="—"||m[4]==="-"?"12":m[4], hp:0}); continue; }
+      if(/special/i.test(dmg)) mode = "none";
+      else if(dbS && dmg.toUpperCase().endsWith(dbS.toUpperCase())) dmg = dmg.slice(0, dmg.length-dbS.length);
+      else if(halfS && dmg.toUpperCase().endsWith(("+"+halfS.replace(/^\+/,"")).toUpperCase())){ dmg = dmg.slice(0, dmg.length-halfS.replace(/^\+/,"").length-1); mode = "half"; }
+      else if(dbS) mode = "none";
+      const w = {name, skill:+m[2], dmg, sr:m[4], hp:/^\d+$/.test(m[5]) ? +m[5] : 0};
+      if(mode!=="full") w.dbMode = mode;
+      if(/MR|R$/.test(m[4])) w.dbMode = w.dbMode || (/bow|crossbow/i.test(name) ? "none" : "half");
+      c.weapons.push(w); continue; }
+    m = l.match(/^([A-Za-z][A-Za-z .]+?)\s+(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+(\d{1,2})\s*\/\s*(\d{1,2})$/);
+    if(m){ const nm = m[1].trim(), key = SB_LOCKEYS[nm.toLowerCase()] || nm.toLowerCase().replace(/[^a-z]+/g,"");
+      c.hitLocations.push({key, name:nm.replace(/\b\w/g,x=>x.toUpperCase()), range: m[3] ? `${+m[2]}-${+m[3]}` : `${+m[2]}`, ap:+m[4], hp:+m[5], dmg:0}); continue; }
+    if((m = l.match(/^Hit Points\s+(\d+)$/i))) c.attributes.hp = +m[1];
+    else if((m = l.match(/^Move\s+(\d+)/i))) c.attributes.move = +m[1];
+    else if((m = l.match(/^Strike Rank\s+\d+\s*\(DEX\s*(\d+),?\s*SIZ\s*(\d+)\)/i))){ c.attributes.dexSR = +m[1]; c.attributes.sizSR = +m[2]; }
+    else if((m = l.match(/^Rune Points\s+(\d+)$/i))) c._rp = +m[1];
+    else if((m = l.match(/^Magic Points\s+(\d+)$/i))) c.attributes.mp = +m[1];
+    else if((m = l.match(/^(?:Damage Bonus|Dmg Bonus)\s+(.+)$/i))) c.attributes.db = m[1];
+    else if((m = l.match(/^Healing Rate\s+(\d+)$/i))) c.attributes.heal = +m[1];
+  }
+  // footnotes under the attacks table ("* Special power…", "** Sword does…")
+  for(let i=0; i<lines.length; i++) if(/^\*/.test(lines[i])){ let t = lines[i];
+    while(i+1<lines.length && !/^\*/.test(lines[i+1]) && !/^(Hit Locations|Location\b)/i.test(lines[i+1])) t += " " + lines[++i];
+    notes.push(t); }
+  // labeled sections; the spirits part is split off first, since it repeats "Spirit Magic:"
+  let main = flat.replace(/\s*\*{1,3}\s[^*]*?(?=\s(?:\*|Hit Locations))/g," "), spirits = "";
+  const sp = main.search(/Allied and Bound Spirits|Allied Spirits?\b.*?:|Bound Spirits?\s*\(/);
+  if(sp>=0){ spirits = main.slice(sp); main = main.slice(0, sp); }
+  const re = new RegExp(`\\b(${SB_LABELS.map(x=>x.replace(/ /g,"\\s+")).join("|")}):\\s*`, "g");
+  const marks = []; let mm; while((mm = re.exec(main))) marks.push({label:mm[1].replace(/\s+/g," "), start:mm.index, from:re.lastIndex});
+  const sec = {}; marks.forEach((k,i)=>{ const v = main.slice(k.from, i+1<marks.length ? marks[i+1].start : main.length).trim().replace(/\.$/,""); sec[k.label] = sec[k.label] ? sec[k.label]+"; "+v : v; });
+  // runes
+  const groups = {elemental:["Darkness","Water","Earth","Air","Fire","Moon"], power:["Fertility","Death","Harmony","Disorder","Truth","Illusion","Stasis","Movement"], form:["Man","Beast"]};
+  for(const it of sbSplitTop(sec.Runes||"")){ const m = it.match(/^(.+?)\s+(\d+)%?$/); if(!m) continue; let nm = m[1].trim(); if(/sky/i.test(nm)) nm = "Fire"; if(/motion/i.test(nm)) nm = "Movement";
+    const g = Object.keys(groups).find(g=>groups[g].some(x=>x.toLowerCase()===nm.toLowerCase())); if(g) c.runes[g][groups[g].find(x=>x.toLowerCase()===nm.toLowerCase())] = +m[2]; else unknown.push(`Rune ${it}`); }
+  // skills, languages, passions
+  const addSkill = (name, value) => { const cat = sbSkillCat(name); let g = c.skills.find(x=>x.cat===cat); if(!g){ g = {cat, mod:0, list:[]}; c.skills.push(g); } g.list.push({name, value, check:false}); };
+  const readVals = (list, add) => { for(const it of sbSplitTop(list)){ const m = it.match(/^(.*?)\s+((?:\d+%?\s*\/\s*)*\d+)%?$/); if(!m){ unknown.push(it); continue; }
+      const vals = m[2].split("/").map(x=>parseInt(x)); const pm = m[1].match(/^(.*?)\s*\(([^)]*)\)$/);
+      if(vals.length>1 && pm && pm[2].split("/").length===vals.length) pm[2].split("/").forEach((sub,i)=>add(`${pm[1]} (${sub.trim()})`, vals[i]));
+      else add(m[1].trim(), vals[0]); } };
+  readVals(sec.Skills||"", addSkill); readVals(sec.Languages||"", addSkill);
+  readVals(sec.Passions||"", (name,value)=>c.passions.push({name, value, check:false}));
+  // spirit magic: "Bladesharp 3", "Detect Enemies (1)"
+  const readSpirit = list => sbSplitTop(list).map(it=>{ const m = it.match(/^(.*?)\s*\(?(\d+)\)?$/); return m ? {name:m[1].trim(), pts:+m[2], notes:""} : {name:it, pts:1, notes:""}; });
+  c.spiritMagic = readSpirit(sec["Spirit Magic"]||"");
+  // magic points: own share is the first number in brackets ("29 (12 + 17 in bound spirit)")
+  const mpm = String(sec["Magic Points"]||"").match(/^(\d+)(?:\s*\((\d+)\s*\+)?/); if(mpm) c.attributes.mp = +(mpm[2]||mpm[1]);
+  c.attributes.mpCur = num0(c.attributes.mp);
+  // cult and Rune spells
+  const rank = (c.occupation.match(/\b(Rune Lord|Rune Priest(?:ess)?|Sword Lord|God-?Talker|Priest(?:ess)?|Initiate|Lay Member|Wind Lord|Storm Voice)\b/i)||[])[1] || "";
+  const cultName = (sec.Cults || sec.Cult || "").split(/[,;]/)[0].trim();
+  const rsText = sec["Rune Spells"] || sec["Rune Magic"] || "";
+  if(cultName || rsText){ const cult = {name: cultName || "Cult", rank, rp: c._rp||0, rpCur: c._rp||0, spells:[], notes:""};
+    if(/all common rune spells/i.test(rsText)) cult.common = true;
+    for(let it of sbSplitTop(rsText.replace(/all common rune spells,?\s*(plus)?/i,""))){ it = it.replace(/^plus\s+/i,""); if(!it) continue;
+      const m = it.match(/^(.*?)\s*(?:\(([\d–\-]+\+?)\)|([\d–\-]+\+))$/); cult.spells.push(m ? {name:m[1].trim(), pts:(m[2]||m[3]).replace("–","-"), rune:""} : {name:it, pts:"1", rune:""}); }
+    c.cults.push(cult); }
+  delete c._rp;
+  if((mm = String(sec.Reputation||"").match(/(\d+)/))) c.reputation = +mm[1];
+  if(sec.Ransom) c.ransom = sec.Ransom;
+  for(const k of ["Armor","Gifts","Geases","Magic Items","Treasure","Sorcery","Special","Abilities","Notes"]) if(sec[k]) notes.push(`${k}: ${sec[k]}`);
+  // allied and bound spirits → companions with POW, CHA, Magic Points and spirit magic
+  const spRe = /(Allied Spirit|Bound Spirit|Spirit)\s*(\(([^)]*)\))?:\s*/g; const sm = []; while((mm = spRe.exec(spirits))) sm.push({kind:mm[1], what:mm[3]||"", start:mm.index, from:spRe.lastIndex});
+  sm.forEach((x,i)=>{ const body = spirits.slice(x.from, i+1<sm.length ? sm[i+1].start : spirits.length).trim();
+    const m = {name: x.what ? x.what.replace(/^bound into\s+/i,"").replace(/\b\w/,ch=>ch.toUpperCase()) : x.kind, kind: `${x.kind}${x.what?` (${x.what})`:""}`, characteristics:{}, attributes:{}, attacks:[], skills:[], hitLocations:[], passions:[], spiritMagic:[], notes:""};
+    for(const k of ["INT","POW","CHA"]){ const v = body.match(new RegExp(`\\b${k}\\s+(\\d+)`)); if(v) m.characteristics[k] = +v[1]; }
+    m.attributes.mp = m.characteristics.POW || ""; m.attributes.mpCur = m.characteristics.POW || 0;
+    const smm = body.match(/Spirit Magic:\s*(.*)$/i); if(smm) m.spiritMagic = readSpirit(smm[1].replace(/\.$/,""));
+    c.companions.push(m); });
+  if(unknown.length) notes.push(`Not placed by the import: ${unknown.join("; ")}`);
+  c.notes = notes.join("\n");
+  return c;
+}
+function num0(v){ const n = parseInt(v); return isNaN(n) ? 0 : n; }
+
+/* ---- NPC / monster statblocks (GM). c.npc = true: shown as one compact page instead of tabs (Edit or "Full sheet"
+   opens the normal tabs). Hidden from the character list and Party view on non-GM devices. c.copies = numbered copies
+   of the same foe, each with its own wounds and Magic Points: [{name, dmg:{<loc key>:n}, other, mpCur}]. */
+App.npcFull = false;
+const isNPCId = id => { const c = id===App.id && App.char ? App.char : App.roster[id]; return !!(c && c.npc); };
+const visibleId = id => isGM() || !isNPCId(id);
+/* The active copy's wounds/MP live in the normal fields (hitLocations[].dmg, otherDamage, attributes.mpCur), so every
+   existing damage/heal/MP button works on it; c.copyCur = its index. Switching copies stores those values into
+   copies[old] and loads copies[new]. */
+function npcCopy(c){ return c.copies && c.copies.length ? c.copies[Math.min(num(c.copyCur), c.copies.length-1)] : null; }
+function copyStore(c){ const cp = npcCopy(c); if(!cp) return;
+  cp.dmg = {}; c.hitLocations.forEach(l=>{ if(num(l.dmg)) cp.dmg[l.key] = num(l.dmg); }); cp.other = num(c.otherDamage); cp.mpCur = num(c.attributes.mpCur); }
+function copyLoad(c, i){ c.copyCur = i; const cp = c.copies[i];
+  c.hitLocations.forEach(l=>l.dmg = num((cp.dmg||{})[l.key])); c.otherDamage = num(cp.other); c.attributes.mpCur = cp.mpCur===undefined ? num(c.attributes.mp) : num(cp.mpCur); }
+const copyHP = (c, x) => x===npcCopy(c) ? hpNow(c) : num(c.attributes.hp) - c.hitLocations.reduce((a,l)=>a+Math.max(0,num((x.dmg||{})[l.key])),0) - num(x.other);
+const npcWho = c => { const cp = npcCopy(c); return cp ? cp.name : c.name; };
+const whoOf = o => o===App.char && o.npc ? npcWho(o) : o.name;
+function renderStatblock(c){
+  const cp = npcCopy(c), max = num(c.attributes.hp), cur = hpNow(c), who = npcWho(c), L = x => cp ? `${cp.name}: ${x}` : x;
+  const col = cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--good)";
+  const chip = (label, v) => `<button class="sbchip" ${rollAttrs(L(label), v)}>${esc(label)} <b>${esc(v)}%</b></button>`;
+  let s = `<div class="sbtop"><button class="btn sm" data-act="npcFull">☰ Full sheet</button><span style="flex:1"></span><span class="hint" style="margin:0">GM only · hidden on players' phones</span></div>`;
+  s += `<div class="card sbcopies">${cp ? c.copies.map((x,i)=>{ const h = copyHP(c, x);
+      return `<button class="cpy ${x===cp?"on":""} ${h<=0?"down":""}" data-act="npcCopySel" data-i="${i}">${esc(x.name)}<small>${h}/${max} HP</small></button>`; }).join("") : ""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><button class="btn sm" data-act="npcCopyAdd">＋ ${cp?"Add copy":"Make copies (several of this foe)"}</button>${cp?`<button class="btn sm dng" data-act="npcCopyDel">Remove last</button>`:""}</div></div>`;
+  s += `<div class="card"><div class="sbname">${esc(who)}</div><div class="hint" style="margin:2px 0 8px">${esc([c.occupation, c.cults[0]&&c.cults[0].name, c.reputation?`Reputation ${c.reputation}%`:"", c.ransom?`Ransom ${c.ransom}`:""].filter(Boolean).join(" · "))}</div>
+    <div class="hpbig"><b style="color:${col}">${cur}</b><span>/ ${max} HP</span><em style="color:${col}">${cur<=0?"0 or less!":cur<max?"Wounded":"Healthy"}</em></div>
+    <div class="sbtrk"><span>Other damage</span><button class="tb" data-act="inc" data-path="otherDamage" data-d="-1" data-min="0">−</button><b>${num(c.otherDamage)}</b><button class="tb" data-act="inc" data-path="otherDamage" data-d="1">+</button></div>
+    ${num(c.attributes.mp)?`<div class="sbtrk"><span>Magic points</span><button class="tb" data-act="inc" data-path="attributes.mpCur" data-d="-1" data-min="0">−</button><b>${num(c.attributes.mpCur)}<small>/${num(c.attributes.mp)}</small></b><button class="tb" data-act="inc" data-path="attributes.mpCur" data-d="1" data-maxp="attributes.mp">+</button></div>`:""}
+    ${c.cults.map((k,ci)=>num(k.rp)?`<div class="sbtrk"><span>Rune points</span><button class="tb" data-act="inc" data-path="cults.${ci}.rpCur" data-d="-1" data-min="0">−</button><b>${num(k.rpCur)}<small>/${num(k.rp)}</small></b><button class="tb" data-act="inc" data-path="cults.${ci}.rpCur" data-d="1" data-maxp="cults.${ci}.rp">+</button></div>`:"").join("")}
+    <div class="sbstats">${["STR","CON","SIZ","DEX","INT","POW","CHA"].filter(k=>c.characteristics[k]!==""&&c.characteristics[k]!=null).map(k=>{ const v = num(c.characteristics[k]), M = charMult();
+      return `<button class="stat" ${rollAttrs(L(`${k}×${M}`), v*M)}><span>${k}</span><b>${v}</b></button>`; }).join("")}</div>
+    <div class="hint" style="margin:6px 0 0">Move ${esc(c.attributes.move||"—")} · DB ${esc(c.attributes.db||"—")} · SR: DEX ${esc(c.attributes.dexSR||0)} SIZ ${esc(c.attributes.sizSR||0)}${c.attributes.scd?` · Spirit dmg ${esc(c.attributes.scd)}`:""}</div></div>`;
+  if(c.weapons.length){ s += `<div class="card"><h2>Attacks</h2>`;
+    c.weapons.forEach((w,i)=>{ const a = adjWeapon(c, w), ex = weaponExpr(w);
+      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · ${esc(wtypeOf(w))}`:""} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}</small></div>
+        <button class="pct" ${rollAttrs(L(w.name), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}" data-who="${esc(who)}"`}>${a.v}%</button>
+        ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(L(w.name))} damage" data-expr="${esc(ex)}">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`; });
+    s += `</div>`; }
+  s += `<div class="card"><h2>Hit Locations<span class="sp"></span><button class="btn sm" data-act="hitloc" data-base="" style="text-transform:none;letter-spacing:0">🎯 Roll</button></h2>`;
+  c.hitLocations.forEach((l,i)=>{ const dm = num(l.dmg), left = num(l.hp) - dm, lc = left<=0?"var(--bad)":dm?"var(--warn)":"var(--text)";
+    s += `<div class="sbloc ${App.flash===":"+l.key?"flash":""}"><button class="nm" data-act="loc" data-base="" data-i="${i}"><b>${esc(l.name)}</b><small>${esc(l.range)} · AP ${esc(l.ap)}</small></button>
+      <span class="hp" style="color:${lc}">${left}<small>/${esc(l.hp)}</small></span><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="-1" aria-label="heal 1">−</button><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="1" aria-label="1 damage">+</button></div>`; });
+  s += `<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn sm" data-act="healAll" data-base="">Heal all</button><span class="hint" style="margin:0">Tap a location to apply damage through armor; − heals 1, + adds 1 damage.</span></div></div>`;
+  const runeList = ["elemental","power","form"].flatMap(g=>Object.entries(c.runes[g]||{}).filter(([,v])=>num(v)>0).map(([k,v])=>[k,num(v)])).sort((a,b)=>b[1]-a[1]);
+  if(runeList.length) s += `<div class="card"><h2>Runes</h2><div class="sbchips">${runeList.map(([k,v])=>chip(k, v)).join("")}</div></div>`;
+  if(c.passions.length) s += `<div class="card"><h2>Passions</h2><div class="sbchips">${c.passions.map(p=>chip(p.name, num(p.value))).join("")}</div></div>`;
+  const sk = c.skills.flatMap(g=>g.list.map(k=>({k, cat:g.cat}))).filter(x=>num(x.k.value)>0);
+  if(sk.length) s += `<div class="card"><h2>Skills</h2><div class="sbchips">${sk.sort((a,b)=>String(a.k.name).localeCompare(b.k.name)).map(x=>chip(x.k.name, adjSkill(c, x.cat, x.k.name, x.k.value).v)).join("")}</div></div>`;
+  if(c.spiritMagic.length || c.cults.some(k=>k.spells.length)){
+    s += `<div class="card"><h2>Magic<span class="sp"></span><span class="mod">tap a spell</span></h2>`;
+    if(c.spiritMagic.length) s += `<div class="unt">Spirit magic · POW×5 = ${num(c.characteristics.POW)*5}%</div><div class="sbchips">${c.spiritMagic.map((m,i)=>`<button class="sbchip" data-act="spell" data-kind="spirit" data-i="${i}">${esc(m.name)} <b>${esc(m.pts)}</b></button>`).join("")}</div>`;
+    c.cults.forEach((k,ci)=>{ if(!k.spells.length) return; const isC = sp => /common/i.test(String((App.lib[libKeyFor(sp.name,"rune")]||{}).cults||""));
+      const all = k.spells.map((sp,si)=>[sp,si]), own = all.filter(([sp])=>!isC(sp)), com = all.filter(([sp])=>isC(sp));
+      const rchip = ([sp,si]) => { const r = findRune(sp.rune); return `<button class="sbchip" data-act="spell" data-kind="rune" data-ci="${ci}" data-si="${si}">${esc(sp.name)} <b>${esc(rpLabel(sp))}</b>${r?`<small> · ${esc(r.name)} ${r.value}%</small>`:""}</button>`; };
+      s += `<div class="unt" style="margin-top:8px">Rune magic · ${esc(k.name)}${k.rank?` (${esc(k.rank)})`:""}</div><div class="sbchips">${own.map(rchip).join("")}</div>`;
+      if(com.length) s += `<details class="common" ${LS.get("rq:commonOpenNPC",false)?"open":""} data-ls="rq:commonOpenNPC"><summary>Common Rune Magic <small>${com.length} spells</small></summary><div class="sbchips" style="padding-bottom:8px">${com.map(rchip).join("")}</div></details>`; });
+    s += `</div>`; }
+  c.companions.forEach((m,mi)=>{ const pw = num(m.characteristics.POW)*5;
+    s += `<div class="card"><h2>${esc(m.name)}<span class="sp"></span><span class="mod">${esc(m.kind||"")}</span></h2>
+      <div class="hint" style="margin:0 0 6px">${["INT","POW","CHA","STR","CON","SIZ","DEX"].filter(k=>m.characteristics[k]).map(k=>`${k} ${m.characteristics[k]}`).join(" · ")}</div>
+      ${m.attributes.mp!==undefined && m.attributes.mp!=="" ? `<div class="sbtrk"><span>Magic points</span><button class="tb" data-act="inc" data-path="companions.${mi}.attributes.mpCur" data-d="-1" data-min="0">−</button><b>${num(m.attributes.mpCur)}<small>/${num(m.attributes.mp)}</small></b><button class="tb" data-act="inc" data-path="companions.${mi}.attributes.mpCur" data-d="1" data-maxp="companions.${mi}.attributes.mp">+</button></div>` : ""}
+      ${(m.spiritMagic||[]).length ? `<div class="sbchips">${m.spiritMagic.map(x=>`<button class="sbchip" ${rollAttrs(`${m.name} casts ${x.name}`, pw)}>${esc(x.name)} <b>${esc(x.pts)}</b></button>`).join("")}</div><div class="hint" style="margin:4px 0 0">Spells cast at POW×5 = ${pw}%</div>` : ""}
+      ${(m.attacks||[]).map(a=>{ const ex = withDB(a.dmg, m.attributes.db, a.addDB); return `<div class="wrow"><div class="nm"><b>${esc(a.name)}</b><small>${esc(ex)} · SR ${esc(a.sr)}</small></div><button class="pct" ${rollAttrs(`${m.name}: ${a.name}`, a.skill)} data-cbt="1" data-who="${esc(m.name)}">${esc(a.skill)}%</button>${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(m.name)}: ${esc(a.name)} damage" data-expr="${esc(ex)}">${ICON.dice}</button>`:""}</div>`; }).join("")}</div>`; });
+  if(c.notes) s += `<div class="card"><h2>Notes</h2><div class="prose" style="margin:0">${esc(c.notes)}</div></div>`;
+  return s;
+}
+/* Import a pasted statblock as a new NPC: parse, fill in on top of a blank character, link Rune spells to their runes */
+function npcFromText(name, text){
+  const p = parseStatblock(text || ""), nm = (name||"").trim() || p.name, base = normalize(blankChar(nm));
+  const c = Object.assign(base, {name:nm, occupation:p.occupation, npc:true, folder:"NPCs", notes:p.notes, reputation:p.reputation||"", ransom:p.ransom||""});
+  Object.assign(c.characteristics, p.characteristics); Object.assign(c.attributes, p.attributes);
+  if(!c.attributes.db || c.attributes.db==="0"){ const ch = c.characteristics; if(num(ch.STR) && num(ch.SIZ)) c.attributes.db = D.db({STR:num(ch.STR), SIZ:num(ch.SIZ)}); }
+  for(const g of ["elemental","power","form"]){ for(const k in c.runes[g]) c.runes[g][k] = 0; Object.assign(c.runes[g], p.runes[g]); }
+  if(text && text.trim()){ c.skills = p.skills; c.weapons = p.weapons; c.passions = p.passions; c.spiritMagic = p.spiritMagic; c.companions = p.companions; c.cults = p.cults;
+    if(p.hitLocations.length) c.hitLocations = p.hitLocations; }
+  // every Rune the NPC has, best first: a spell's own runes if the library knows them, otherwise the NPC's runes
+  const allRunes = ["elemental","power","form"].flatMap(g=>Object.entries(c.runes[g]).filter(([,v])=>num(v)>0).map(([k])=>k)).join("/");
+  for(const k of c.cults){
+    for(const sp of k.spells){ const L = App.lib[libKeyFor(sp.name,"rune")]||{}, r = String(L.runes||"");
+      sp.rune = r && !/any|cult/i.test(r) ? r.replace(/\s*,\s*/g,"/") : allRunes; }
+    if(k.common){ const have = new Set(k.spells.map(sp=>libKey(sp.name)));
+      Object.entries(App.lib).filter(([key,L])=>/all \(common/i.test(L.cults||"") && L.kind==="rune" && !have.has(libKey(L.name||key)))
+        .sort((a,b)=>(a[1].name||a[0]).localeCompare(b[1].name||b[0])).forEach(([key,L])=>k.spells.push({name:L.name||key, pts:String(L.points||"1"), rune:allRunes})); }
+    delete k.common; }
+  c.copies = []; c.copyCur = 0;
+  return normalize(c);
+}
+
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
    two-handed swinging weapons can't be used; a lance charge uses the mount's damage bonus instead of the rider's. */
@@ -1556,8 +1797,8 @@ function renderParty(){
   if(!App.ids.length) return `<p class="empty">No characters found.</p>`;
   let s = App.msg ? `<div class="banner">${esc(App.msg)}</div>` : "";
   const pids = partyIds().filter(id=>App.ids.includes(id)), onlyParty = pids.length && !App.showAllParty;
-  if(pids.length) s += `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="hint" style="margin:0;flex:1">${onlyParty?`Showing the party (${pids.length})`:`Showing all ${App.ids.length} characters`}</span><button class="btn sm" data-act="togglePartyAll">${onlyParty?"Show all":"Party only"}</button></div>`;
-  for(const id of (onlyParty ? pids : App.ids)){
+  if(pids.length) s += `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="hint" style="margin:0;flex:1">${onlyParty?`Showing the party (${pids.length})`:`Showing all ${App.ids.filter(visibleId).length} characters`}</span><button class="btn sm" data-act="togglePartyAll">${onlyParty?"Show all":"Party only"}</button></div>`;
+  for(const id of (onlyParty ? pids : App.ids.filter(visibleId))){
     const c = App.roster[id]; if(!c){ s += `<div class="pc"><div class="info"><h3>${esc(id)}</h3><div class="sub">Couldn't load</div></div></div>`; continue; }
     const max=num(c.attributes.hp), cur=hpNow(c), col = cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--good)";
     const wounds = c.hitLocations.filter(l=>num(l.dmg)>0).map(l=>`${esc(l.name)} ${num(l.hp)-num(l.dmg)}/${esc(l.hp)}`);
@@ -1680,7 +1921,7 @@ function renderHome(){
     s += `<div class="unt" style="margin-top:10px">Also in the party</div>`;
     if(!rest.length) s += `<p class="hint">Nobody yet — add characters below.</p>`;
     rest.forEach((id,i)=>{ s += `<div class="row ed"><span class="mv"><button data-act="campMove" data-id="${esc(id)}" data-d="-1" aria-label="move up" ${i?"":"disabled"}>▲</button><button data-act="campMove" data-id="${esc(id)}" data-d="1" aria-label="move down" ${i<rest.length-1?"":"disabled"}>▼</button></span><span class="nm">${esc(charName(id))}</span><button class="del" data-act="campDrop" data-id="${esc(id)}" aria-label="remove from party">✕</button></div>`; });
-    const out = App.ids.filter(id=>id!==C.main && !C.party.includes(id));
+    const out = App.ids.filter(id=>id!==C.main && !C.party.includes(id) && !isNPCId(id));
     if(out.length) s += `<div class="unt">Tap to add to the party</div><div class="chips addchips">${out.map(id=>`<button data-act="campAdd" data-id="${esc(id)}">+ ${esc(charName(id))}</button>`).join("")}</div>`;
   } else if(!ids.length) s += `<p class="hint" style="margin:0">No party chosen yet.${gm?" Tap ✎ to pick the main character and who joins them.":""}</p>`;
   else s += `<div class="stack">${ids.map(id=>partyCard(id, id===C.main)).join("")}</div>`;
@@ -1742,6 +1983,8 @@ function render(){
   if(c.mood && c.mood.state) s += c.mood.state==="despair"
     ? `<div class="banner" style="border-color:var(--bad)"><b>In despair</b> (fumbled ${esc(c.mood.source||"a Passion")}): can only retreat or hide. The GM decides how long. <div class="btns"><button class="btn sm" data-act="moodClear">Despair over</button></div></div>`
     : `<div class="banner" style="border-color:var(--warn)"><b>Despondent</b> (failed ${esc(c.mood.source||"a Passion")}): −10% is taken off every roll for the rest of this situation. <div class="btns"><button class="btn sm" data-act="moodClear">Situation over</button></div></div>`;
+  if(c.npc && !App.edit && !App.npcFull){ document.body.classList.add("noTabs"); m.innerHTML = s + renderStatblock(c); return; }
+  if(c.npc) s += `<div style="margin:-4px 0 10px"><button class="btn sm" data-act="npcFull">◧ Statblock view</button></div>`;
   s += ({char:tabChar, combat:tabCombat, skills:tabSkills, magic:tabMagic, comp:tabComp, gear:tabGear}[App.tab] || tabChar)(c);
   m.innerHTML = s;
 }
@@ -1902,12 +2145,13 @@ function pickerSheet(){
     if(!App.ids.length) s += `<p class="hint">No characters found yet.</p>`;
     const pick = id => { const c = id===App.id && App.char ? App.char : App.roster[id];
       return `<button class="pick ${id===App.id?'cur':''}" data-act="openChar" data-id="${esc(id)}"><div><b>${esc(c?c.name:id)}</b><small>${esc(c?[c.player,c.occupation].filter(Boolean).join(" · "):id+".json")}</small></div></button>`; };
-    const groups = [["", App.ids.filter(id=>!folderOf(id))], ...allFolders().map(f=>[f, App.ids.filter(id=>folderOf(id)===f)])].filter(([,ids])=>ids.length);
+    const vis = App.ids.filter(visibleId);
+    const groups = [["", vis.filter(id=>!folderOf(id))], ...allFolders().map(f=>[f, vis.filter(id=>folderOf(id)===f)])].filter(([,ids])=>ids.length);
     if(groups.length===1 && !groups[0][0]) s += `<div class="stack">${groups[0][1].map(pick).join("")}</div>`;
     else for(const [f, ids] of groups){ const key = "rq:fold:"+(f||"(none)"), open = LS.get(key, true) || ids.includes(App.id);
       s += `<details class="fold" ${open?"open":""} data-ls="${esc(key)}"><summary>${esc(f||"No folder")}<small>${ids.length}</small></summary><div class="stack">${ids.map(pick).join("")}</div></details>`; }
     s += `<div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="home">🏠 Campaign home</button><button class="btn" data-act="party">🛡 Party view</button><button class="btn" data-act="newChar">+ New character</button>
-      <button class="btn" data-act="openLib">📚 Spell library</button><button class="btn" data-act="settings">⚙ Settings</button><button class="btn" data-act="export">⇪ Export / import</button></div>`;
+      ${isGM()?`<button class="btn" data-act="newNPC">👹 New NPC / monster</button>`:""}<button class="btn" data-act="openLib">📚 Spell library</button><button class="btn" data-act="settings">⚙ Settings</button><button class="btn" data-act="export">⇪ Export / import</button></div>`;
     return s;
   };
 }
@@ -2055,15 +2299,15 @@ const ACTS = {
     logEvent(`${holder(el.dataset.base||"").name}: ${raw} damage to ${l.name}${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:" (armor ignored)"} = ${dmg} taken → ${l.name} ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP, total ${hpNow(holder(el.dataset.base||""))}/${num(holder(el.dataset.base||"").attributes.hp)}`, "");
     toastMsg(`${l.name}: ${raw} damage${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:""} = ${dmg} taken`); },
   locd(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=Math.max(0,num(l.dmg)+num(el.dataset.d)); markDirty(); render(); refreshSheet();
-    logEvent(`${o.name}: ${l.name} damage ${num(el.dataset.d)>0?"+":""}${num(el.dataset.d)} → ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP`, ""); },
-  locheal(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=0; markDirty(); render(); refreshSheet(); logEvent(`${o.name}: ${l.name} healed fully`, ""); },
-  healAll(el){ const o=holder(el.dataset.base||""); o.hitLocations.forEach(l=>l.dmg=0); o.otherDamage=0; markDirty(); render(); toastMsg("All wounds healed."); logEvent(`${o.name}: all wounds healed`, ""); },
+    logEvent(`${whoOf(o)}: ${l.name} damage ${num(el.dataset.d)>0?"+":""}${num(el.dataset.d)} → ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP`, ""); },
+  locheal(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=0; markDirty(); render(); refreshSheet(); logEvent(`${whoOf(o)}: ${l.name} healed fully`, ""); },
+  healAll(el){ const o=holder(el.dataset.base||""); o.hitLocations.forEach(l=>l.dmg=0); o.otherDamage=0; markDirty(); render(); toastMsg("All wounds healed."); logEvent(`${whoOf(o)}: all wounds healed`, ""); },
   hitloc(el){ const base=el.dataset.base||"", o=holder(base); const r=d(20); const l=o.hitLocations.find(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
     App.flash = l ? base+":"+l.key : null; render(); setTimeout(()=>{App.flash=null;},3200);
-    const text = `🎯 ${o.name} — hit location: **${r}** → ${l?l.name:"?"}`; logEvent(`Hit location (D20): ${r} → ${l?l.name:"?"}`, o.name);
+    const text = `🎯 ${whoOf(o)} — hit location: **${r}** → ${l?l.name:"?"}`; logEvent(`Hit location (D20): ${r} → ${l?l.name:"?"}`, whoOf(o));
     showToast(`<div class="tst"><div class="roll">${r}</div><div class="info"><b>${base?esc(o.name)+": ":""}Hit location</b><span>d20 → ${esc(l?l.name:"no match")}</span></div><div class="acts">${l?`<button class="btn sm pri" data-act="loc" data-base="${base}" data-i="${o.hitLocations.indexOf(l)}">Open</button>`:""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button></div></div>`, 10000); },
   picker(){ openSheet(pickerSheet()); },
-  async openChar(el){ closeSheet(); App.msg=""; await openChar(el.dataset.id); },
+  async openChar(el){ closeSheet(); App.msg=""; App.npcFull=false; await openChar(el.dataset.id); },
   party(){ closeSheet(); openParty(); },
   charMult(el){ LS.set("rq:charMult", num(el.dataset.n)); logEvent(`Characteristic multiplier set to ×${num(el.dataset.n)}`); const y = window.scrollY; render(); window.scrollTo(0, y); },
   trk(el){ trkChange(num(el.dataset.i), num(el.dataset.d)); },
@@ -2203,6 +2447,26 @@ const ACTS = {
     const folder = ($("#ncFolder")||{}).value?.trim()||""; LS.set("rq:lastFolder", folder);
     App.id=id; App.sha=null; App.char=normalize(blankChar(name)); if(folder) App.char.folder = folder; App.roster[id]=App.char; App.ids.push(id); App.edit=true; App.tab="char"; App.view="sheet"; App.conflict=null; App.msg="";
     markDirty(); closeSheet(); render(); toastMsg("Created. Tip: the 📜 Background & Family worksheet walks through creation with the book."); },
+  newNPC(){ openSheet(()=>`<h3>New NPC / monster</h3><div class="fld"><label>Name</label><input id="npcName" placeholder="Taken from the statblock if left empty"></div>
+    <div class="fld"><label>Paste the statblock</label><textarea id="npcText" rows="10" placeholder="Copy the whole statblock from the PDF (name line, characteristics, attacks, hit locations, skills, magic…) and paste it here."></textarea></div>
+    <button class="btn pri full" style="margin-top:10px" data-act="createNPC">Create statblock</button>
+    <p class="hint">Only this GM device lists NPCs. The file still goes to the public repo when you tap ☁, so keep it to stats. Check the result against the book: PDF copying sometimes scrambles a line.</p>`); },
+  createNPC(){ const text = ($("#npcText")||{}).value||"", name = (($("#npcName")||{}).value||"").trim(); if(!text.trim() && !name) return;
+    const c = npcFromText(name, text);
+    let id = "npc-" + ((c.name||"npc").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "npc"); let n=2, base=id; while(App.ids.includes(id)) id = base+"-"+(n++);
+    App.id=id; App.sha=null; App.char=c; App.roster[id]=c; App.ids.push(id); App.edit=false; App.npcFull=false; App.tab="char"; App.view="sheet"; App.conflict=null; App.msg="";
+    markDirty(); closeSheet(); render(); logEvent(`New NPC statblock: ${c.name}`);
+    toastMsg(`Created ${c.name}: ${c.weapons.length} attacks, ${c.skills.reduce((a,g)=>a+g.list.length,0)} skills, ${c.hitLocations.length} locations. Check it against the book, then ☁.`); },
+  npcFull(){ App.npcFull = !App.npcFull; render(); window.scrollTo(0,0); },
+  npcCopySel(el){ const c = App.char, i = num(el.dataset.i); if(i===num(c.copyCur)) return; copyStore(c); copyLoad(c, i); markDirty(); render(); logEvent(`Switched to ${c.copies[i].name}`, c.name); },
+  npcCopyAdd(){ const c = App.char; c.copies ||= [];
+    if(!c.copies.length){ c.copies.push({name:`${c.name} 1`}); c.copyCur = 0; copyStore(c); }
+    copyStore(c); c.copies.push({name:`${c.name} ${c.copies.length+1}`, dmg:{}, other:0, mpCur:num(c.attributes.mp)});
+    markDirty(); render(); logEvent(`Copies of ${c.name}: ${c.copies.length}`, c.name); },
+  npcCopyDel(){ const c = App.char; if(!c.copies || !c.copies.length) return;
+    copyStore(c); const last = c.copies.length-1; if(num(c.copyCur)===last) copyLoad(c, Math.max(0,last-1));
+    c.copies.pop(); if(c.copies.length<=1){ c.copies = []; c.copyCur = 0; }
+    markDirty(); render(); logEvent(`Copies of ${c.name}: ${c.copies.length||1}`, c.name); },
   settings(){ openSheet(settingsSheet()); },
   async saveSettings(){ const v = id => $(id).value.trim();
     App.cfg = {owner:v("#s_owner"), repo:v("#s_repo"), branch:v("#s_branch")||"main", dir:v("#s_dir")||"characters", token:v("#s_token"), spellLink:v("#s_spellLink"), obsVault:v("#s_obsVault"), obsFolder:v("#s_obsFolder")};

@@ -42,6 +42,12 @@ A phone-first character sheet for **RuneQuest: Roleplaying in Glorantha** (RQG),
 `bg{...}` (Background & Family worksheet), `background`, `notes`, `mounted{on,comp,ride}` (mounted combat; mount companions carry `training`: riding|cavalry|war).
 `trackers[{name,value,log[]}]`: running totals shown at the top of the Character tab only when present (e.g. Vasana's "Battle Result Total" for the solo adventure The Battle for Dangerford); −1/+1/± amount/Undo, last 20 changes logged. Don't put the adventure's thresholds or paragraph numbers in the repo (adventure text, and spoilers for Bryan's brother).
 
+## NPC / monster statblocks (GM)
+- Picker → "👹 New NPC / monster" (GM device only): paste a statblock copied from a PDF; `parseStatblock` reads name/occupation, characteristics, attacks (damage bonus stripped → `dbMode`), hit locations, HP/Move/SR/MP/Rune points, Runes, skills (categorised via `STD_SKILLS`), passions, spirit magic, cult + Rune spells ("All common Rune spells" adds the 17 from the library; each spell's rune from the library, else the NPC's runes), reputation, ransom, allied/bound spirits (→ companions), and armor/gifts/footnotes (→ notes). Saved as `characters/npc-<name>.json` with `npc:true`, folder "NPCs".
+- `npc:true` characters open as one compact statblock page (`renderStatblock`); "☰ Full sheet" or ✎ shows the normal tabs. They're hidden from the picker, the Party view and the party editor unless `isGM()` (page-only lock, the repo is public).
+- Numbered copies: `copies[{name, dmg{<loc key>:n}, other, mpCur}]`, `copyCur` = active one. The active copy's wounds/MP live in the normal fields (`hitLocations[].dmg`, `otherDamage`, `attributes.mpCur`) so every existing damage/heal/MP button works; switching stores and loads them (`copyStore`/`copyLoad`). Roll labels and log lines use the copy name (`whoOf`). Rune points are shared by all copies.
+- Only stats go in these files (same copyright rule as everything else).
+
 ## Campaign home page (`campaign.json`)
 The sheet opens to this page (`?char=<id>` still opens a character directly). Fields: `title, next (ISO time, shown in each device's time zone), where, expect, main (brother's character id), party [ids], recaps[{id,date,title,text}], messages[{id,from,at,text,reply?,replyAt?}]`.
 - Only a device with Settings → "This is the GM's device" (`localStorage rq:gm`) sees the ✎/☁ controls; GM edits are kept as a draft until ☁. Everyone can post messages; the GM can reply and delete. The lock is in the page only: every token can still write.
