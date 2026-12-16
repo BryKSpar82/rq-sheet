@@ -1420,11 +1420,11 @@ function shieldCard(c){
     return `<div class="card shup"><h2>🛡 Shield up<span class="sp"></span><span class="mod" style="color:var(--warn)">+${esc(u.ap)} AP</span></h2>
       <p class="hint" style="margin:0 0 8px">${esc(u.name)} covers ${esc(names.join(", ")||"nothing yet")} against missiles.</p>
       <div class="grid2"><button class="btn" data-act="shieldSet">Change</button><button class="btn pri" data-act="shieldDown">Lower shield</button></div></div>`; }
-  return `<div class="card"><button class="btn full" data-act="shieldSet">🛡 Shield up vs missiles</button></div>`;
+  return `<div class="card"><button class="btn full" data-act="shieldSet">🛡 Shield</button></div>`;
 }
 function shieldSheet(){
   return () => { const c = App.char, d = App.shDraft, sh = shieldsOf(c);
-    return `<h3>🛡 Shield up</h3><p class="hint" style="margin:0 0 10px">A shield you aren't parrying with adds its HP as armor to the locations it covers, against missiles. Lower it when you parry or fight in melee.</p>
+    return `<h3>🛡 Shield</h3><p class="hint" style="margin:0 0 10px">A shield you aren't parrying with adds its HP as armor to the locations it covers, against missiles. Lower it when you parry or fight in melee.</p>
       ${sh.length>1?`<div class="fld"><label>Shield</label><select id="shName">${sh.map(w=>`<option ${w.name===d.name?"selected":""}>${esc(w.name)}</option>`).join("")}</select></div>`:`<p style="margin:0 0 8px"><b>${esc(d.name)}</b></p>`}
       <div class="fld"><label>Armor it adds</label><input id="shAP" type="number" inputmode="numeric" value="${esc(d.ap)}"></div>
       <div class="unt" style="margin-top:10px">Locations it covers (tap)</div>
@@ -1498,8 +1498,9 @@ function fightHitSheet(amt, r, li){
       <p class="hint" style="margin:0 0 10px">${r?`Hit location D20: <b>${r}</b> → ${esc((c.hitLocations[li]||{}).name||"?")}. `:""}Change the location if the hit was aimed or a special result.</p>
       <div class="fld"><label>Location</label><select id="fhLoc">${c.hitLocations.map((l,i)=>`<option value="${i}" ${i===li?"selected":""}>${esc(l.name)} (AP ${locAP(c, l)}${shieldBonus(c,l)?" with shield":""}, ${num(l.hp)-num(l.dmg)}/${esc(l.hp)} HP)</option>`).join("")}</select></div>
       <div class="fld"><label>Damage</label><input id="dmgAmt" type="number" inputmode="numeric" value="${esc(amt)}"></div>
+      <div class="fld"><label>Parried?</label><select id="fhParry"><option value="">No parry</option>${parryWeapons(c).map(w=>`<option value="${c.weapons.indexOf(w)}">Parried with ${esc(w.name)} (HP ${num(w.hp)})</option>`).join("")}</select></div>
       <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="fightApply" data-armor="1">Apply − armor</button><button class="btn" data-act="fightApply" data-armor="0">Ignore armor</button></div>
-      <p class="hint">Criticals ignore armor. If the hit was parried, take off the parrying weapon's or shield's HP first.</p>`; };
+      <p class="hint">Criticals ignore armor. A successful parry stops damage up to the weapon's or shield's HP; only the rest reaches the location. Check your Combat Results note for what happens to the parrying weapon.</p>`; };
 }
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
@@ -1602,6 +1603,7 @@ const defAttrs = (label, v) => { const p = defPen(), n = num(App.defRound[App.id
   return rollAttrs(p ? `${label} (${ordinal(n+1)} defense, −${p}%)` : label, Math.max(0, v - p)) + ' data-def="1" data-cbt="1"'; };
 const ordinal = n => n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10] || "th"));
 const defVal = (a, raw) => { const p = defPen(); return p ? `<span style="color:var(--warn)">${Math.max(0, a.v - p)}</span><small>%</small>` : penVal(a, raw); };
+const parryWeapons = c => c.weapons.filter(w => !isSpiritCombat(w) && !/MR/i.test(String(w.sr)) && !/thrown/i.test(w.name||"") && dbModeOf(w)!=="none" && num(w.skill));
 function defenseCard(c){
   const n = num(App.defRound[App.id]), p = defPen();
   let s = `<div class="card"><h2>Defense<span class="sp"></span><span class="mod">tap to roll</span></h2>
@@ -1613,7 +1615,7 @@ function defenseCard(c){
     s += `<div class="row roll sk" ${defAttrs(penLabel("Dodge",a), a.v)}>${noCheck(k)?'<span class="nochk"></span>':chk(`skills.${gi}.list.${i}.check`)}<span class="nm">Dodge</span><span class="vl">${defVal(a, k.value)}</span></div>`;
   } else { const ag = c.skills.find(g=>/^agility/i.test(g.cat)), v0 = Math.max(0, num(c.characteristics.DEX)*2 + num(ag&&ag.mod)), a = adjSkill(c, "Agility", "Dodge", v0);
     s += `<div class="row roll sk dim" ${defAttrs(penLabel("Dodge (untrained)",a), a.v)}><span class="nochk"></span><span class="nm">Dodge <small style="color:var(--muted)">untrained</small></span><span class="vl">${defVal(a, v0)}</span></div>`; }
-  const parry = c.weapons.filter(w => !isSpiritCombat(w) && !/MR/i.test(String(w.sr)) && !/thrown/i.test(w.name||"") && dbModeOf(w)!=="none" && num(w.skill));
+  const parry = parryWeapons(c);
   parry.forEach(w=>{ const a = adjWeapon(c, w);
     s += `<div class="row roll" ${defAttrs(penLabel(`Parry: ${w.name}`,a), a.v)}><span class="nochk"></span><span class="nm">Parry: ${esc(w.name)}${num(w.hp)?` <small style="color:var(--muted)">HP ${esc(w.hp)}</small>`:""}</span><span class="vl">${defVal(a, w.skill)}</span></div>`; });
   s += `<p class="hint">A parry blocks damage up to the weapon's or shield's HP; anything over that gets through to the hit location. Each dodge or parry after the first in a round is a further −20%; tapping one counts it. Tap New round when the round ends.</p></div>`;
@@ -2622,6 +2624,10 @@ const ACTS = {
     $("#toast").classList.remove("show"); logEvent(`Hit location (D20): ${r} → ${li>=0?c.hitLocations[li].name:"?"}`, whoOf(c));
     openSheet(fightHitSheet(num(el.dataset.amt), r, Math.max(0, li))); },
   fightApply(el){ const i = num($("#fhLoc").value), c = App.char, l = c.hitLocations[i];
+    const pv = ($("#fhParry")||{}).value; if(pv!=="" && pv!==undefined){ const w = c.weapons[num(pv)], raw = num($("#dmgAmt").value), left = Math.max(0, raw - num(w.hp));
+      logEvent(`${whoOf(c)} parried with ${w.name} (HP ${num(w.hp)}): ${raw} damage − ${num(w.hp)} = ${left} gets through`, "");
+      if(!left){ closeSheet(); render(); toastMsg(`Parried with ${w.name}: all ${raw} damage stopped (HP ${num(w.hp)}).`); return; }
+      $("#dmgAmt").value = left; }
     ACTS.hit({dataset:{i:String(i), base:"", armor:el.dataset.armor}}); closeSheet();
     App.flash = App.id+"|"+l.key; render(); setTimeout(()=>{ App.flash = null; }, 3200); },
   fightJump(el){ const sec = document.querySelector(`section.fside[data-side="${CSS.escape(el.dataset.id)}"]`); if(!sec) return;
