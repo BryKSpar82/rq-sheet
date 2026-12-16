@@ -212,6 +212,15 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .lt .rng{width:52px;color:var(--muted);font-size:13px;flex:none}
 .lt .ap{width:46px;text-align:center;font-size:13px;color:var(--muted);flex:none}
 .lt .vl{min-width:58px}
+/* Fight screen and shield */
+.fbar{display:flex;align-items:center;gap:6px;margin:0 -4px 10px;padding:6px 4px;position:sticky;top:62px;z-index:15;background:rgba(21,18,14,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fjump{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.fjump .cpy{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vs{text-align:center;font:600 18px var(--serif);color:var(--bronze);margin:4px 0 12px;letter-spacing:.2em}
+.fside{border-left:3px solid var(--bronze);padding-left:8px;margin-left:-4px}
+.fside + .vs + .fside{border-left-color:#8a3a2a}
+.sbchip.on{border-color:var(--bronze);background:#3a3024;box-shadow:0 0 0 1px var(--bronze)}
+.shup{border-color:var(--warn)}
 /* NPC statblock view */
 .sbtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sbname{font:600 24px/1.15 var(--serif)}
@@ -775,7 +784,7 @@ function rollDamage(label, expr, note){
   App.log.unshift({r:res.total, label:`${label} (${expr})`, tier:""});
   logEvent(`Damage ${label}: ${expr} → ${res.parts} = ${res.total}${note?` [${note}]`:""}`);
   showToast(`<div class="tst"><div class="roll">${res.total}</div><div class="info"><b>${esc(label)}</b><span>${esc(expr)} → ${esc(res.parts)}</span>${note?`<span style="display:block;margin-top:4px;color:var(--warn)">${esc(note)}</span>`:""}</div>
-    <div class="acts"><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 12000);
+    <div class="acts">${App.view==="fight" && fightOther() ? `<button class="btn sm pri" data-act="fightHit" data-side="${esc(fightOther())}" data-amt="${res.total}">Hit ${esc(fightName(fightOther()))}</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, App.view==="fight" ? 30000 : 12000);
 }
 function withDB(dmg, db, on){
   db = String(db||"0").trim();
@@ -966,7 +975,7 @@ function bodySVG(o, mini, base=""){
   o.hitLocations.forEach((l,i)=>{
     const S = SH[l.key]; if(!S) return; n++;
     const cur = num(l.hp)-num(l.dmg);
-    const txt = mini ? "" : `<text class="ap" x="${S.x}" y="${S.y}">AP ${esc(l.ap)}</text><text class="hpt" x="${S.x}" y="${S.y+14}">${cur}/${esc(l.hp)}</text>`;
+    const txt = mini ? "" : `<text class="ap" x="${S.x}" y="${S.y}" ${shieldBonus(o,l)?'style="fill:var(--warn)"':""}>AP ${locAP(o,l)}</text><text class="hpt" x="${S.x}" y="${S.y+14}">${cur}/${esc(l.hp)}</text>`;
     g += `<g class="loc s-${locStatus(l)} ${App.flash===base+":"+l.key&&!mini?'flash':''}" ${mini?'':`data-act="loc" data-base="${base}" data-i="${i}"`}>${S.s}${txt}</g>`;
   });
   if(!n) return "";
@@ -1003,6 +1012,13 @@ function renderHeader(){
       <button class="ib" data-act="dice" aria-label="dice roller">${ICON.dice}</button>
       ${isGM()?`<button class="ib ${App.campEdit?'on':''}" data-act="campEditToggle" aria-label="edit">${ICON.edit}</button>
       <button class="ib ${App.campDirty?'dirty':''}" id="saveBtn" data-act="campSave" aria-label="save">${ICON.save}<span class="dot"></span></button>`:""}`;
+    return;
+  }
+  if(App.view==="fight" && App.fight){ const dirty = [App.fight.a, App.fight.b].some(id=>id===App.id ? App.dirty : (App.fs[id]||{}).dirty);
+    h.innerHTML = `<button class="ib" data-act="fightClose" aria-label="back">${ICON.back}</button>
+      <div class="who" style="pointer-events:none"><div><b>⚔ Fight</b><small>${esc(fightName(App.fight.a))} vs ${esc(fightName(App.fight.b))}</small></div></div>
+      <button class="ib" data-act="dice" aria-label="dice roller">${ICON.dice}</button>
+      <button class="ib ${dirty?'dirty':''}" id="saveBtn" data-act="fightSave" aria-label="save both">${ICON.save}<span class="dot"></span></button>`;
     return;
   }
   if(App.view==="party"){
@@ -1325,7 +1341,7 @@ function renderStatblock(c){
     s += `</div>`; }
   s += `<div class="card"><h2>Hit Locations<span class="sp"></span><button class="btn sm" data-act="hitloc" data-base="" style="text-transform:none;letter-spacing:0">🎯 Roll</button></h2>`;
   c.hitLocations.forEach((l,i)=>{ const dm = num(l.dmg), left = num(l.hp) - dm, lc = left<=0?"var(--bad)":dm?"var(--warn)":"var(--text)";
-    s += `<div class="sbloc ${App.flash===":"+l.key?"flash":""}"><button class="nm" data-act="loc" data-base="" data-i="${i}"><b>${esc(l.name)}</b><small>${esc(l.range)} · AP ${esc(l.ap)}</small></button>
+    s += `<div class="sbloc ${App.flash===":"+l.key?"flash":""}"><button class="nm" data-act="loc" data-base="" data-i="${i}"><b>${esc(l.name)}</b><small>${esc(l.range)} · ${apTxt(c, l)}</small></button>
       <span class="hp" style="color:${lc}">${left}<small>/${esc(l.hp)}</small></span><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="-1" aria-label="heal 1">−</button><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="1" aria-label="1 damage">+</button></div>`; });
   s += `<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn sm" data-act="healAll" data-base="">Heal all</button><span class="hint" style="margin:0">Tap a location to apply damage through armor; − heals 1, + adds 1 damage.</span></div></div>`;
   const runeList = ["elemental","power","form"].flatMap(g=>Object.entries(c.runes[g]||{}).filter(([,v])=>num(v)>0).map(([k,v])=>[k,num(v)])).sort((a,b)=>b[1]-a[1]);
@@ -1373,6 +1389,99 @@ function npcFromText(name, text){
   return normalize(c);
 }
 
+/* ---- Passive shield vs missiles. c.shieldUp = {on, name, ap, covers:[loc keys]}: while on, the shield's AP is added to
+   the chosen locations (shown amber, counted when damage is applied with armor). Lower it to parry or fight in melee. */
+const shieldBonus = (o, l) => o && o.shieldUp && o.shieldUp.on && (o.shieldUp.covers||[]).includes(l.key) ? num(o.shieldUp.ap) : 0;
+const locAP = (o, l) => num(l.ap) + shieldBonus(o, l);
+const apTxt = (o, l) => shieldBonus(o, l) ? `<span style="color:var(--warn)">AP ${locAP(o, l)} 🛡</span>` : `AP ${esc(l.ap)}`;
+const shieldsOf = c => c.weapons.filter(w=>/shield/i.test(w.name||""));
+function shieldCard(c){
+  const sh = shieldsOf(c), u = c.shieldUp; if(!sh.length && !(u && u.on)) return "";
+  if(u && u.on){ const names = c.hitLocations.filter(l=>u.covers.includes(l.key)).map(l=>l.name);
+    return `<div class="card shup"><h2>🛡 Shield up<span class="sp"></span><span class="mod" style="color:var(--warn)">+${esc(u.ap)} AP</span></h2>
+      <p class="hint" style="margin:0 0 8px">${esc(u.name)} covers ${esc(names.join(", ")||"nothing yet")} against missiles.</p>
+      <div class="grid2"><button class="btn" data-act="shieldSet">Change</button><button class="btn pri" data-act="shieldDown">Lower shield</button></div></div>`; }
+  return `<div class="card"><button class="btn full" data-act="shieldSet">🛡 Shield up vs missiles</button></div>`;
+}
+function shieldSheet(){
+  return () => { const c = App.char, d = App.shDraft, sh = shieldsOf(c);
+    return `<h3>🛡 Shield up</h3><p class="hint" style="margin:0 0 10px">A shield you aren't parrying with adds its HP as armor to the locations it covers, against missiles. Lower it when you parry or fight in melee.</p>
+      ${sh.length>1?`<div class="fld"><label>Shield</label><select id="shName">${sh.map(w=>`<option ${w.name===d.name?"selected":""}>${esc(w.name)}</option>`).join("")}</select></div>`:`<p style="margin:0 0 8px"><b>${esc(d.name)}</b></p>`}
+      <div class="fld"><label>Armor it adds</label><input id="shAP" type="number" inputmode="numeric" value="${esc(d.ap)}"></div>
+      <div class="unt" style="margin-top:10px">Locations it covers (tap)</div>
+      <div class="sbchips">${c.hitLocations.map(l=>`<button class="sbchip ${d.covers.includes(l.key)?"on":""}" data-act="shLoc" data-k="${esc(l.key)}">${esc(l.name)}</button>`).join("")}</div>
+      <button class="btn pri full" style="margin-top:12px" data-act="shieldUp">Raise shield</button>`; };
+}
+/* ---- One-on-one fight screen. Both characters are held in App.fs[id] = {char, sha, dirty, conflict}; tapping anything inside
+   a side's <section data-side> makes that character the open one (fightFocus), so every existing roll, damage, fumble,
+   defense and hit-location button works unchanged. Damage rolled in the fight offers "Hit <opponent>". */
+App.fs = {}; App.fight = LS.get("rq:fight", null);
+function fightFocus(id){
+  if(!id || App.id===id || !App.fs[id]) return;
+  if(App.id && App.char) App.fs[App.id] = {char:App.char, sha:App.sha, dirty:App.dirty, conflict:App.conflict};
+  const s = App.fs[id]; App.id = id; App.char = s.char; App.sha = s.sha; App.dirty = s.dirty; App.conflict = s.conflict||null;
+}
+const fightOther = () => App.fight && (App.id===App.fight.a ? App.fight.b : App.fight.a);
+const fightName = id => { const s = App.fs[id]; return s ? whoOf(s.char) : charName(id); };
+async function fightLoad(id){
+  if(App.fs[id]) return true;
+  if(App.id===id && App.char){ App.fs[id] = {char:App.char, sha:App.sha, dirty:App.dirty, conflict:App.conflict}; return true; }
+  try{ const {data, sha} = await fetchChar(id); let char = normalize(data), dirty = false, conflict = null;
+    const d = LS.get(draftKey(id)); if(d){ if(d.baseSha===sha){ char = normalize(d.data); dirty = true; } else conflict = d; }
+    App.roster[id] = char; App.fs[id] = {char, sha, dirty, conflict}; return true;
+  }catch(e){ toastMsg(`Couldn't load ${charName(id)}: ${e.message}`); return false; }
+}
+function fightSide(c, id){
+  const max = num(c.attributes.hp), cur = hpNow(c), cp = c.npc ? npcCopy(c) : null, who = whoOf(c), L = x => cp ? `${cp.name}: ${x}` : x;
+  const col = cur<=0?"var(--bad)":cur<max/2?"var(--warn)":cur<max?"var(--warn)":"var(--good)";
+  let s = `<section class="fside" data-side="${esc(id)}"><div class="card">
+    <div style="display:flex;align-items:baseline;gap:8px"><div class="sbname" style="flex:1;min-width:0">${esc(who)}</div><button class="btn sm" data-act="fightOpen">Sheet</button></div>
+    ${cp?`<div class="sbcopies" style="margin:8px 0">${c.copies.map((x,i)=>{ const h = copyHP(c, x); return `<button class="cpy ${x===cp?"on":""} ${h<=0?"down":""}" data-act="npcCopySel" data-i="${i}">${esc(x.name)}<small>${h}/${max} HP</small></button>`; }).join("")}</div>`:""}
+    <div class="hpbig" style="margin-top:6px"><b style="color:${col}">${cur}</b><span>/ ${max} HP</span><em style="color:${col}">${cur<=0?"0 or less!":cur<max/2?"Badly hurt":cur<max?"Wounded":"Healthy"}</em></div>
+    ${num(c.attributes.mp)?`<div class="sbtrk"><span>Magic points</span><button class="tb" data-act="inc" data-path="attributes.mpCur" data-d="-1" data-min="0">−</button><b>${num(c.attributes.mpCur)}<small>/${num(c.attributes.mp)}</small></b><button class="tb" data-act="inc" data-path="attributes.mpCur" data-d="1" data-maxp="attributes.mp">+</button></div>`:""}`;
+  const ws = c.weapons.filter(w=>!(c.mounted&&c.mounted.on) || true);
+  if(ws.length){ s += `<div class="unt" style="margin-top:8px">Attacks</div>`;
+    c.weapons.forEach((w,i)=>{ const a = adjWeapon(c, w), ex = weaponExpr(w);
+      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}</small></div>
+        <button class="pct" ${rollAttrs(L(w.name), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}" data-who="${esc(who)}"`}>${a.v}%</button>
+        ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(L(w.name))} damage" data-expr="${esc(ex)}">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`; }); }
+  s += `</div>`;
+  s += defenseCard(c).replace(/<p class="hint">A parry blocks[\s\S]*?<\/p>/, "");
+  s += shieldCard(c);
+  s += `<div class="card"><h2>Hit Locations<span class="sp"></span><span class="mod">tap to apply damage</span></h2>`;
+  c.hitLocations.forEach((l,i)=>{ const dm = num(l.dmg), left = num(l.hp) - dm, lc = left<=0?"var(--bad)":dm?"var(--warn)":"var(--text)";
+    s += `<div class="sbloc ${App.flash===id+"|"+l.key?"flash":""}"><button class="nm" data-act="loc" data-base="" data-i="${i}"><b>${esc(l.name)}</b><small>${esc(l.range)} · ${apTxt(c, l)}</small></button>
+      <span class="hp" style="color:${lc}">${left}<small>/${esc(l.hp)}</small></span><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="-1" aria-label="heal 1">−</button><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="1" aria-label="1 damage">+</button></div>`; });
+  if(num(c.otherDamage)) s += `<p class="hint" style="margin:6px 0 0">Other damage: ${num(c.otherDamage)}</p>`;
+  s += `</div></section>`;
+  return s;
+}
+function renderFight(){
+  const F = App.fight, keep = App.id; let s = "";
+  const chipFor = id => { fightFocus(id); const c = App.char, max = num(c.attributes.hp), cur = hpNow(c);
+    return `<button class="cpy ${cur<=0?"down":""}" data-act="fightJump" data-id="${esc(id)}">${esc(whoOf(c).split(" ")[0])}<small style="color:${cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--muted)"}">${cur}/${max} HP</small></button>`; };
+  s += `<div class="fbar"><div class="fjump">${chipFor(F.a)}<span class="vs" style="margin:0">vs</span>${chipFor(F.b)}</div><button class="btn sm pri" data-act="fightRound">New round</button><button class="btn sm" data-act="fightSetup" aria-label="change fighters">⇄</button></div>`;
+  [F.a, F.b].forEach((id, n)=>{ fightFocus(id); s += (n?`<div class="vs">vs</div>`:"") + fightSide(App.char, id); });
+  fightFocus(keep);
+  return s;
+}
+function fightSetupSheet(){
+  return () => { const ids = App.ids.filter(visibleId), F = App.fight || {}, a = F.a || App.id || ids[0], b = F.b || ids.find(x=>x!==a);
+    const opts = sel => ids.map(id=>`<option value="${esc(id)}" ${id===sel?"selected":""}>${esc(charName(id))}${isNPCId(id)?" (NPC)":""}</option>`).join("");
+    return `<h3>⚔ Fight</h3><p class="hint" style="margin:0 0 10px">Both sides on one screen. Damage rolled by one side gets a "Hit …" button that rolls the hit location on the other.</p>
+      <div class="fld"><label>Side 1</label><select id="fA">${opts(a)}</select></div>
+      <div class="fld"><label>Side 2</label><select id="fB">${opts(b)}</select></div>
+      <button class="btn pri full" style="margin-top:12px" data-act="fightStart">Start fight</button>`; };
+}
+function fightHitSheet(amt, r, li){
+  return () => { const c = App.char, who = whoOf(c);
+    return `<h3>Hit ${esc(who)}</h3>
+      <p class="hint" style="margin:0 0 10px">${r?`Hit location D20: <b>${r}</b> → ${esc((c.hitLocations[li]||{}).name||"?")}. `:""}Change the location if the hit was aimed or a special result.</p>
+      <div class="fld"><label>Location</label><select id="fhLoc">${c.hitLocations.map((l,i)=>`<option value="${i}" ${i===li?"selected":""}>${esc(l.name)} (AP ${locAP(c, l)}${shieldBonus(c,l)?" with shield":""}, ${num(l.hp)-num(l.dmg)}/${esc(l.hp)} HP)</option>`).join("")}</select></div>
+      <div class="fld"><label>Damage</label><input id="dmgAmt" type="number" inputmode="numeric" value="${esc(amt)}"></div>
+      <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="fightApply" data-armor="1">Apply − armor</button><button class="btn" data-act="fightApply" data-armor="0">Ignore armor</button></div>
+      <p class="hint">Criticals ignore armor. If the hit was parried, take off the parrying weapon's or shield's HP first.</p>`; };
+}
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
    two-handed swinging weapons can't be used; a lance charge uses the mount's damage bonus instead of the rider's. */
@@ -1417,7 +1526,7 @@ function tabCombat(c){
   const max = num(c.attributes.hp), cur = hpNow(c);
   const pct = max ? Math.max(0, Math.min(100, cur/max*100)) : 0;
   const st = cur<=0 ? ["0 or less!","var(--bad)"] : cur<max/2 ? ["Badly hurt","var(--warn)"] : cur<max ? ["Wounded","var(--warn)"] : ["Healthy","var(--good)"];
-  let s = (E() ? "" : mountedCard(c)) + `<div class="card"><h2>Hit Points</h2>
+  let s = (E() ? "" : `<button class="btn full" style="margin-bottom:10px" data-act="fightSetup">⚔ Fight screen (one on one)</button>` + mountedCard(c)) + `<div class="card"><h2>Hit Points</h2>
     <div class="hpbig"><b>${cur}</b><span>/ ${max}</span><em style="color:${st[1]}">${st[0]}</em></div>
     <div class="hpbar"><i style="width:${pct}%;background:${st[1]}"></i></div>
     <div class="tracker"><span class="lbl">General damage<br><small>poison, fire, bleeding…</small></span>
@@ -1431,12 +1540,12 @@ function tabCombat(c){
   c.hitLocations.forEach((l,i)=>{
     const lc = num(l.hp)-num(l.dmg);
     s += E() ? `<div class="row ed lt"><input type="text" data-path="hitLocations.${i}.range" value="${esc(l.range)}" style="width:58px;flex:none" placeholder="d20">${inp(`hitLocations.${i}.name`)}<label class="hint" style="margin:0">AP</label>${inp(`hitLocations.${i}.ap`,{num:1,cls:"n"})}<label class="hint" style="margin:0">HP</label>${inp(`hitLocations.${i}.hp`,{num:1,cls:"n"})}${delBtn("hitLocations",i)}</div>`
-      : `<button class="row roll lt" data-act="loc" data-base="" data-i="${i}"><span class="rng">${esc(l.range)}</span><span class="nm">${esc(l.name)}</span><span class="ap">AP ${esc(l.ap)}</span><span class="vl" style="color:${lc<=0&&num(l.dmg)>0?'var(--bad)':num(l.dmg)>0?'var(--warn)':'inherit'}">${lc}<small>/${esc(l.hp)}</small></span></button>`;
+      : `<button class="row roll lt" data-act="loc" data-base="" data-i="${i}"><span class="rng">${esc(l.range)}</span><span class="nm">${esc(l.name)}</span><span class="ap">${apTxt(c, l)}</span><span class="vl" style="color:${lc<=0&&num(l.dmg)>0?'var(--bad)':num(l.dmg)>0?'var(--warn)':'inherit'}">${lc}<small>/${esc(l.hp)}</small></span></button>`;
   });
   s += `</div>${E()?addBtn("hitLocations","Add location")+'<p class="hint">For wings, tails or extra legs. Locations without a spot on the diagram still track damage in this list.</p>':""}</div>`;
 
   s += armorCard(c);
-  if(!E()) s += defenseCard(c);
+  if(!E()) s += shieldCard(c) + defenseCard(c);
   const base = num(c.attributes.dexSR)+num(c.attributes.sizSR);
   s += `<div class="card"><h2>Weapons<span class="sp"></span><span class="mod">DB ${esc(c.attributes.db)} · base SR ${base}</span></h2>`;
   if(!c.weapons.length && !E()) s += `<p class="hint">No weapons yet — tap ✎ to add some.</p>`;
@@ -1957,7 +2066,7 @@ function campConfirm(el, label){ if(el.dataset.armed) return true; el.dataset.ar
 /* ============ main render ============ */
 function render(){
   if(App.char) syncWeaponSkills(App.char);
-  document.body.classList.toggle("noTabs", App.view==="home" || App.view==="party" || App.view==="bg" || App.view==="lib" || !App.char);
+  document.body.classList.toggle("noTabs", App.view==="home" || App.view==="party" || App.view==="bg" || App.view==="lib" || App.view==="fight" || !App.char);
   const showComp = !!(App.char && (App.char.companions.length || App.edit));
   $("#tabComp").style.display = showComp ? "" : "none";
   if(!showComp && App.tab==="comp") App.tab = "char";
@@ -1968,6 +2077,7 @@ function render(){
   if(App.view==="party"){ m.innerHTML = renderParty(); return; }
   if(App.view==="bg" && App.char){ m.innerHTML = renderBG(); return; }
   if(App.view==="lib"){ m.innerHTML = renderLib(); return; }
+  if(App.view==="fight" && App.fight && App.fs[App.fight.a] && App.fs[App.fight.b]){ m.innerHTML = renderFight(); return; }
   if(!App.char){
     const none = !App.ids.length;
     m.innerHTML = (App.msg?`<div class="banner">${esc(App.msg)}</div>`:"") +
@@ -1995,10 +2105,10 @@ function locSheet(base, i){
     const o = holder(base); const l = o.hitLocations[i]; const cur = num(l.hp)-num(l.dmg); const st = locStatus(l);
     const msg = {ok:"Unhurt",hurt:"Wounded",down:"At 0 or less — out of action",maim:"At −max or less — maimed / severed"}[st];
     return `<h3>${base?esc(o.name)+": ":""}${esc(l.name)}<small>d20 ${esc(l.range)}</small></h3>
-      <div class="hpbig" style="margin:6px 0"><b>${cur}</b><span>/ ${esc(l.hp)} HP</span><em>AP ${esc(l.ap)}</em></div>
+      <div class="hpbig" style="margin:6px 0"><b>${cur}</b><span>/ ${esc(l.hp)} HP</span><em>AP ${locAP(o, l)}${shieldBonus(o,l)?" 🛡":""}</em></div>
       <p class="hint" style="margin:0 0 12px;color:${st==="ok"?"var(--good)":st==="hurt"?"var(--warn)":"var(--bad)"}">${msg}</p>
       <div class="fld"><label>Incoming damage</label><input id="dmgAmt" type="number" inputmode="numeric" placeholder="e.g. 7"></div>
-      <div class="grid2" style="margin-top:8px"><button class="btn pri" data-act="hit" data-base="${base}" data-i="${i}" data-armor="1">Apply − armor (${esc(l.ap)})</button><button class="btn" data-act="hit" data-base="${base}" data-i="${i}" data-armor="0">Ignore armor</button></div>
+      <div class="grid2" style="margin-top:8px"><button class="btn pri" data-act="hit" data-base="${base}" data-i="${i}" data-armor="1">Apply − armor (${locAP(o, l)})</button><button class="btn" data-act="hit" data-base="${base}" data-i="${i}" data-armor="0">Ignore armor</button></div>
       <div class="grid3" style="margin-top:8px"><button class="btn" data-act="locd" data-base="${base}" data-i="${i}" data-d="1">−1 HP</button><button class="btn" data-act="locd" data-base="${base}" data-i="${i}" data-d="-1">+1 heal</button><button class="btn" data-act="locheal" data-base="${base}" data-i="${i}">Heal</button></div>
       <p class="hint">Damage here also comes off total HP.</p>`;
   };
@@ -2151,7 +2261,7 @@ function pickerSheet(){
     else for(const [f, ids] of groups){ const key = "rq:fold:"+(f||"(none)"), open = LS.get(key, true) || ids.includes(App.id);
       s += `<details class="fold" ${open?"open":""} data-ls="${esc(key)}"><summary>${esc(f||"No folder")}<small>${ids.length}</small></summary><div class="stack">${ids.map(pick).join("")}</div></details>`; }
     s += `<div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="home">🏠 Campaign home</button><button class="btn" data-act="party">🛡 Party view</button><button class="btn" data-act="newChar">+ New character</button>
-      ${isGM()?`<button class="btn" data-act="newNPC">👹 New NPC / monster</button>`:""}<button class="btn" data-act="openLib">📚 Spell library</button><button class="btn" data-act="settings">⚙ Settings</button><button class="btn" data-act="export">⇪ Export / import</button></div>`;
+      ${isGM()?`<button class="btn" data-act="newNPC">👹 New NPC / monster</button>`:""}<button class="btn" data-act="fightSetup">⚔ Fight</button><button class="btn" data-act="openLib">📚 Spell library</button><button class="btn" data-act="settings">⚙ Settings</button><button class="btn" data-act="export">⇪ Export / import</button></div>`;
     return s;
   };
 }
@@ -2294,10 +2404,10 @@ const ACTS = {
     markDirty(); render(); toastMsg(human ? "Recalculated. Check against the rulebook." : "Recalculated. Hit-location HP left as is (non-human body)."); },
   loc(el){ openSheet(locSheet(el.dataset.base||"", num(el.dataset.i))); },
   hit(el){ const i=num(el.dataset.i), l=holder(el.dataset.base||"").hitLocations[i]; const raw=num($("#dmgAmt").value); if(!raw) return;
-    const dmg = el.dataset.armor==="1" ? Math.max(0, raw-num(l.ap)) : raw;
+    const o0 = holder(el.dataset.base||""), ap = locAP(o0, l), dmg = el.dataset.armor==="1" ? Math.max(0, raw-ap) : raw;
     l.dmg = num(l.dmg)+dmg; markDirty(); render(); refreshSheet();
-    logEvent(`${holder(el.dataset.base||"").name}: ${raw} damage to ${l.name}${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:" (armor ignored)"} = ${dmg} taken → ${l.name} ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP, total ${hpNow(holder(el.dataset.base||""))}/${num(holder(el.dataset.base||"").attributes.hp)}`, "");
-    toastMsg(`${l.name}: ${raw} damage${el.dataset.armor==="1"?` − ${num(l.ap)} AP`:""} = ${dmg} taken`); },
+    logEvent(`${holder(el.dataset.base||"").name}: ${raw} damage to ${l.name}${el.dataset.armor==="1"?` − ${ap} AP${shieldBonus(o0,l)?" (incl. shield)":""}`:" (armor ignored)"} = ${dmg} taken → ${l.name} ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP, total ${hpNow(holder(el.dataset.base||""))}/${num(holder(el.dataset.base||"").attributes.hp)}`, "");
+    toastMsg(`${whoOf(o0)}, ${l.name}: ${raw} damage${el.dataset.armor==="1"?` − ${ap} AP`:""} = ${dmg} taken → ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP, total ${hpNow(o0)}/${num(o0.attributes.hp)}`); },
   locd(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=Math.max(0,num(l.dmg)+num(el.dataset.d)); markDirty(); render(); refreshSheet();
     logEvent(`${whoOf(o)}: ${l.name} damage ${num(el.dataset.d)>0?"+":""}${num(el.dataset.d)} → ${num(l.hp)-num(l.dmg)}/${num(l.hp)} HP`, ""); },
   locheal(el){ const o=holder(el.dataset.base||""), l=o.hitLocations[num(el.dataset.i)]; l.dmg=0; markDirty(); render(); refreshSheet(); logEvent(`${whoOf(o)}: ${l.name} healed fully`, ""); },
@@ -2467,6 +2577,41 @@ const ACTS = {
     copyStore(c); const last = c.copies.length-1; if(num(c.copyCur)===last) copyLoad(c, Math.max(0,last-1));
     c.copies.pop(); if(c.copies.length<=1){ c.copies = []; c.copyCur = 0; }
     markDirty(); render(); logEvent(`Copies of ${c.name}: ${c.copies.length||1}`, c.name); },
+  shieldSet(){ const c = App.char, sh = shieldsOf(c), u = c.shieldUp || {};
+    const w = sh.find(x=>x.name===u.name) || sh[0] || {name:u.name||"Shield", hp:u.ap||0};
+    App.shDraft = {name:w.name, ap:u.ap!==undefined && u.name===w.name ? u.ap : num(w.hp), covers:[...(u.covers||[])]};
+    openSheet(shieldSheet()); },
+  shLoc(el){ const d = App.shDraft, k = el.dataset.k; d.ap = ($("#shAP")||{}).value ?? d.ap; const i = d.covers.indexOf(k); if(i>=0) d.covers.splice(i,1); else d.covers.push(k); refreshSheet(); },
+  shieldUp(){ const c = App.char, d = App.shDraft; const nm = ($("#shName")||{}).value || d.name; const w = shieldsOf(c).find(x=>x.name===nm);
+    let ap = num(($("#shAP")||{}).value); if(nm!==d.name && w) ap = num(w.hp);
+    c.shieldUp = {on:true, name:nm, ap, covers:d.covers.slice()}; markDirty(); closeSheet(); render();
+    const names = c.hitLocations.filter(l=>d.covers.includes(l.key)).map(l=>l.name).join(", ");
+    logEvent(`Shield up: ${nm} +${ap} AP on ${names||"no locations"}`); toastMsg(`🛡 ${nm}: +${ap} AP on ${names||"no locations yet"}`); },
+  shieldDown(){ const c = App.char; if(c.shieldUp) c.shieldUp.on = false; markDirty(); render(); logEvent(`Shield lowered`); },
+  fightSetup(){ openSheet(fightSetupSheet()); },
+  async fightStart(){ const a = $("#fA").value, b = $("#fB").value; if(!a || !b || a===b){ toastMsg("Pick two different characters."); return; }
+    closeSheet(); if(App.char && App.id) App.fs[App.id] = {char:App.char, sha:App.sha, dirty:App.dirty, conflict:App.conflict};
+    for(const id of Object.keys(App.fs)) if(id!==a && id!==b && id!==App.id) delete App.fs[id];
+    if(!(await fightLoad(a)) || !(await fightLoad(b))) return;
+    App.fight = {a, b}; LS.set("rq:fight", App.fight); App.view = "fight"; App.edit = false;
+    if(App.id!==a && App.id!==b){ App.id = null; App.char = null; } fightFocus(a);
+    logEvent(`Fight: ${fightName(a)} vs ${fightName(b)}`, ""); render(); window.scrollTo(0,0);
+    for(const id of [a,b]) if(App.fs[id].conflict) toastMsg(`${charName(id)} has unsaved changes from before that clash with GitHub. Open the sheet to choose.`); },
+  fightRound(){ const F = App.fight; App.defRound[F.a] = 0; App.defRound[F.b] = 0; logEvent("New round (fight: both defense counts reset)", ""); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  fightHit(el){ const c = App.char, r = d(20), li = c.hitLocations.findIndex(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
+    $("#toast").classList.remove("show"); logEvent(`Hit location (D20): ${r} → ${li>=0?c.hitLocations[li].name:"?"}`, whoOf(c));
+    openSheet(fightHitSheet(num(el.dataset.amt), r, Math.max(0, li))); },
+  fightApply(el){ const i = num($("#fhLoc").value), c = App.char, l = c.hitLocations[i];
+    ACTS.hit({dataset:{i:String(i), base:"", armor:el.dataset.armor}}); closeSheet();
+    App.flash = App.id+"|"+l.key; render(); setTimeout(()=>{ App.flash = null; }, 3200); },
+  fightJump(el){ const sec = document.querySelector(`section.fside[data-side="${CSS.escape(el.dataset.id)}"]`); if(!sec) return;
+    const top = sec.getBoundingClientRect().top + window.scrollY - (document.querySelector("header").offsetHeight + document.querySelector(".fbar").offsetHeight + 8);
+    window.scrollTo({top, behavior:"smooth"}); },
+  fightOpen(){ App.view = "sheet"; App.tab = "combat"; render(); window.scrollTo(0,0); },
+  fightClose(){ if(App.fight) fightFocus(App.fight.a); App.view = App.char ? "sheet" : "home"; render(); window.scrollTo(0,0); },
+  async fightSave(){ const keep = App.id;
+    for(const id of [App.fight.a, App.fight.b]){ fightFocus(id); if(App.dirty) await save(); }
+    fightFocus(keep); render(); },
   settings(){ openSheet(settingsSheet()); },
   async saveSettings(){ const v = id => $(id).value.trim();
     App.cfg = {owner:v("#s_owner"), repo:v("#s_repo"), branch:v("#s_branch")||"main", dir:v("#s_dir")||"characters", token:v("#s_token"), spellLink:v("#s_spellLink"), obsVault:v("#s_obsVault"), obsFolder:v("#s_obsFolder")};
@@ -2484,6 +2629,8 @@ const ACTS = {
   keepLocal(){ App.char=normalize(App.conflict.data); App.conflict=null; markDirty(); render(); },
   dropLocal(){ LS.del(draftKey(App.id)); App.conflict=null; render(); }
 };
+const fightHook = e => { if(App.view!=="fight") return; const sd = e.target.closest && e.target.closest("[data-side]"); if(sd) fightFocus(sd.dataset.side); };
+document.addEventListener("click", fightHook, true); document.addEventListener("focusin", fightHook, true);
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-act]"); if(!el) return;
   const f = ACTS[el.dataset.act]; if(f) f(el, e);
