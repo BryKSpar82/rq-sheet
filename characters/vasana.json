@@ -630,7 +630,9 @@
         }
       ],
       "notes": "Head butt or trample in a melee round, not both.\nFrom bison-back against a foe on foot, Vasana rolls 1D10+10 for hit location.\nA lance charge uses Molon's +3D6 damage bonus, not Vasana's.",
-      "skills": []
+      "skills": [],
+      "passions": [],
+      "spiritMagic": []
     }
   ],
   "background": "Daughter of Farnan, a hero of Starbrow's Rebellion who was killed by the Crimson Bat. Sworn to avenge him against the Lunar Empire; follows Argrath. Carries a bad scar across one side of her face from the Second Battle of Moonbroth, and has returned to her mother's farm to recover.",
@@ -683,5 +685,22 @@
       "value": 0,
       "log": []
     }
-  ]
+  ],
+  "sorcery": {
+    "runes": "",
+    "techniques": "",
+    "spells": [],
+    "notes": ""
+  },
+  "runeState": {},
+  "inspired": [],
+  "bg": {
+    "history": {},
+    "family": {
+      "aunts": [],
+      "siblings": [],
+      "children": []
+    },
+    "holdings": {}
+  }
 }
