@@ -212,6 +212,13 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .lt .rng{width:52px;color:var(--muted);font-size:13px;flex:none}
 .lt .ap{width:46px;text-align:center;font-size:13px;color:var(--muted);flex:none}
 .lt .vl{min-width:58px}
+/* Next-roll modifier strip */
+.modbar{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:4px 6px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.modbar span{flex:1;font-size:13px;color:var(--muted);white-space:nowrap}
+.modbar.on{border-color:var(--warn);background:#2c2316}
+.modbar.on span{color:var(--warn)}
+.modbar .mb{border:1px solid var(--line);background:var(--panel2);border-radius:8px;min-width:36px;height:34px;padding:0 6px;font:600 14px var(--sans)}
+.modbar .mb.on{border-color:var(--warn);color:var(--warn)}
 /* Fight screen and shield */
 .fbar{display:flex;align-items:center;gap:6px;margin:0 -4px 10px;padding:6px 4px;position:sticky;top:62px;z-index:15;background:rgba(21,18,14,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .fjump{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
@@ -723,7 +730,19 @@ function specialButtons(wi, tier){ const w = App.char && App.char.weapons[wi]; i
   const kind = {C:"crush", H:"crush", S:"slash", I:"impale"}[t]; if(!kind) return "";
   const charge = isLance(w) && mountState(App.char) ? `<button class="btn sm pri" data-act="specDmg" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}" data-charge="1">${word}: charge</button>` : "";
   return b(kind, `${word} damage`) + charge; }
+/* One-off modifier for the next d100 roll only (this device, not saved): App.nextMod = {mult, add}. Applied to the
+   final target (after Augment, encumbrance etc.), e.g. ½ for a bow at long range after augmenting. Cleared after use. */
+App.nextMod = {mult:1, add:0};
+const modOn = () => App.nextMod.mult!==1 || App.nextMod.add!==0;
+const modLabel = () => [App.nextMod.mult===0.5?"½":App.nextMod.mult===2?"×2":"", App.nextMod.add?(App.nextMod.add>0?"+":"")+App.nextMod.add+"%":""].filter(Boolean).join(" ");
+function modBar(){
+  const M = App.nextMod, b = (v, t) => `<button class="mb ${(v==="h"&&M.mult===0.5)||(v==="d"&&M.mult===2)?"on":""}" data-act="nextMod" data-v="${v}">${t}</button>`;
+  return `<div class="modbar ${modOn()?"on":""}"><span>${modOn()?`Next roll <b>${esc(modLabel())}</b>`:"Next roll"}</span>${b("h","½")}${b("-20","−20")}${b("-10","−10")}${b("10","+10")}${b("20","+20")}${b("d","×2")}${modOn()?`<button class="mb" data-act="nextMod" data-v="x" aria-label="clear">✕</button>`:""}</div>`;
+}
+const refreshModBars = () => document.querySelectorAll(".modbar").forEach(el=>{ el.outerHTML = modBar(); });
 function rollPct(label, target, opts){
+  if(modOn()){ const t0 = Math.round(num(target)), M = App.nextMod; target = Math.max(0, Math.round(t0*M.mult) + M.add);
+    label += ` (${modLabel()}: ${t0}% → ${target}%)`; App.nextMod = {mult:1, add:0}; setTimeout(refreshModBars, 0); }
   const desp = App.char && App.char.mood && App.char.mood.state==="despondent" && App.view!=="home";
   if(desp) label += " (despondent −10%)";
   const t = Math.max(0, Math.round(num(target)) - (desp?10:0));
@@ -1460,7 +1479,7 @@ function renderFight(){
   const F = App.fight, keep = App.id; let s = "";
   const chipFor = id => { fightFocus(id); const c = App.char, max = num(c.attributes.hp), cur = hpNow(c);
     return `<button class="cpy ${cur<=0?"down":""}" data-act="fightJump" data-id="${esc(id)}">${esc(whoOf(c).split(" ")[0])}<small style="color:${cur<=0?"var(--bad)":cur<max?"var(--warn)":"var(--muted)"}">${cur}/${max} HP</small></button>`; };
-  s += `<div class="fbar"><div class="fjump">${chipFor(F.a)}<span class="vs" style="margin:0">vs</span>${chipFor(F.b)}</div><button class="btn sm pri" data-act="fightRound">New round</button><button class="btn sm" data-act="fightSetup" aria-label="change fighters">⇄</button></div>`;
+  s += `<div class="fbar"><div class="fjump">${chipFor(F.a)}<span class="vs" style="margin:0">vs</span>${chipFor(F.b)}</div><button class="btn sm pri" data-act="fightRound">New round</button><button class="btn sm" data-act="fightSetup" aria-label="change fighters">⇄</button></div>` + modBar();
   [F.a, F.b].forEach((id, n)=>{ fightFocus(id); s += (n?`<div class="vs">vs</div>`:"") + fightSide(App.char, id); });
   fightFocus(keep);
   return s;
@@ -2093,8 +2112,9 @@ function render(){
   if(c.mood && c.mood.state) s += c.mood.state==="despair"
     ? `<div class="banner" style="border-color:var(--bad)"><b>In despair</b> (fumbled ${esc(c.mood.source||"a Passion")}): can only retreat or hide. The GM decides how long. <div class="btns"><button class="btn sm" data-act="moodClear">Despair over</button></div></div>`
     : `<div class="banner" style="border-color:var(--warn)"><b>Despondent</b> (failed ${esc(c.mood.source||"a Passion")}): −10% is taken off every roll for the rest of this situation. <div class="btns"><button class="btn sm" data-act="moodClear">Situation over</button></div></div>`;
-  if(c.npc && !App.edit && !App.npcFull){ document.body.classList.add("noTabs"); m.innerHTML = s + renderStatblock(c); return; }
+  if(c.npc && !App.edit && !App.npcFull){ document.body.classList.add("noTabs"); m.innerHTML = s + modBar() + renderStatblock(c); return; }
   if(c.npc) s += `<div style="margin:-4px 0 10px"><button class="btn sm" data-act="npcFull">◧ Statblock view</button></div>`;
+  if(!App.edit && App.tab!=="gear") s += modBar();
   s += ({char:tabChar, combat:tabCombat, skills:tabSkills, magic:tabMagic, comp:tabComp, gear:tabGear}[App.tab] || tabChar)(c);
   m.innerHTML = s;
 }
@@ -2624,6 +2644,12 @@ const ACTS = {
   importBox(){ try{ const data=JSON.parse($("#exportBox").value); App.char=normalize(data); markDirty(); closeSheet(); render(); toastMsg("Imported. Tap ☁ to save to GitHub."); }catch(e){ toastMsg("That doesn't look like character data."); } },
   dice(){ openSheet(diceSheet()); },
   exprRoll(){ const x=$("#exprIn").value; if(x){ rollDamage(x.toUpperCase(), x.toUpperCase()); refreshSheet(); } },
+  nextMod(el){ const v = el.dataset.v, M = App.nextMod;
+    if(v==="x") App.nextMod = {mult:1, add:0};
+    else if(v==="h") M.mult = M.mult===0.5 ? 1 : 0.5;
+    else if(v==="d") M.mult = M.mult===2 ? 1 : 2;
+    else M.add += num(v);
+    refreshModBars(); },
   pctRoll(){ const x=$("#pctIn").value; if(x!==""){ rollPct("d100", x); refreshSheet(); } },
   closeSheet(){ closeSheet(); },
   keepLocal(){ App.char=normalize(App.conflict.data); App.conflict=null; markDirty(); render(); },
