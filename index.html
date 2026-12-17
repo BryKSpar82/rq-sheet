@@ -214,6 +214,10 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .lt .vl{min-width:58px}
 .hpw{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
 .wbroken{color:var(--bad);font-weight:600}
+.actsp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:6px 8px;border:1px solid var(--bronze);border-radius:11px;background:#2a2318}
+.actsp > span{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze)}
+.actsp .sbchip b{font-family:var(--sans);font-size:12px}
+.fside .actsp{margin:8px 0 0}
 /* Next-roll modifier strip */
 .modbar{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:4px 6px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
 .modbar span{flex:1;font-size:13px;color:var(--muted);white-space:nowrap}
@@ -1461,7 +1465,7 @@ function fightSide(c, id){
   let s = `<section class="fside" data-side="${esc(id)}"><div class="card">
     <div style="display:flex;align-items:baseline;gap:8px"><div class="sbname" style="flex:1;min-width:0">${esc(who)}</div><button class="btn sm" data-act="fightOpen">Sheet</button></div>
     ${cp?`<div class="sbcopies" style="margin:8px 0">${c.copies.map((x,i)=>{ const h = copyHP(c, x); return `<button class="cpy ${x===cp?"on":""} ${h<=0?"down":""}" data-act="npcCopySel" data-i="${i}">${esc(x.name)}<small>${h}/${max} HP</small></button>`; }).join("")}</div>`:""}
-    <div class="hpbig" style="margin-top:6px"><b style="color:${col}">${cur}</b><span>/ ${max} HP</span><em style="color:${col}">${cur<=0?"0 or less!":cur<max/2?"Badly hurt":cur<max?"Wounded":"Healthy"}</em></div>
+    <div class="hpbig" style="margin-top:6px"><b style="color:${col}">${cur}</b><span>/ ${max} HP</span><em style="color:${col}">${cur<=0?"0 or less!":cur<max/2?"Badly hurt":cur<max?"Wounded":"Healthy"}</em></div>${activeStrip(c)}
     ${num(c.attributes.mp)?`<div class="sbtrk"><span>Magic points</span><button class="tb" data-act="inc" data-path="attributes.mpCur" data-d="-1" data-min="0">−</button><b>${num(c.attributes.mpCur)}<small>/${num(c.attributes.mp)}</small></b><button class="tb" data-act="inc" data-path="attributes.mpCur" data-d="1" data-maxp="attributes.mp">+</button></div>`:""}`;
   const ws = c.weapons.filter(w=>!(c.mounted&&c.mounted.on) || true);
   if(ws.length){ s += `<div class="unt" style="margin-top:8px">Attacks</div>`;
@@ -1508,6 +1512,31 @@ function fightHitSheet(amt, r, li, from){
       <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="fightApply" data-armor="1">Apply − armor</button><button class="btn" data-act="fightApply" data-armor="0">Ignore armor</button></div>
       <p class="hint">Criticals ignore armor. A successful parry stops damage up to the weapon's or shield's current HP; only the rest reaches the location. Check your Combat Results note for how much HP the parrying weapon loses.</p>`; };
 }
+/* ---- Active spell reminders (no math: Bryan tracks the effects himself). c.activeSpells = [{name, pts, kind, on, by, rounds, at}]
+   stored on the character the spell is on; `on` = companion name when it's on a companion (e.g. Molon). rounds = melee rounds left
+   (spirit magic Temporal 10 = 2 min, Rune magic Temporal 75 = 15 min; null = no countdown). Ticked by New round. */
+function spellRounds(name, kind){ const L = App.lib[libKeyFor(name, kind)] || {}, d = String(L.duration||"");
+  if(/^instant/i.test(d)) return "instant";
+  if(/^temporal/i.test(d)) return kind==="spirit" ? 10 : kind==="rune" ? 75 : null;
+  return null; }
+function activeStrip(c){
+  const A = c.activeSpells || []; if(!A.length) return "";
+  return `<div class="actsp"><span>✦ Active</span>${A.map((a,i)=>`<button class="sbchip" data-act="activeOpen">${esc(a.name)}${a.pts?` ${esc(a.pts)}`:""}${a.on?` <small>→ ${esc(a.on)}</small>`:""}${a.rounds!=null?` <b>${a.rounds} rd</b>`:""}</button>`).join("")}</div>`;
+}
+function activeSheet(){
+  return () => { const c = App.char, A = c.activeSpells || [];
+    return `<h3>✦ Active spells</h3><p class="hint" style="margin:0 0 10px">On ${esc(whoOf(c))}${c.companions.length?" and companions":""}. Reminders only: apply the effects yourself. New round takes 1 off the rounds.</p>
+      ${A.length ? A.map((a,i)=>`<div class="sbloc"><div class="nm"><b>${esc(a.name)}${a.pts?` ${esc(a.pts)}`:""}</b><small>${a.on?`on ${esc(a.on)} · `:""}${a.by && a.by!==whoOf(c)?`cast by ${esc(a.by)} · `:""}${a.rounds!=null?`${a.rounds} rounds left`:"no countdown"}</small></div>
+        ${a.rounds!=null?`<button class="tb" data-act="activeRd" data-i="${i}" data-d="-1" aria-label="one round less">−</button><button class="tb" data-act="activeRd" data-i="${i}" data-d="1" aria-label="one round more">+</button>`:""}
+        <button class="btn sm" data-act="activeEnd" data-i="${i}">End</button></div>`).join("") : `<p class="hint">No active spells.</p>`}
+      <div class="grid2" style="margin-top:10px">${A.some(a=>a.rounds!=null)?`<button class="btn pri" data-act="${App.view==="fight"?"fightRound":"defReset"}">New round</button>`:"<span></span>"}${A.length>1?`<button class="btn" data-act="activeEnd" data-i="all">End all</button>`:""}</div>`; };
+}
+function tickSpells(c){ const A = c.activeSpells || [], ended = [];
+  for(const a of A) if(a.rounds!=null){ a.rounds--; if(a.rounds<=0) ended.push(a); }
+  if(!A.some(a=>a.rounds!=null)) return null;
+  c.activeSpells = A.filter(a=>!ended.includes(a));
+  for(const a of ended) logEvent(`${a.name}${a.on?` on ${a.on}`:""} has ended (time ran out)`, whoOf(c));
+  return ended; }
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
    two-handed swinging weapons can't be used; a lance charge uses the mount's damage bonus instead of the rider's. */
@@ -2125,6 +2154,7 @@ function render(){
   if(c.mood && c.mood.state) s += c.mood.state==="despair"
     ? `<div class="banner" style="border-color:var(--bad)"><b>In despair</b> (fumbled ${esc(c.mood.source||"a Passion")}): can only retreat or hide. The GM decides how long. <div class="btns"><button class="btn sm" data-act="moodClear">Despair over</button></div></div>`
     : `<div class="banner" style="border-color:var(--warn)"><b>Despondent</b> (failed ${esc(c.mood.source||"a Passion")}): −10% is taken off every roll for the rest of this situation. <div class="btns"><button class="btn sm" data-act="moodClear">Situation over</button></div></div>`;
+  if(!App.edit) s += activeStrip(c);
   if(c.npc && !App.edit && !App.npcFull){ document.body.classList.add("noTabs"); m.innerHTML = s + modBar() + renderStatblock(c); return; }
   if(c.npc) s += `<div style="margin:-4px 0 10px"><button class="btn sm" data-act="npcFull">◧ Statblock view</button></div>`;
   if(!App.edit && App.tab!=="gear") s += modBar();
@@ -2337,7 +2367,8 @@ const ACTS = {
   tab(el){ App.tab = el.dataset.tab; LS.set("rq:tab", App.tab); render(); window.scrollTo(0,0); },
   roll(el){ rollPct(el.dataset.label, el.dataset.target, el.dataset.cbt ? {combat:true, who:el.dataset.who||"", wi:el.dataset.wi} : null);
     if(el.dataset.def){ App.defRound[App.id] = num(App.defRound[App.id]) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } },
-  defReset(){ logEvent("New round (defense count reset)"); App.defRound[App.id] = 0; const y = window.scrollY; render(); window.scrollTo(0, y); },
+  defReset(){ logEvent("New round (defense count reset)"); App.defRound[App.id] = 0; const ended = tickSpells(App.char); if(ended) markDirty();
+    const y = window.scrollY; render(); window.scrollTo(0, y); if(sheetRender){ if((App.char.activeSpells||[]).length) refreshSheet(); else closeSheet(); } if(ended && ended.length) toastMsg(`✦ Ended: ${ended.map(a=>a.name+(a.on?` (${a.on})`:"")).join(", ")}`); },
   defUndo(){ App.defRound[App.id] = Math.max(0, num(App.defRound[App.id]) - 1); const y = window.scrollY; render(); window.scrollTo(0, y); },
   dmg(el){ rollDamage(el.dataset.label, el.dataset.expr); refreshSheet(); },
   copy(el){ copyText(el.dataset.text); },
@@ -2375,7 +2406,27 @@ const ACTS = {
   castSpell(){ const s = spellInfo(App.spellSel); if(s.chance==null) return;
     const mod = num($("#spMod").value); App.spellMod = $("#spMod").value;
     if($("#spBoost")) App.spellBoost = $("#spBoost").value; if($("#spRP")) App.spellRP = $("#spRP").value; if($("#spPts")) App.spellPts = $("#spPts").value;
-    rollPct(`Cast ${$("#spPts") ? `${s.name.replace(/\s*\d+$/,"")} ${$("#spPts").value}` : s.name}${mod?` (${mod>0?"+":""}${mod}%)`:""}`, Math.max(0, s.chance + mod)); },
+    const res = rollPct(`Cast ${$("#spPts") ? `${s.name.replace(/\s*\d+$/,"")} ${$("#spPts").value}` : s.name}${mod?` (${mod>0?"+":""}${mod}%)`:""}`, Math.max(0, s.chance + mod));
+    const kind = App.spellSel.kind, base = s.name.replace(/\s*\d+$/,""), pts = $("#spPts") ? $("#spPts").value : String(s.pts||"").replace(/[^\d+–-]/g,"") || (s.name.match(/\d+$/)||[""])[0];
+    const rounds = spellRounds(base, kind);
+    if(res && /Success|Special|Critical/.test(res.tier) && rounds!=="instant"){ const c = App.char;
+      App.lastCast = {name:base, pts, kind, rounds, by:whoOf(c)};
+      const tg = [["self", whoOf(c).split(" ")[0]], ...c.companions.map((m,i)=>["comp:"+i, m.name])];
+      if(App.view==="fight" && fightOther()) tg.push(["opp", fightName(fightOther()).split(" ")[0]]);
+      const acts = $("#toast .acts"); if(acts) acts.insertAdjacentHTML("afterbegin", `<span class="hint" style="margin:0 4px 0 0;align-self:center">✦ On:</span>` + tg.map(([t,n])=>`<button class="btn sm pri" data-act="spOn" data-t="${t}"${t==="opp"?` data-side="${esc(fightOther())}"`:""}>${esc(n)}</button>`).join("")); } },
+  spOn(el){ const L = App.lastCast; if(!L) return; const t = el.dataset.t, c = App.char;  // for "opp" the fight hook has already switched to the foe
+    const on = t.startsWith("comp:") ? (c.companions[num(t.slice(5))]||{}).name || "" : "";
+    (c.activeSpells ||= []).push({name:L.name, pts:L.pts, kind:L.kind, on, by:L.by, rounds:L.rounds, at:Date.now()});
+    markDirty(); $("#toast").classList.remove("show"); render(); refreshSheet();
+    logEvent(`${L.name}${L.pts?` ${L.pts}`:""} active on ${on || whoOf(c)}${L.rounds!=null?` (${L.rounds} rounds)`:""}`, L.by);
+    toastMsg(`✦ ${L.name} is active on ${on || whoOf(c)}${L.rounds!=null?` for ${L.rounds} rounds`:""}. Apply its effect yourself.`);
+    App.lastCast = null; },
+  activeOpen(){ openSheet(activeSheet()); },
+  activeRd(el){ const a = App.char.activeSpells[num(el.dataset.i)]; a.rounds = Math.max(0, num(a.rounds) + num(el.dataset.d)); markDirty(); render(); refreshSheet(); },
+  activeEnd(el){ const c = App.char, all = el.dataset.i==="all", A = c.activeSpells||[], gone = all ? A : [A[num(el.dataset.i)]];
+    c.activeSpells = all ? [] : A.filter(a=>!gone.includes(a)); markDirty();
+    for(const a of gone) logEvent(`${a.name}${a.on?` on ${a.on}`:""} ended`, whoOf(c));
+    if(!c.activeSpells.length) closeSheet(); else refreshSheet(); render(); },
   spendSpell(){ const c = App.char, sel = App.spellSel, s = spellInfo(sel);
     if(sel.kind==="spirit" || sel.kind==="sorcery"){ const boost = num(($("#spBoost")||{}).value); App.spellBoost = ($("#spBoost")||{}).value||"";
       const pk = $("#spPts"); if(pk) App.spellPts = pk.value;
@@ -2630,7 +2681,9 @@ const ACTS = {
     if(App.id!==a && App.id!==b){ App.id = null; App.char = null; } fightFocus(a);
     logEvent(`Fight: ${fightName(a)} vs ${fightName(b)}`, ""); render(); window.scrollTo(0,0);
     for(const id of [a,b]) if(App.fs[id].conflict) toastMsg(`${charName(id)} has unsaved changes from before that clash with GitHub. Open the sheet to choose.`); },
-  fightRound(){ const F = App.fight; App.defRound[F.a] = 0; App.defRound[F.b] = 0; logEvent("New round (fight: both defense counts reset)", ""); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  fightRound(){ const F = App.fight; App.defRound[F.a] = 0; App.defRound[F.b] = 0; const keep = App.id, ended = [];
+    for(const id of [F.a, F.b]){ fightFocus(id); const e = tickSpells(App.char); if(e){ markDirty(); ended.push(...e.map(a=>a.name+(a.on?` (${a.on})`:` (${whoOf(App.char).split(" ")[0]})`))); } }
+    fightFocus(keep); if(ended.length) setTimeout(()=>toastMsg(`✦ Ended: ${ended.join(", ")}`), 0); logEvent("New round (fight: both defense counts reset)", ""); const y = window.scrollY; render(); window.scrollTo(0, y); if(sheetRender){ if((App.char.activeSpells||[]).length) refreshSheet(); else closeSheet(); } },
   fightStrike(el){ // successful attack in a fight: roll damage (normal / special / charge) and go straight to the Hit panel
     const wi = num(el.dataset.wi), w = App.char.weapons[wi]; if(!w) return;
     if(el.dataset.kind) ACTS.specDmg(el); else if(el.dataset.charge) ACTS.charge(el); else rollDamage(`${w.name} damage`, weaponExpr(w));
