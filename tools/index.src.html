@@ -212,6 +212,8 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .lt .rng{width:52px;color:var(--muted);font-size:13px;flex:none}
 .lt .ap{width:46px;text-align:center;font-size:13px;color:var(--muted);flex:none}
 .lt .vl{min-width:58px}
+.hpw{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.wbroken{color:var(--bad);font-weight:600}
 /* Next-roll modifier strip */
 .modbar{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:4px 6px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
 .modbar span{flex:1;font-size:13px;color:var(--muted);white-space:nowrap}
@@ -724,11 +726,12 @@ async function save(){
 /* ============ dice ============ */
 function d(n){ return 1+Math.floor(Math.random()*n); }
 function specialButtons(wi, tier){ const w = App.char && App.char.weapons[wi]; if(!w || !hasDice(w.dmg)) return "";
-  const t = wtypeOf(w), b = (kind, txt) => `<button class="btn sm pri" data-act="specDmg" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}">${txt}</button>`;
+  const act = App.view==="fight" && fightOther() ? "fightStrike" : "specDmg";
+  const t = wtypeOf(w), b = (kind, txt) => `<button class="btn sm pri" data-act="${act}" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}">${txt}</button>`;
   const word = tier==="Critical" ? "Crit" : "Special";
   if(t==="CT") return b("slash", `${word}: cut`) + b("impale", `${word}: thrust`);
   const kind = {C:"crush", H:"crush", S:"slash", I:"impale"}[t]; if(!kind) return "";
-  const charge = isLance(w) && mountState(App.char) ? `<button class="btn sm pri" data-act="specDmg" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}" data-charge="1">${word}: charge</button>` : "";
+  const charge = isLance(w) && mountState(App.char) ? `<button class="btn sm pri" data-act="${act}" data-wi="${wi}" data-tier="${tier}" data-kind="${kind}" data-charge="1">${word}: charge</button>` : "";
   return b(kind, `${word} damage`) + charge; }
 /* One-off modifier for the next d100 roll only (this device, not saved): App.nextMod = {mult, add}. Applied to the
    final target (after Augment, encumbrance etc.), e.g. ½ for a bow at long range after augmenting. Cleared after use. */
@@ -758,7 +761,7 @@ function rollPct(label, target, opts){
   App.log.length = Math.min(App.log.length, 20);
   logEvent(`d100 ${label}: rolled ${r} vs ${t}% (crit ≤${crit}, special ≤${spec}, fumble ≥${101-fum}) → ${tier}`);
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
-    <div class="acts">${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
+    <div class="acts">${App.view==="fight" && fightOther() && tier==="Success" && opts && opts.wi!==undefined && opts.wi!=="" && App.char.weapons[+opts.wi] && hasDice(weaponExpr(App.char.weapons[+opts.wi])) ? `<button class="btn sm pri" data-act="fightStrike" data-wi="${+opts.wi}">Damage → Hit ${esc(fightName(fightOther()))}</button>` : ""}${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
   return {r, tier, t, text};
 }
 function rollExpr(expr){
@@ -802,6 +805,7 @@ function rollDamage(label, expr, note){
   const text = `🎲 ${who} — ${label} (${expr}): **${res.total}**  ${res.parts}`;
   App.log.unshift({r:res.total, label:`${label} (${expr})`, tier:""});
   logEvent(`Damage ${label}: ${expr} → ${res.parts} = ${res.total}${note?` [${note}]`:""}`);
+  App.lastDmg = {total:res.total, label, expr, parts:res.parts, note:note||""};
   showToast(`<div class="tst"><div class="roll">${res.total}</div><div class="info"><b>${esc(label)}</b><span>${esc(expr)} → ${esc(res.parts)}</span>${note?`<span style="display:block;margin-top:4px;color:var(--warn)">${esc(note)}</span>`:""}</div>
     <div class="acts">${App.view==="fight" && fightOther() ? `<button class="btn sm pri" data-act="fightHit" data-side="${esc(fightOther())}" data-amt="${res.total}">Hit ${esc(fightName(fightOther()))}</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, App.view==="fight" ? 30000 : 12000);
 }
@@ -1354,7 +1358,7 @@ function renderStatblock(c){
     <div class="hint" style="margin:6px 0 0">Move ${esc(c.attributes.move||"—")} · DB ${esc(c.attributes.db||"—")} · SR: DEX ${esc(c.attributes.dexSR||0)} SIZ ${esc(c.attributes.sizSR||0)}${c.attributes.scd?` · Spirit dmg ${esc(c.attributes.scd)}`:""}</div></div>`;
   if(c.weapons.length){ s += `<div class="card"><h2>Attacks</h2>`;
     c.weapons.forEach((w,i)=>{ const a = adjWeapon(c, w), ex = weaponExpr(w);
-      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · ${esc(wtypeOf(w))}`:""} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}</small></div>
+      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · ${esc(wtypeOf(w))}`:""} · SR ${esc(w.sr)}${wHPbtn(w, i)}</small></div>
         <button class="pct" ${rollAttrs(L(w.name), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}" data-who="${esc(who)}"`}>${a.v}%</button>
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(L(w.name))} damage" data-expr="${esc(ex)}">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`; });
     s += `</div>`; }
@@ -1461,13 +1465,13 @@ function fightSide(c, id){
   const ws = c.weapons.filter(w=>!(c.mounted&&c.mounted.on) || true);
   if(ws.length){ s += `<div class="unt" style="margin-top:8px">Attacks</div>`;
     c.weapons.forEach((w,i)=>{ const a = adjWeapon(c, w), ex = weaponExpr(w);
-      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}</small></div>
+      s += `<div class="wrow"><div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)} · SR ${esc(w.sr)}${wHPbtn(w, i)}</small></div>
         <button class="pct" ${rollAttrs(L(w.name), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}" data-who="${esc(who)}"`}>${a.v}%</button>
         ${hasDice(ex)?`<button class="ib" data-act="dmg" data-label="${esc(L(w.name))} damage" data-expr="${esc(ex)}">${ICON.dice}</button>`:'<span style="width:42px;flex:none"></span>'}</div>`; }); }
   s += `</div>`;
   s += defenseCard(c).replace(/<p class="hint">A parry blocks[\s\S]*?<\/p>/, "");
   s += shieldCard(c);
-  s += `<div class="card"><h2>Hit Locations<span class="sp"></span><span class="mod">tap to apply damage</span></h2>`;
+  s += `<div class="card"><h2>Hit Locations<span class="sp"></span><button class="btn sm" data-act="hitloc" data-base="" style="text-transform:none;letter-spacing:0">🎯 Roll</button></h2>`;
   c.hitLocations.forEach((l,i)=>{ const dm = num(l.dmg), left = num(l.hp) - dm, lc = left<=0?"var(--bad)":dm?"var(--warn)":"var(--text)";
     s += `<div class="sbloc ${App.flash===id+"|"+l.key?"flash":""}"><button class="nm" data-act="loc" data-base="" data-i="${i}"><b>${esc(l.name)}</b><small>${esc(l.range)} · ${apTxt(c, l)}</small></button>
       <span class="hp" style="color:${lc}">${left}<small>/${esc(l.hp)}</small></span><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="-1" aria-label="heal 1">−</button><button class="tb" data-act="locd" data-base="" data-i="${i}" data-d="1" aria-label="1 damage">+</button></div>`; });
@@ -1492,15 +1496,16 @@ function fightSetupSheet(){
       <div class="fld"><label>Side 2</label><select id="fB">${opts(b)}</select></div>
       <button class="btn pri full" style="margin-top:12px" data-act="fightStart">Start fight</button>`; };
 }
-function fightHitSheet(amt, r, li){
+function fightHitSheet(amt, r, li, from){
   return () => { const c = App.char, who = whoOf(c);
-    return `<h3>Hit ${esc(who)}</h3>
+    return `<h3>Hit ${esc(who)}</h3>${from?`<div class="tst" style="margin:0 0 10px"><div class="roll">${from.total}</div><div class="info"><b>${esc(from.label)}</b><span>${esc(from.expr)} → ${esc(from.parts)}</span>${from.note?`<span style="display:block;margin-top:4px;color:var(--warn)">${esc(from.note)}</span>`:""}</div></div>`:""}
       <p class="hint" style="margin:0 0 10px">${r?`Hit location D20: <b>${r}</b> → ${esc((c.hitLocations[li]||{}).name||"?")}. `:""}Change the location if the hit was aimed or a special result.</p>
       <div class="fld"><label>Location</label><select id="fhLoc">${c.hitLocations.map((l,i)=>`<option value="${i}" ${i===li?"selected":""}>${esc(l.name)} (AP ${locAP(c, l)}${shieldBonus(c,l)?" with shield":""}, ${num(l.hp)-num(l.dmg)}/${esc(l.hp)} HP)</option>`).join("")}</select></div>
       <div class="fld"><label>Damage</label><input id="dmgAmt" type="number" inputmode="numeric" value="${esc(amt)}"></div>
-      <div class="fld"><label>Parried?</label><select id="fhParry"><option value="">No parry</option>${parryWeapons(c).map(w=>`<option value="${c.weapons.indexOf(w)}">Parried with ${esc(w.name)} (HP ${num(w.hp)})</option>`).join("")}</select></div>
+      <div class="fld"><label>Parried?</label><select id="fhParry" onchange="document.getElementById('fhWL').style.display=this.value===''?'none':''"><option value="">No parry</option>${parryWeapons(c).map(w=>`<option value="${c.weapons.indexOf(w)}">Parried with ${esc(w.name)} (${wBroken(w)?"BROKEN, HP 0":`HP ${wCur(w)}${num(w.hpDmg)?`/${num(w.hp)}`:""}`})</option>`).join("")}</select></div>
+      <div class="fld" id="fhWL" style="display:none"><label>Parrying weapon loses HP</label><input id="fhWDmg" type="number" inputmode="numeric" value="0"></div>
       <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="fightApply" data-armor="1">Apply − armor</button><button class="btn" data-act="fightApply" data-armor="0">Ignore armor</button></div>
-      <p class="hint">Criticals ignore armor. A successful parry stops damage up to the weapon's or shield's HP; only the rest reaches the location. Check your Combat Results note for what happens to the parrying weapon.</p>`; };
+      <p class="hint">Criticals ignore armor. A successful parry stops damage up to the weapon's or shield's current HP; only the rest reaches the location. Check your Combat Results note for how much HP the parrying weapon loses.</p>`; };
 }
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
@@ -1581,7 +1586,7 @@ function tabCombat(c){
     } else {
       const ex = weaponExpr(w);
       const lk = findSkillRef(c, w.skillRef);
-      s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · <span title="${esc(W_TYPES[wtypeOf(w)]||"")}">${esc(wtypeOf(w))}</span>`:""} · SR ${esc(w.sr)}${num(w.hp)?` · HP ${esc(w.hp)}`:""}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
+      s += `<div class="wrow">${lk ? (noCheck(lk.k) ? '<span class="nochk"></span>' : chk(`skills.${lk.gi}.list.${lk.i}.check`)) : '<span class="nochk"></span>'}<div class="nm"><b>${esc(w.name)}</b><small>${esc(ex)}${wtypeOf(w)?` · <span title="${esc(W_TYPES[wtypeOf(w)]||"")}">${esc(wtypeOf(w))}</span>`:""} · SR ${esc(w.sr)}${E() ? (num(w.hp)?` · HP ${esc(w.hp)}`:"") : wHPbtn(w, i)}${w.range?` · range ${esc(w.range)}`:""}${num(w.enc)?` · ENC ${esc(w.enc)}`:""}</small></div>
         ${(()=>{ const a = adjWeapon(c, w), ms = mountState(c);
           if(ms && isSwing2H(w)) return `<button class="pct" disabled style="opacity:.4;font-size:11px;line-height:1.1">not while<br>mounted</button>`;
           return `<button class="pct" ${rollAttrs(penLabel(w.name,a), a.v)}${isSpiritCombat(w)?"":` data-cbt="1" data-wi="${i}"`}>${(a.pen||a.bon||a.cap)?`<span ${a.cap?'style="color:var(--warn)"':""}>${a.v}%</span>${augMark(a.bon)}<s class="was">${esc(w.skill)}</s>`:`${esc(w.skill)}%`}</button>`; })()}
@@ -1603,6 +1608,11 @@ const defAttrs = (label, v) => { const p = defPen(), n = num(App.defRound[App.id
   return rollAttrs(p ? `${label} (${ordinal(n+1)} defense, −${p}%)` : label, Math.max(0, v - p)) + ' data-def="1" data-cbt="1"'; };
 const ordinal = n => n + (n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10] || "th"));
 const defVal = (a, raw) => { const p = defPen(); return p ? `<span style="color:var(--warn)">${Math.max(0, a.v - p)}</span><small>%</small>` : penVal(a, raw); };
+/* Weapon / shield damage: w.hpDmg = HP lost (saved). Current HP = hp − hpDmg; amber when damaged, red "Broken" at 0. */
+const wCur = w => num(w.hp) - num(w.hpDmg);
+const wBroken = w => num(w.hp) > 0 && wCur(w) <= 0;
+const wHPtxt = w => !num(w.hp) ? "" : wBroken(w) ? `<span class="wbroken">💥 Broken 0/${num(w.hp)}</span>` : num(w.hpDmg) ? `<span style="color:var(--warn)">HP ${wCur(w)}/${num(w.hp)}</span>` : `HP ${num(w.hp)}`;
+const wHPbtn = (w, i) => !num(w.hp) ? "" : ` · <button class="hpw" data-act="wpnHP" data-wi="${i}">${wHPtxt(w)}</button>`;
 const parryWeapons = c => c.weapons.filter(w => !isSpiritCombat(w) && !/MR/i.test(String(w.sr)) && !/thrown/i.test(w.name||"") && dbModeOf(w)!=="none" && num(w.skill));
 function defenseCard(c){
   const n = num(App.defRound[App.id]), p = defPen();
@@ -1617,7 +1627,7 @@ function defenseCard(c){
     s += `<div class="row roll sk dim" ${defAttrs(penLabel("Dodge (untrained)",a), a.v)}><span class="nochk"></span><span class="nm">Dodge <small style="color:var(--muted)">untrained</small></span><span class="vl">${defVal(a, v0)}</span></div>`; }
   const parry = parryWeapons(c);
   parry.forEach(w=>{ const a = adjWeapon(c, w);
-    s += `<div class="row roll" ${defAttrs(penLabel(`Parry: ${w.name}`,a), a.v)}><span class="nochk"></span><span class="nm">Parry: ${esc(w.name)}${num(w.hp)?` <small style="color:var(--muted)">HP ${esc(w.hp)}</small>`:""}</span><span class="vl">${defVal(a, w.skill)}</span></div>`; });
+    s += `<div class="row roll" ${defAttrs(penLabel(`Parry: ${w.name}`,a), a.v)}><span class="nochk"></span><span class="nm">Parry: ${esc(w.name)}${num(w.hp)?` <small style="color:var(--muted)">${wHPtxt(w)}</small>`:""}</span><span class="vl">${defVal(a, w.skill)}</span></div>`; });
   s += `<p class="hint">A parry blocks damage up to the weapon's or shield's HP; anything over that gets through to the hit location. Each dodge or parry after the first in a round is a further −20%; tapping one counts it. Tap New round when the round ends.</p></div>`;
   return s;
 }
@@ -2620,19 +2630,39 @@ const ACTS = {
     logEvent(`Fight: ${fightName(a)} vs ${fightName(b)}`, ""); render(); window.scrollTo(0,0);
     for(const id of [a,b]) if(App.fs[id].conflict) toastMsg(`${charName(id)} has unsaved changes from before that clash with GitHub. Open the sheet to choose.`); },
   fightRound(){ const F = App.fight; App.defRound[F.a] = 0; App.defRound[F.b] = 0; logEvent("New round (fight: both defense counts reset)", ""); const y = window.scrollY; render(); window.scrollTo(0, y); },
-  fightHit(el){ const c = App.char, r = d(20), li = c.hitLocations.findIndex(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
+  fightStrike(el){ // successful attack in a fight: roll damage (normal / special / charge) and go straight to the Hit panel
+    const wi = num(el.dataset.wi), w = App.char.weapons[wi]; if(!w) return;
+    if(el.dataset.kind) ACTS.specDmg(el); else if(el.dataset.charge) ACTS.charge(el); else rollDamage(`${w.name} damage`, weaponExpr(w));
+    const from = App.lastDmg, other = fightOther(); if(!from || !other) return;
+    fightFocus(other); ACTS.fightHit({dataset:{amt:String(from.total)}}, from); },
+  fightHit(el, from){ const c = App.char, r = d(20), li = c.hitLocations.findIndex(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
     $("#toast").classList.remove("show"); logEvent(`Hit location (D20): ${r} → ${li>=0?c.hitLocations[li].name:"?"}`, whoOf(c));
-    openSheet(fightHitSheet(num(el.dataset.amt), r, Math.max(0, li))); },
+    openSheet(fightHitSheet(num(el.dataset.amt), r, Math.max(0, li), from || (App.lastDmg && App.lastDmg.total===num(el.dataset.amt) ? App.lastDmg : null))); },
   fightApply(el){ const i = num($("#fhLoc").value), c = App.char, l = c.hitLocations[i];
-    const pv = ($("#fhParry")||{}).value; if(pv!=="" && pv!==undefined){ const w = c.weapons[num(pv)], raw = num($("#dmgAmt").value), left = Math.max(0, raw - num(w.hp));
-      logEvent(`${whoOf(c)} parried with ${w.name} (HP ${num(w.hp)}): ${raw} damage − ${num(w.hp)} = ${left} gets through`, "");
-      if(!left){ closeSheet(); render(); toastMsg(`Parried with ${w.name}: all ${raw} damage stopped (HP ${num(w.hp)}).`); return; }
+    const pv = ($("#fhParry")||{}).value; if(pv!=="" && pv!==undefined){ const w = c.weapons[num(pv)], hp = Math.max(0, wCur(w)), raw = num($("#dmgAmt").value), left = Math.max(0, raw - hp);
+      logEvent(`${whoOf(c)} parried with ${w.name} (HP ${hp}): ${raw} damage − ${hp} = ${left} gets through`, "");
+      const wl = Math.max(0, num(($("#fhWDmg")||{}).value)); let wmsg = "";
+      if(wl && num(w.hp)){ w.hpDmg = Math.min(num(w.hp), num(w.hpDmg) + wl); markDirty(); wmsg = wBroken(w) ? ` ${w.name} is BROKEN.` : ` ${w.name} now ${wCur(w)}/${num(w.hp)} HP.`;
+        logEvent(`${w.name} loses ${wl} HP → ${wCur(w)}/${num(w.hp)}${wBroken(w)?" (broken)":""}`, whoOf(c)); }
+      if(!left){ closeSheet(); render(); toastMsg(`Parried with ${w.name}: all ${raw} damage stopped (HP ${hp}).${wmsg}`); return; }
+      if(wmsg) setTimeout(()=>toastMsg(wmsg.trim()), 3500);
       $("#dmgAmt").value = left; }
     ACTS.hit({dataset:{i:String(i), base:"", armor:el.dataset.armor}}); closeSheet();
     App.flash = App.id+"|"+l.key; render(); setTimeout(()=>{ App.flash = null; }, 3200); },
   fightJump(el){ const sec = document.querySelector(`section.fside[data-side="${CSS.escape(el.dataset.id)}"]`); if(!sec) return;
     const top = sec.getBoundingClientRect().top + window.scrollY - (document.querySelector("header").offsetHeight + document.querySelector(".fbar").offsetHeight + 8);
     window.scrollTo({top, behavior:"smooth"}); },
+  wpnHP(el){ const i = num(el.dataset.wi); openSheet(()=>{ const w = App.char.weapons[i]; if(!w) return "";
+      return `<h3>${esc(w.name)}</h3><div class="hpbig" style="margin:6px 0"><b style="color:${wBroken(w)?"var(--bad)":num(w.hpDmg)?"var(--warn)":"var(--text)"}">${Math.max(0,wCur(w))}</b><span>/ ${num(w.hp)} HP</span><em style="color:${wBroken(w)?"var(--bad)":"var(--muted)"}">${wBroken(w)?"💥 Broken":num(w.hpDmg)?"Damaged":"Intact"}</em></div>
+        <div class="grid2"><button class="btn" data-act="wpnHPd" data-wi="${i}" data-d="1">−1 HP</button><button class="btn" data-act="wpnHPd" data-wi="${i}" data-d="-1">+1 HP</button></div>
+        <div class="fld" style="margin-top:10px"><label>Lose this many HP</label><div style="display:flex;gap:8px"><input id="wpnLose" type="number" inputmode="numeric" placeholder="e.g. 3"><button class="btn pri" data-act="wpnHPlose" data-wi="${i}">Apply</button></div></div>
+        <button class="btn full" style="margin-top:10px" data-act="wpnRepair" data-wi="${i}">Repair to full</button>
+        <p class="hint">Damage a weapon or shield takes when parrying. At 0 HP it's broken: it shows in red and stops no damage when parrying.</p>`; }); },
+  wpnHPd(el){ const w = App.char.weapons[num(el.dataset.wi)]; w.hpDmg = Math.max(0, Math.min(num(w.hp), num(w.hpDmg) + num(el.dataset.d))); markDirty();
+    logEvent(`${w.name} ${num(el.dataset.d)>0?"loses":"regains"} 1 HP → ${wCur(w)}/${num(w.hp)}${wBroken(w)?" (broken)":""}`, whoOf(App.char)); render(); refreshSheet(); },
+  wpnHPlose(el){ const w = App.char.weapons[num(el.dataset.wi)], n = Math.max(0, num(($("#wpnLose")||{}).value)); if(!n) return;
+    w.hpDmg = Math.min(num(w.hp), num(w.hpDmg) + n); markDirty(); logEvent(`${w.name} loses ${n} HP → ${wCur(w)}/${num(w.hp)}${wBroken(w)?" (broken)":""}`, whoOf(App.char)); render(); refreshSheet(); },
+  wpnRepair(el){ const w = App.char.weapons[num(el.dataset.wi)]; w.hpDmg = 0; markDirty(); logEvent(`${w.name} repaired → ${num(w.hp)}/${num(w.hp)} HP`, whoOf(App.char)); render(); refreshSheet(); },
   fightOpen(){ App.view = "sheet"; App.tab = "combat"; render(); window.scrollTo(0,0); },
   fightClose(){ if(App.fight) fightFocus(App.fight.a); App.view = App.char ? "sheet" : "home"; render(); window.scrollTo(0,0); },
   async fightSave(){ const keep = App.id;
