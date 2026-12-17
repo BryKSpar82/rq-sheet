@@ -318,6 +318,7 @@ select{font:inherit;color:var(--ink);background:#15120e;border:1px solid var(--l
 #toast{position:fixed;left:10px;right:10px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 10px);z-index:30;max-width:620px;margin:0 auto;
   background:#2d251c;border:1px solid var(--bronze);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
 body.noTabs #toast{bottom:16px}
+body.sheetOpen #toast{top:calc(env(safe-area-inset-top) + 10px);bottom:auto;z-index:50;box-shadow:0 8px 28px rgba(0,0,0,.6)}
 #toast.show{display:block;animation:pop .18s ease}
 @keyframes pop{from{transform:translateY(10px);opacity:0}}
 .tst{display:flex;align-items:center;gap:12px}
@@ -936,9 +937,9 @@ function showToast(html, ms){ const t=$("#toast"); t.innerHTML=html; t.classList
 function toastMsg(m){ showToast(`<div class="tst"><div class="info"><b style="white-space:normal">${esc(m)}</b></div><div class="acts"><button class="btn sm" data-act="hideToast">✕</button></div></div>`, 5000); }
 let sheetRender = null;
 const SHEET_TOP = '<div class="grab"></div><button class="sheetx" data-act="closeSheet" aria-label="close">✕</button>';
-function openSheet(fn){ sheetRender = fn; $("#sheet").innerHTML = SHEET_TOP+fn(); $("#sheet").classList.add("open"); $("#scrim").style.display="block"; }
+function openSheet(fn){ sheetRender = fn; $("#sheet").innerHTML = SHEET_TOP+fn(); $("#sheet").classList.add("open"); $("#scrim").style.display="block"; document.body.classList.add("sheetOpen"); }
 function refreshSheet(){ if(sheetRender && $("#sheet").classList.contains("open")){ const sc=$("#sheet").scrollTop; $("#sheet").innerHTML = SHEET_TOP+sheetRender(); $("#sheet").scrollTop=sc; } }
-function closeSheet(){ sheetRender=null; $("#sheet").classList.remove("open"); $("#scrim").style.display="none"; }
+function closeSheet(){ sheetRender=null; $("#sheet").classList.remove("open"); $("#scrim").style.display="none"; document.body.classList.remove("sheetOpen"); }
 async function copyText(t){
   try{ await navigator.clipboard.writeText(t); toastMsg("Copied — paste it in Discord."); }
   catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy"); toastMsg("Copied — paste it in Discord.");}catch(_){toastMsg("Couldn't copy");} a.remove(); }
