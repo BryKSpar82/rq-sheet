@@ -1,0 +1,466 @@
+{
+  "name": "Lunar Soilder",
+  "player": "",
+  "homeland": "",
+  "occupation": "",
+  "cultName": "",
+  "clan": "",
+  "age": "",
+  "gender": "",
+  "reputation": 19,
+  "characteristics": {
+    "STR": 16,
+    "CON": 15,
+    "SIZ": 13,
+    "DEX": 15,
+    "INT": 15,
+    "POW": 15,
+    "CHA": 10
+  },
+  "attributes": {
+    "hp": 16,
+    "mp": 15,
+    "mpCur": 15,
+    "db": "+1D4",
+    "scd": "1D6+1",
+    "heal": 3,
+    "dexSR": 2,
+    "sizSR": 2,
+    "move": 8
+  },
+  "otherDamage": 0,
+  "runes": {
+    "elemental": {
+      "Darkness": 0,
+      "Water": 0,
+      "Earth": 50,
+      "Air": 50,
+      "Fire": 0,
+      "Moon": 80
+    },
+    "power": {
+      "Fertility": 0,
+      "Death": 0,
+      "Harmony": 25,
+      "Disorder": 75,
+      "Truth": 25,
+      "Illusion": 75,
+      "Stasis": 0,
+      "Movement": 0
+    },
+    "form": {
+      "Man": 0,
+      "Beast": 0
+    }
+  },
+  "passions": [
+    {
+      "name": "Devotion (Seven Mothers)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Fear (Dragons)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Honor",
+      "value": 70,
+      "check": false
+    },
+    {
+      "name": "Love (family)",
+      "value": 60,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Fazzur Wideread)",
+      "value": 80,
+      "check": false
+    },
+    {
+      "name": "Loyalty (Red Emperor)",
+      "value": 60,
+      "check": false
+    }
+  ],
+  "hitLocations": [
+    {
+      "key": "rleg",
+      "name": "Right Leg",
+      "range": "1-4",
+      "ap": 6,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "lleg",
+      "name": "Left Leg",
+      "range": "5-8",
+      "ap": 6,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "abd",
+      "name": "Abdomen",
+      "range": "9-11",
+      "ap": 5,
+      "hp": 6,
+      "dmg": 0
+    },
+    {
+      "key": "chest",
+      "name": "Chest",
+      "range": "12",
+      "ap": 5,
+      "hp": 7,
+      "dmg": 0
+    },
+    {
+      "key": "rarm",
+      "name": "Right Arm",
+      "range": "13-15",
+      "ap": 6,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "larm",
+      "name": "Left Arm",
+      "range": "16-18",
+      "ap": 6,
+      "hp": 5,
+      "dmg": 0
+    },
+    {
+      "key": "head",
+      "name": "Head",
+      "range": "19-20",
+      "ap": 5,
+      "hp": 6,
+      "dmg": 0
+    }
+  ],
+  "weapons": [
+    {
+      "name": "Kopis",
+      "skill": 80,
+      "dmg": "1D8+1",
+      "sr": "6",
+      "hp": 12
+    },
+    {
+      "name": "Dagger",
+      "skill": 45,
+      "dmg": "1D4+2",
+      "sr": "8",
+      "hp": 6
+    },
+    {
+      "name": "Medium Shield",
+      "skill": 35,
+      "dmg": "1D4",
+      "sr": "7",
+      "hp": 12
+    },
+    {
+      "name": "Large Shield",
+      "skill": 90,
+      "dmg": "1D6",
+      "sr": "7",
+      "hp": 16
+    },
+    {
+      "name": "Javelin, Held",
+      "skill": 45,
+      "dmg": "1D6+1",
+      "sr": "6",
+      "hp": 10
+    },
+    {
+      "name": "Javelin, Thrown",
+      "skill": 30,
+      "dmg": "1D10",
+      "sr": "1/MR",
+      "hp": 8,
+      "dbMode": "half"
+    },
+    {
+      "name": "Composite Bow",
+      "skill": 50,
+      "dmg": "1D8+1",
+      "sr": "S/MR",
+      "hp": 7,
+      "dbMode": "none"
+    },
+    {
+      "name": "Spirit Combat",
+      "skill": 45,
+      "dmg": "1D6+1",
+      "sr": "12",
+      "hp": 0
+    }
+  ],
+  "skills": [
+    {
+      "cat": "Knowledge",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Battle",
+          "value": 55,
+          "check": false
+        },
+        {
+          "name": "First Aid",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "1H Sword (Kopis)",
+          "value": 80,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Manipulation",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Composite Bow",
+          "value": 50,
+          "check": false
+        },
+        {
+          "name": "Dagger",
+          "value": 45,
+          "check": false
+        },
+        {
+          "name": "Javelin",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Large Shield",
+          "value": 90,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Agility",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Dodge",
+          "value": 35,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Perception",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Listen",
+          "value": 40,
+          "check": false
+        },
+        {
+          "name": "Scan 65% 1H Spear",
+          "value": 45,
+          "check": false
+        }
+      ]
+    },
+    {
+      "cat": "Communication",
+      "mod": 0,
+      "list": [
+        {
+          "name": "Speak Dara Happan",
+          "value": 35,
+          "check": false
+        },
+        {
+          "name": "Speak Heorling",
+          "value": 10,
+          "check": false
+        },
+        {
+          "name": "Speak New Pelorian",
+          "value": 70,
+          "check": false
+        },
+        {
+          "name": "Speak Tarshite",
+          "value": 30,
+          "check": false
+        },
+        {
+          "name": "Speak Tradetalk",
+          "value": 20,
+          "check": false
+        }
+      ]
+    }
+  ],
+  "spiritMagic": [
+    {
+      "name": "Befuddle",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Glamour",
+      "pts": 1,
+      "notes": ""
+    },
+    {
+      "name": "Heal",
+      "pts": 1,
+      "notes": ""
+    }
+  ],
+  "cults": [
+    {
+      "name": "Seven Mothers",
+      "rank": "",
+      "rp": 3,
+      "rpCur": 3,
+      "spells": [
+        {
+          "name": "Madness",
+          "pts": "1",
+          "rune": "Moon"
+        },
+        {
+          "name": "Mindblast",
+          "pts": "1",
+          "rune": "Moon"
+        },
+        {
+          "name": "Ban",
+          "pts": "1 or 3",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Binding Enchantment",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Command Cult Spirit",
+          "pts": "2",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Dismiss Magic",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Divination",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Extension",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Find Enemy",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Heal Wound",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Magic Point Enchantment",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Matrix Creation",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Multispell",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Sanctify",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Soul Sight",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Spirit Armor Enchantment",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Spirit Block",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Summon Cult Spirit",
+          "pts": "1–3",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        },
+        {
+          "name": "Warding",
+          "pts": "1",
+          "rune": "Earth/Air/Moon/Harmony/Disorder/Truth/Illusion"
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "magicNotes": "",
+  "wealth": "",
+  "ransom": "500 L",
+  "gear": [],
+  "armor": [],
+  "companions": [],
+  "background": "",
+  "notes": "Armor: Heavy scale hauberk, plate greaves and vambraces, closed helmet (armor modifies Move Quietly by –25% while worn)",
+  "sorcery": {
+    "runes": "",
+    "techniques": "",
+    "spells": [],
+    "notes": ""
+  },
+  "trackers": [],
+  "runeState": {},
+  "inspired": [],
+  "bg": {
+    "history": {},
+    "family": {
+      "aunts": [],
+      "siblings": [],
+      "children": []
+    },
+    "holdings": {}
+  },
+  "npc": true,
+  "folder": "NPCs",
+  "copies": [],
+  "copyCur": 0
+}
