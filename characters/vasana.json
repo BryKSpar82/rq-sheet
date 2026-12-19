@@ -228,7 +228,7 @@
         {
           "name": "Swim",
           "value": 15,
-          "check": true
+          "check": false
         }
       ]
     },
@@ -280,7 +280,7 @@
         {
           "name": "Battle",
           "value": 65,
-          "check": true
+          "check": false
         },
         {
           "name": "Cult Lore (Orlanth)",
@@ -687,11 +687,13 @@
   "trackers": [
     {
       "name": "Battle Result Total",
-      "value": 3,
+      "value": 0,
       "log": [
         1,
         1,
-        1
+        1,
+        10,
+        -13
       ]
     }
   ],
@@ -702,15 +704,7 @@
     "notes": ""
   },
   "runeState": {},
-  "inspired": [
-    {
-      "name": "Swim",
-      "kind": "skill",
-      "bonus": 20,
-      "rune": "Movement",
-      "src": "Movement"
-    }
-  ],
+  "inspired": [],
   "bg": {
     "history": {},
     "family": {
@@ -721,6 +715,21 @@
     "holdings": {}
   },
   "runeChecks": {
-    "Movement": true
+    "Movement": false
+  },
+  "activeSpells": [],
+  "shieldUp": {
+    "on": false,
+    "name": "Medium Shield",
+    "ap": 12,
+    "covers": [
+      "larm",
+      "head"
+    ]
+  },
+  "mounted": {
+    "on": false,
+    "comp": 0,
+    "ride": "Ride (Bison)"
   }
 }
