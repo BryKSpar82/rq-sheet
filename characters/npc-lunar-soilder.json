@@ -201,6 +201,15 @@
       "dmg": "1D6+1",
       "sr": "12",
       "hp": 0
+    },
+    {
+      "name": "Lance",
+      "dmg": "1D10+1",
+      "hp": 10,
+      "enc": 3,
+      "wtype": "I",
+      "sr": "4",
+      "skill": 70
     }
   ],
   "skills": [
@@ -462,5 +471,14 @@
   "npc": true,
   "folder": "NPCs",
   "copies": [],
-  "copyCur": 0
+  "copyCur": 0,
+  "shieldUp": {
+    "on": true,
+    "name": "Medium Shield",
+    "ap": 12,
+    "covers": [
+      "larm",
+      "chest"
+    ]
+  }
 }
