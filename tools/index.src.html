@@ -765,8 +765,9 @@ function rollPct(label, target, opts){
   App.log.unshift({r, label:`${label} (${t}%)`, tier});
   App.log.length = Math.min(App.log.length, 20);
   logEvent(`d100 ${label}: rolled ${r} vs ${t}% (crit ≤${crit}, special ≤${spec}, fumble ≥${101-fum}) → ${tier}`);
+  App.lastRoll = {r, t, tier, label, who: App.char ? whoOf(App.char) : ""}; App.oppRes = null;
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
-    <div class="acts">${App.view==="fight" && fightOther() && tier==="Success" && opts && opts.wi!==undefined && opts.wi!=="" && App.char.weapons[+opts.wi] && hasDice(weaponExpr(App.char.weapons[+opts.wi])) ? `<button class="btn sm pri" data-act="fightStrike" data-wi="${+opts.wi}">Damage → Hit ${esc(fightName(fightOther()))}</button>` : ""}${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
+    <div class="acts">${App.view==="fight" && fightOther() && tier==="Success" && opts && opts.wi!==undefined && opts.wi!=="" && App.char.weapons[+opts.wi] && hasDice(weaponExpr(App.char.weapons[+opts.wi])) ? `<button class="btn sm pri" data-act="fightStrike" data-wi="${+opts.wi}">Damage → Hit ${esc(fightName(fightOther()))}</button>` : ""}${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="oppOpen">⚖ Opposed</button><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
   return {r, tier, t, text};
 }
 function rollExpr(expr){
@@ -1568,6 +1569,23 @@ function spiritSheet(){
       ${done ? `<div class="banner" style="border-color:var(--bad);margin-top:10px"><b>${myMP<=0?esc(first):esc(S.name)}</b> is at 0 Magic Points and falls unconscious. The spirit combat is over.</div>` : ""}
       <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="spcRound" ${done?"disabled":""}>⚔ Round ${S.rounds.length+1}</button><button class="btn" data-act="spcReset">New spirit combat</button></div>
       ${S.rounds.length ? `<div class="unt" style="margin-top:12px">Rounds</div>${S.rounds.slice().reverse().map(x=>`<div class="sbloc" style="display:block"><b>Round ${x.n}</b> · ${esc(first)} <span style="color:${tc(x.a)}">${x.r1} ${x.a}</span> vs ${esc(S.name)} <span style="color:${tc(x.b)}">${x.r2} ${x.b}</span><br><small style="color:var(--muted)">${esc(x.txt)}</small></div>`).join("")}` : ""}`; };
+}
+/* Opposed roll against the last d100 roll: "⚖ Opposed" on every roll pop-up. The character's roll (with all its bonuses) is kept;
+   the other side's % is typed (remembered per device), and their roll is typed or rolled here. Winner by `opposed` rules. */
+function oppSheet(){
+  return () => { const L = App.lastRoll; if(!L) return `<h3>⚖ Opposed roll</h3><p class="hint">Make a roll first.</p>`;
+    const R = App.oppRes, nm = LS.get("rq:oppName","Opponent"), pct = LS.get("rq:oppPct",""), me = (L.who||"You").split(" ")[0];
+    const tc = t => t==="Critical"||t==="Special"?"var(--good)":t==="Success"?"var(--text)":t==="Fumble"?"var(--bad)":"var(--muted)";
+    return `<h3>⚖ Opposed roll</h3>
+      <div class="tst" style="margin:0 0 10px"><div class="roll t-${L.tier}">${L.r}</div><div class="info"><b>${esc(me)}: ${esc(L.label)}</b><span>vs ${L.t}%</span><div class="tier t-${L.tier}">${L.tier}</div></div></div>
+      <div class="grid2"><div class="fld"><label>Opponent</label><input id="opName" value="${esc(nm)}"></div><div class="fld"><label>Their %</label><input id="opPct" type="number" inputmode="numeric" value="${esc(pct)}" placeholder="e.g. 60"></div></div>
+      <div class="fld"><label>Their roll (leave empty and the sheet rolls it)</label><input id="opRoll" type="number" inputmode="numeric" placeholder="1–100"></div>
+      <button class="btn pri full" style="margin-top:10px" data-act="oppRoll">${R?"Roll again":"Roll opponent"}</button>
+      ${R?`<div class="banner" style="margin-top:12px;border-color:${R.win===1?"var(--good)":R.win===2?"var(--bad)":"var(--line)"}">
+        <div>${esc(R.name)}: <b style="color:${tc(R.b)}">${R.r2} ${R.b}</b> vs ${R.pct}%</div>
+        <div style="font:600 20px var(--serif);margin-top:6px">${R.win===1?`${esc(me)} wins`:R.win===2?`${esc(R.name)} wins`:"Nobody wins"}</div>
+        <small style="color:var(--muted)">${esc(R.why)}</small></div>`:""}
+      <p class="hint">Higher success level wins (critical, special, success). Same level: the higher roll wins. Both fail: nobody wins.</p>`; };
 }
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
@@ -2749,6 +2767,20 @@ const ACTS = {
   wpnHPlose(el){ const w = App.char.weapons[num(el.dataset.wi)], n = Math.max(0, num(($("#wpnLose")||{}).value)); if(!n) return;
     w.hpDmg = Math.min(num(w.hp), num(w.hpDmg) + n); markDirty(); logEvent(`${w.name} loses ${n} HP → ${wCur(w)}/${num(w.hp)}${wBroken(w)?" (broken)":""}`, whoOf(App.char)); render(); refreshSheet(); },
   wpnRepair(el){ const w = App.char.weapons[num(el.dataset.wi)]; w.hpDmg = 0; markDirty(); logEvent(`${w.name} repaired → ${num(w.hp)}/${num(w.hp)} HP`, whoOf(App.char)); render(); refreshSheet(); },
+  oppOpen(){ $("#toast").classList.remove("show"); App.oppRes = null; openSheet(oppSheet()); },
+  oppRoll(){ const L = App.lastRoll; if(!L) return; const name = $("#opName").value.trim() || "Opponent", pct = num($("#opPct").value);
+    if($("#opPct").value===""){ toastMsg("Type the opponent's %."); return; }
+    LS.set("rq:oppName", name); LS.set("rq:oppPct", pct);
+    const typed = num($("#opRoll").value), r2 = typed>=1 && typed<=100 ? typed : d(100), b = tierFor(r2, pct), ra = TIER_RANK[L.tier], rb = TIER_RANK[b];
+    let win = 0, why;
+    if(!ra && !rb) why = "Both failed.";
+    else if(ra!==rb){ win = ra>rb ? 1 : 2; why = `${win===1?L.tier:b} beats ${win===1?b:L.tier}.`; }
+    else if(L.r!==r2){ win = L.r>r2 ? 1 : 2; why = `Both ${L.tier.toLowerCase()}: the higher roll (${Math.max(L.r,r2)}) wins.`; }
+    else why = "Same level and same roll.";
+    App.oppRes = {name, pct, r2, b, win, why};
+    const me = (L.who||"You").split(" ")[0];
+    logEvent(`Opposed: ${L.label} ${L.r} vs ${L.t}% (${L.tier}) against ${name} ${r2}${typed?" (typed)":""} vs ${pct}% (${b}) → ${win===1?me+" wins":win===2?name+" wins":"nobody wins"}. ${why}`, L.who);
+    refreshSheet(); },
   spiritOpen(){ openSheet(spiritSheet()); },
   spcRound(){ const c = App.char, S = App.spc, first = whoOf(c).split(" ")[0];
     S.mePct = num($("#scMe").value); S.meDmg = $("#scMeD").value.trim(); S.myArmor = num($("#scMeA").value);
