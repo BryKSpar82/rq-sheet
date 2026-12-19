@@ -228,7 +228,7 @@
         {
           "name": "Swim",
           "value": 15,
-          "check": false
+          "check": true
         }
       ]
     },
@@ -280,7 +280,7 @@
         {
           "name": "Battle",
           "value": 65,
-          "check": false
+          "check": true
         },
         {
           "name": "Cult Lore (Orlanth)",
@@ -512,6 +512,11 @@
           "name": "Warding",
           "pts": "1+",
           "rune": "Air"
+        },
+        {
+          "name": "Dark Walk",
+          "pts": "1",
+          "rune": "Movement"
         }
       ],
       "notes": "Cult Runes: Air, Movement. Rune spells roll the Air Rune (her highest cult Rune).\nFearless, Lightning and Shield are cult spells; the rest are common Rune magic.\nShield can use Air or Movement."
@@ -682,8 +687,12 @@
   "trackers": [
     {
       "name": "Battle Result Total",
-      "value": 0,
-      "log": []
+      "value": 3,
+      "log": [
+        1,
+        1,
+        1
+      ]
     }
   ],
   "sorcery": {
@@ -693,7 +702,15 @@
     "notes": ""
   },
   "runeState": {},
-  "inspired": [],
+  "inspired": [
+    {
+      "name": "Swim",
+      "kind": "skill",
+      "bonus": 20,
+      "rune": "Movement",
+      "src": "Movement"
+    }
+  ],
   "bg": {
     "history": {},
     "family": {
@@ -702,5 +719,8 @@
       "children": []
     },
     "holdings": {}
+  },
+  "runeChecks": {
+    "Movement": true
   }
 }
