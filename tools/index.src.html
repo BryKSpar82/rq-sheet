@@ -1537,6 +1537,38 @@ function tickSpells(c){ const A = c.activeSpells || [], ended = [];
   c.activeSpells = A.filter(a=>!ended.includes(a));
   for(const a of ended) logEvent(`${a.name}${a.on?` on ${a.on}`:""} has ended (time ran out)`, whoOf(c));
   return ended; }
+/* ---- Opposed rolls and spirit combat. tierFor = the same success levels rollPct uses. Opposed: a higher success level wins;
+   same level → the higher roll wins; both fail (or identical rolls) → nobody wins. Spirit combat panel (Combat tab, "👻 Spirit combat"):
+   each Round rolls both sides opposed, the winner rolls spirit combat damage − the loser's spirit armor, taken off the loser's
+   Magic Points (the character's real mpCur; the opponent's MP lives in App.spc, this device). At 0 MP that side is unconscious. */
+function tierFor(r, t){ const crit = Math.max(1, Math.round(t/20)), spec = Math.max(1, Math.round(t/5)), fum = Math.max(1, Math.round((100-Math.min(t,100))/20)), succ = Math.min(Math.max(t,5),95);
+  return r<=crit?"Critical": r<=spec?"Special": r<=succ?"Success": r>100-fum?"Fumble":"Failure"; }
+const TIER_RANK = {Critical:3, Special:2, Success:1, Failure:0, Fumble:0};
+function opposed(r1, t1, r2, t2){ const a = tierFor(r1,t1), b = tierFor(r2,t2), ra = TIER_RANK[a], rb = TIER_RANK[b];
+  let win = 0; if(ra||rb){ if(ra!==rb) win = ra>rb ? 1 : 2; else if(r1!==r2) win = r1>r2 ? 1 : 2; }
+  return {a, b, win}; }
+App.spc = LS.get("rq:spc", null) || {name:"Opponent", pct:90, mp:14, mpStart:14, dmg:"1D6+3", armor:3, myArmor:0, rounds:[]};
+const spcMine = c => { const w = c.weapons.find(isSpiritCombat); return {pct: w ? adjWeapon(c, w).v : 0, dmg: c.attributes.scd || (w ? weaponExpr(w) : "")}; };
+function spiritSheet(){
+  return () => { const c = App.char, S = App.spc, me = spcMine(c), myMP = num(c.attributes.mpCur), done = myMP<=0 || num(S.mp)<=0, first = whoOf(c).split(" ")[0];
+    const tc = t => t==="Critical"||t==="Special"?"var(--good)":t==="Success"?"var(--text)":t==="Fumble"?"var(--bad)":"var(--muted)";
+    return `<h3>👻 Spirit combat</h3><p class="hint" style="margin:0 0 10px">Opposed Spirit Combat rolls each round. Higher success level wins; same level, higher roll wins; both fail, nothing happens. The winner's damage, minus the loser's spirit armor, comes off the loser's Magic Points.</p>
+      <div class="grid2">
+        <div class="card" style="margin:0;padding:10px"><b>${esc(first)}</b>
+          <div class="hpbig" style="margin:4px 0"><b style="color:${myMP<=0?"var(--bad)":"var(--text)"}">${myMP}</b><span>/ ${num(c.attributes.mp)} MP</span></div>
+          <div class="fld"><label>Spirit Combat %</label><input id="scMe" type="number" inputmode="numeric" value="${esc(S.mePct ?? me.pct)}"></div>
+          <div class="fld"><label>Damage</label><input id="scMeD" value="${esc(S.meDmg || me.dmg)}"></div>
+          <div class="fld"><label>Spirit armor</label><input id="scMeA" type="number" inputmode="numeric" value="${esc(S.myArmor||0)}"></div></div>
+        <div class="card" style="margin:0;padding:10px"><input id="scName" value="${esc(S.name)}" style="font-weight:600;padding:4px 6px">
+          <div class="hpbig" style="margin:4px 0"><b style="color:${num(S.mp)<=0?"var(--bad)":"var(--text)"}">${num(S.mp)}</b><span>/ <input id="scMPs" type="number" inputmode="numeric" value="${esc(S.mpStart)}" style="width:52px;padding:2px 4px;display:inline-block"> MP</span></div>
+          <div class="fld"><label>Spirit Combat %</label><input id="scPct" type="number" inputmode="numeric" value="${esc(S.pct)}"></div>
+          <div class="fld"><label>Damage</label><input id="scDmg" value="${esc(S.dmg)}"></div>
+          <div class="fld"><label>Spirit armor</label><input id="scArm" type="number" inputmode="numeric" value="${esc(S.armor)}"></div></div>
+      </div>
+      ${done ? `<div class="banner" style="border-color:var(--bad);margin-top:10px"><b>${myMP<=0?esc(first):esc(S.name)}</b> is at 0 Magic Points and falls unconscious. The spirit combat is over.</div>` : ""}
+      <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="spcRound" ${done?"disabled":""}>⚔ Round ${S.rounds.length+1}</button><button class="btn" data-act="spcReset">New spirit combat</button></div>
+      ${S.rounds.length ? `<div class="unt" style="margin-top:12px">Rounds</div>${S.rounds.slice().reverse().map(x=>`<div class="sbloc" style="display:block"><b>Round ${x.n}</b> · ${esc(first)} <span style="color:${tc(x.a)}">${x.r1} ${x.a}</span> vs ${esc(S.name)} <span style="color:${tc(x.b)}">${x.r2} ${x.b}</span><br><small style="color:var(--muted)">${esc(x.txt)}</small></div>`).join("")}` : ""}`; };
+}
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
    two-handed swinging weapons can't be used; a lance charge uses the mount's damage bonus instead of the rider's. */
@@ -1581,7 +1613,7 @@ function tabCombat(c){
   const max = num(c.attributes.hp), cur = hpNow(c);
   const pct = max ? Math.max(0, Math.min(100, cur/max*100)) : 0;
   const st = cur<=0 ? ["0 or less!","var(--bad)"] : cur<max/2 ? ["Badly hurt","var(--warn)"] : cur<max ? ["Wounded","var(--warn)"] : ["Healthy","var(--good)"];
-  let s = (E() ? "" : `<button class="btn full" style="margin-bottom:10px" data-act="fightSetup">⚔ Fight screen (one on one)</button>` + mountedCard(c)) + `<div class="card"><h2>Hit Points</h2>
+  let s = (E() ? "" : `<div class="grid2" style="margin-bottom:10px"><button class="btn" data-act="fightSetup">⚔ Fight screen</button><button class="btn" data-act="spiritOpen">👻 Spirit combat</button></div>` + mountedCard(c)) + `<div class="card"><h2>Hit Points</h2>
     <div class="hpbig"><b>${cur}</b><span>/ ${max}</span><em style="color:${st[1]}">${st[0]}</em></div>
     <div class="hpbar"><i style="width:${pct}%;background:${st[1]}"></i></div>
     <div class="tracker"><span class="lbl">General damage<br><small>poison, fire, bleeding…</small></span>
@@ -2717,6 +2749,24 @@ const ACTS = {
   wpnHPlose(el){ const w = App.char.weapons[num(el.dataset.wi)], n = Math.max(0, num(($("#wpnLose")||{}).value)); if(!n) return;
     w.hpDmg = Math.min(num(w.hp), num(w.hpDmg) + n); markDirty(); logEvent(`${w.name} loses ${n} HP → ${wCur(w)}/${num(w.hp)}${wBroken(w)?" (broken)":""}`, whoOf(App.char)); render(); refreshSheet(); },
   wpnRepair(el){ const w = App.char.weapons[num(el.dataset.wi)]; w.hpDmg = 0; markDirty(); logEvent(`${w.name} repaired → ${num(w.hp)}/${num(w.hp)} HP`, whoOf(App.char)); render(); refreshSheet(); },
+  spiritOpen(){ openSheet(spiritSheet()); },
+  spcRound(){ const c = App.char, S = App.spc, first = whoOf(c).split(" ")[0];
+    S.mePct = num($("#scMe").value); S.meDmg = $("#scMeD").value.trim(); S.myArmor = num($("#scMeA").value);
+    S.name = $("#scName").value.trim() || "Opponent"; S.pct = num($("#scPct").value); S.dmg = $("#scDmg").value.trim(); S.armor = num($("#scArm").value);
+    const ms = num($("#scMPs").value); if(ms!==num(S.mpStart)){ S.mp = ms - (num(S.mpStart) - num(S.mp)); S.mpStart = ms; }
+    const r1 = d(100), r2 = d(100), o = opposed(r1, S.mePct, r2, S.pct); let txt;
+    if(!o.win) txt = TIER_RANK[o.a]||TIER_RANK[o.b] ? "Same roll: nobody wins." : "Both fail: nothing happens.";
+    else { const W = o.win===1, expr = W ? S.meDmg : S.dmg, res = rollExpr(expr), arm = W ? num(S.armor) : num(S.myArmor), dmg = res ? Math.max(0, res.total - arm) : 0;
+      if(W){ S.mp = Math.max(0, num(S.mp) - dmg); }
+      else { c.attributes.mpCur = Math.max(0, num(c.attributes.mpCur) - dmg); markDirty(); }
+      const winner = W ? first : S.name, loser = W ? S.name : first, left = W ? num(S.mp) : num(c.attributes.mpCur);
+      txt = `${winner} wins: ${expr} → ${res?res.parts:"?"} = ${res?res.total:0}${arm?` − ${arm} armor`:""} = ${dmg} MP off ${loser} (${left} left)${left<=0?`. ${loser} falls unconscious!`:""}`; }
+    S.rounds.push({n:S.rounds.length+1, r1, r2, a:o.a, b:o.b, txt}); S.rounds = S.rounds.slice(-30); LS.set("rq:spc", S);
+    logEvent(`Spirit combat round ${S.rounds.length ? S.rounds[S.rounds.length-1].n : ""}: ${first} ${r1} vs ${S.mePct}% (${o.a}), ${S.name} ${r2} vs ${S.pct}% (${o.b}). ${txt}`);
+    render(); refreshSheet(); },
+  spcReset(){ const S = App.spc; S.name = ($("#scName")||{}).value || S.name; S.pct = num(($("#scPct")||{}).value ?? S.pct); S.dmg = ($("#scDmg")||{}).value || S.dmg; S.armor = num(($("#scArm")||{}).value ?? S.armor);
+    S.mpStart = num(($("#scMPs")||{}).value ?? S.mpStart); S.mp = S.mpStart; S.rounds = []; delete S.mePct; delete S.meDmg; LS.set("rq:spc", S);
+    logEvent(`New spirit combat vs ${S.name} (${S.pct}%, ${S.mp} MP)`); refreshSheet(); },
   fightOpen(){ App.view = "sheet"; App.tab = "combat"; render(); window.scrollTo(0,0); },
   fightClose(){ if(App.fight) fightFocus(App.fight.a); App.view = App.char ? "sheet" : "home"; render(); window.scrollTo(0,0); },
   async fightSave(){ const keep = App.id;
