@@ -218,6 +218,7 @@ details.common .row:first-of-type{border-top:1px solid var(--line)}
 .actsp > span{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--bronze)}
 .actsp .sbchip b{font-family:var(--sans);font-size:12px}
 .fside .actsp{margin:8px 0 0}
+.pend{flex-basis:100%;font-size:12px;color:var(--warn);margin:2px 0 -2px}
 /* Next-roll modifier strip */
 .modbar{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:4px 6px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
 .modbar span{flex:1;font-size:13px;color:var(--muted);white-space:nowrap}
@@ -766,8 +767,13 @@ function rollPct(label, target, opts){
   App.log.length = Math.min(App.log.length, 20);
   logEvent(`d100 ${label}: rolled ${r} vs ${t}% (crit ≤${crit}, special ≤${spec}, fumble ≥${101-fum}) → ${tier}`);
   App.lastRoll = {r, t, tier, label, who: App.char ? whoOf(App.char) : ""}; App.oppRes = null;
+  const isAtk = opts && opts.combat && opts.wi!==undefined && opts.wi!=="";
+  let pend = "";
+  if(App.view==="fight"){
+    if(isAtk) App.pendingAtk = TIER_RANK[tier] ? {att:App.id, wi:+opts.wi, tier} : (App.pendingAtk && App.pendingAtk.att===App.id ? null : App.pendingAtk);
+    else pend = pendingAtkButtons(); }
   showToast(`<div class="tst"><div class="roll t-${tier}">${r}</div><div class="info"><b>${esc(label)}</b><span>vs ${t}% · crit ≤${crit} · special ≤${spec}</span><div class="tier t-${tier}">${tier}</div></div>
-    <div class="acts">${App.view==="fight" && fightOther() && tier==="Success" && opts && opts.wi!==undefined && opts.wi!=="" && App.char.weapons[+opts.wi] && hasDice(weaponExpr(App.char.weapons[+opts.wi])) ? `<button class="btn sm pri" data-act="fightStrike" data-wi="${+opts.wi}">Damage → Hit ${esc(fightName(fightOther()))}</button>` : ""}${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="oppOpen">⚖ Opposed</button><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
+    <div class="acts">${pend}${App.view==="fight" && fightOther() && tier==="Success" && opts && opts.wi!==undefined && opts.wi!=="" && App.char.weapons[+opts.wi] && hasDice(weaponExpr(App.char.weapons[+opts.wi])) ? `<button class="btn sm pri" data-act="fightStrike" data-wi="${+opts.wi}">Damage → Hit ${esc(fightName(fightOther()))}</button>` : ""}${(tier==="Special"||tier==="Critical") && opts && opts.wi!==undefined && opts.wi!=="" ? specialButtons(+opts.wi, tier) : ""}${tier==="Fumble" && opts && opts.combat ? `<button class="btn sm pri" data-act="fumble" data-who="${esc(opts.who||"")}">Roll on Fumbles</button>` : ""}<button class="btn sm" data-act="oppOpen">⚖ Opposed</button><button class="btn sm" data-act="copy" data-text="${esc(text)}">Copy</button><button class="btn sm" data-act="hideToast">✕</button></div></div>`, tier==="Fumble" && opts && opts.combat ? 30000 : 12000);
   return {r, tier, t, text};
 }
 function rollExpr(expr){
@@ -1585,8 +1591,16 @@ function oppSheet(){
         <div>${esc(R.name)}: <b style="color:${tc(R.b)}">${R.r2} ${R.b}</b> vs ${R.pct}%</div>
         <div style="font:600 20px var(--serif);margin-top:6px">${R.win===1?`${esc(me)} wins`:R.win===2?`${esc(R.name)} wins`:"Nobody wins"}</div>
         <small style="color:var(--muted)">${esc(R.why)}</small></div>`:""}
+      ${(()=>{ const P = App.pendingAtk; if(!P) return ""; P.forSheet = true; const h = pendingAtkButtons(); delete P.forSheet; return h ? `<div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${h}</div>` : ""; })()}
       <p class="hint">Higher success level wins (critical, special, success). Same level: the higher roll wins. Both fail: nobody wins.</p>`; };
 }
+/* Pending attack (fight screen): a successful weapon attack is remembered (App.pendingAtk) until its hit is applied, so the
+   defender's parry/dodge pop-up (and the Opposed panel) still offers the attacker's damage buttons (normal, special, critical). */
+function pendingAtkButtons(){ const P = App.pendingAtk; if(!P || App.view!=="fight" || !App.fs[P.att] || P.att===App.id && !P.forSheet) return "";
+  const keep = App.id; fightFocus(P.att); const c = App.char, w = c.weapons[P.wi]; let h = "", who = whoOf(c).split(" ")[0];
+  if(w) h = (P.tier==="Special"||P.tier==="Critical") ? specialButtons(P.wi, P.tier) : hasDice(weaponExpr(w)) ? `<button class="btn sm pri" data-act="fightStrike" data-wi="${P.wi}">Damage → Hit ${esc(fightName(fightOther()))}</button>` : "";
+  fightFocus(keep);
+  return h ? `<span class="pend">${esc(who)}'s ${esc(P.tier.toLowerCase())} with ${esc(w.name)}:</span>` + h.replace(/<button /g, `<button data-side="${esc(P.att)}" `) : ""; }
 /* ---- Mounted combat (core rules p.219, Ride skill p.166). c.mounted = {on, comp (companion index), ride (skill name)};
    each mount companion has training "riding" | "cavalry" | "war". While mounted, weapon and shield skills are capped at Ride;
    two-handed swinging weapons can't be used; a lance charge uses the mount's damage bonus instead of the rider's. */
@@ -2731,7 +2745,7 @@ const ACTS = {
     if(App.id!==a && App.id!==b){ App.id = null; App.char = null; } fightFocus(a);
     logEvent(`Fight: ${fightName(a)} vs ${fightName(b)}`, ""); render(); window.scrollTo(0,0);
     for(const id of [a,b]) if(App.fs[id].conflict) toastMsg(`${charName(id)} has unsaved changes from before that clash with GitHub. Open the sheet to choose.`); },
-  fightRound(){ const F = App.fight; App.defRound[F.a] = 0; App.defRound[F.b] = 0; const keep = App.id, ended = [];
+  fightRound(){ App.pendingAtk = null; const F = App.fight; App.defRound[F.a] = 0; App.defRound[F.b] = 0; const keep = App.id, ended = [];
     for(const id of [F.a, F.b]){ fightFocus(id); const e = tickSpells(App.char); if(e){ markDirty(); ended.push(...e.map(a=>a.name+(a.on?` (${a.on})`:` (${whoOf(App.char).split(" ")[0]})`))); } }
     fightFocus(keep); if(ended.length) setTimeout(()=>toastMsg(`✦ Ended: ${ended.join(", ")}`), 0); logEvent("New round (fight: both defense counts reset)", ""); const y = window.scrollY; render(); window.scrollTo(0, y); if(sheetRender){ if((App.char.activeSpells||[]).length) refreshSheet(); else closeSheet(); } },
   fightStrike(el){ // successful attack in a fight: roll damage (normal / special / charge) and go straight to the Hit panel
@@ -2752,10 +2766,10 @@ const ACTS = {
       const wl = Math.max(0, num(($("#fhWDmg")||{}).value)); let wmsg = "";
       if(wl && num(w.hp)){ w.hpDmg = Math.min(num(w.hp), num(w.hpDmg) + wl); markDirty(); wmsg = wBroken(w) ? ` ${w.name} is BROKEN.` : ` ${w.name} now ${wCur(w)}/${num(w.hp)} HP.`;
         logEvent(`${w.name} loses ${wl} HP → ${wCur(w)}/${num(w.hp)}${wBroken(w)?" (broken)":""}`, whoOf(c)); }
-      if(!left){ closeSheet(); render(); toastMsg(`Parried with ${w.name}: all ${raw} damage stopped (HP ${hp}).${wmsg}`); return; }
+      if(!left){ closeSheet(); App.pendingAtk = null; render(); toastMsg(`Parried with ${w.name}: all ${raw} damage stopped (HP ${hp}).${wmsg}`); return; }
       if(wmsg) setTimeout(()=>toastMsg(wmsg.trim()), 3500);
       $("#dmgAmt").value = left; }
-    ACTS.hit({dataset:{i:String(i), base:"", armor:el.dataset.armor}}); closeSheet();
+    ACTS.hit({dataset:{i:String(i), base:"", armor:el.dataset.armor}}); closeSheet(); App.pendingAtk = null;
     App.flash = App.id+"|"+l.key; render(); setTimeout(()=>{ App.flash = null; }, 3200); },
   fightJump(el){ const sec = document.querySelector(`section.fside[data-side="${CSS.escape(el.dataset.id)}"]`); if(!sec) return;
     const top = sec.getBoundingClientRect().top + window.scrollY - (document.querySelector("header").offsetHeight + document.querySelector(".fbar").offsetHeight + 8);
