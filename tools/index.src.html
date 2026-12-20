@@ -1502,10 +1502,10 @@ function fightSetupSheet(){
       <div class="fld"><label>Side 2</label><select id="fB">${opts(b)}</select></div>
       <button class="btn pri full" style="margin-top:12px" data-act="fightStart">Start fight</button>`; };
 }
-function fightHitSheet(amt, r, li, from){
+function fightHitSheet(amt, r, li, from, die){
   return () => { const c = App.char, who = whoOf(c);
     return `<h3>Hit ${esc(who)}</h3>${from?`<div class="tst" style="margin:0 0 10px"><div class="roll">${from.total}</div><div class="info"><b>${esc(from.label)}</b><span>${esc(from.expr)} → ${esc(from.parts)}</span>${from.note?`<span style="display:block;margin-top:4px;color:var(--warn)">${esc(from.note)}</span>`:""}</div></div>`:""}
-      <p class="hint" style="margin:0 0 10px">${r?`Hit location D20: <b>${r}</b> → ${esc((c.hitLocations[li]||{}).name||"?")}. `:""}Change the location if the hit was aimed or a special result.</p>
+      <p class="hint" style="margin:0 0 10px">${r?`Hit location ${esc(die||"D20")}: <b>${r}</b> → ${esc((c.hitLocations[li]||{}).name||"?")}. `:""}Change the location if the hit was aimed or a special result.</p>
       <div class="fld"><label>Location</label><select id="fhLoc">${c.hitLocations.map((l,i)=>`<option value="${i}" ${i===li?"selected":""}>${esc(l.name)} (AP ${locAP(c, l)}${shieldBonus(c,l)?" with shield":""}, ${num(l.hp)-num(l.dmg)}/${esc(l.hp)} HP)</option>`).join("")}</select></div>
       <div class="fld"><label>Damage</label><input id="dmgAmt" type="number" inputmode="numeric" value="${esc(amt)}"></div>
       <div class="fld"><label>Parried?</label><select id="fhParry" onchange="document.getElementById('fhWL').style.display=this.value===''?'none':''"><option value="">No parry</option>${parryWeapons(c).map(w=>`<option value="${c.weapons.indexOf(w)}">Parried with ${esc(w.name)} (${wBroken(w)?"BROKEN, HP 0":`HP ${wCur(w)}${num(w.hpDmg)?`/${num(w.hp)}`:""}`})</option>`).join("")}</select></div>
@@ -2739,9 +2739,13 @@ const ACTS = {
     if(el.dataset.kind) ACTS.specDmg(el); else if(el.dataset.charge) ACTS.charge(el); else rollDamage(`${w.name} damage`, weaponExpr(w));
     const from = App.lastDmg, other = fightOther(); if(!from || !other) return;
     fightFocus(other); ACTS.fightHit({dataset:{amt:String(from.total)}}, from); },
-  fightHit(el, from){ const c = App.char, r = d(20), li = c.hitLocations.findIndex(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
-    $("#toast").classList.remove("show"); logEvent(`Hit location (D20): ${r} → ${li>=0?c.hitLocations[li].name:"?"}`, whoOf(c));
-    openSheet(fightHitSheet(num(el.dataset.amt), r, Math.max(0, li), from || (App.lastDmg && App.lastDmg.total===num(el.dataset.amt) ? App.lastDmg : null))); },
+  fightHit(el, from){ const c = App.char, att = (App.fs[fightOther()]||{}).char;
+    // a mounted attacker striking a foe on foot hits the upper body: D10+10 (core p.219, same as "Strike down")
+    const down = att && mountState(att) && !mountState(c) && c.hitLocations.some(l=>l.key==="chest") && c.hitLocations.some(l=>l.key==="head");
+    const r = down ? d(10)+10 : d(20), die = down ? "D10+10, mounted vs on foot" : "D20";
+    const li = c.hitLocations.findIndex(l=>{ const [a,b]=String(l.range).split("-").map(Number); return r>=a && r<=(b||a); });
+    $("#toast").classList.remove("show"); logEvent(`Hit location (${die}): ${r} → ${li>=0?c.hitLocations[li].name:"?"}`, whoOf(c));
+    openSheet(fightHitSheet(num(el.dataset.amt), r, Math.max(0, li), from || (App.lastDmg && App.lastDmg.total===num(el.dataset.amt) ? App.lastDmg : null), die)); },
   fightApply(el){ const i = num($("#fhLoc").value), c = App.char, l = c.hitLocations[i];
     const pv = ($("#fhParry")||{}).value; if(pv!=="" && pv!==undefined){ const w = c.weapons[num(pv)], hp = Math.max(0, wCur(w)), raw = num($("#dmgAmt").value), left = Math.max(0, raw - hp);
       logEvent(`${whoOf(c)} parried with ${w.name} (HP ${hp}): ${raw} damage − ${hp} = ${left} gets through`, "");
