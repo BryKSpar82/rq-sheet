@@ -1545,21 +1545,24 @@ function tickSpells(c){ const A = c.activeSpells || [], ended = [];
   for(const a of ended) logEvent(`${a.name}${a.on?` on ${a.on}`:""} has ended (time ran out)`, whoOf(c));
   return ended; }
 /* ---- Opposed rolls and spirit combat. tierFor = the same success levels rollPct uses. Opposed: a higher success level wins;
-   same level → the higher roll wins; both fail (or identical rolls) → nobody wins. Spirit combat panel (Combat tab, "👻 Spirit combat"):
+   the same level (both fail included) → tie, nothing happens; over 100% → see `opposed`. Spirit combat panel (Combat tab, "👻 Spirit combat"):
    each Round rolls both sides opposed, the winner rolls spirit combat damage − the loser's spirit armor, taken off the loser's
    Magic Points (the character's real mpCur; the opponent's MP lives in App.spc, this device). At 0 MP that side is unconscious. */
 function tierFor(r, t){ const crit = Math.max(1, Math.round(t/20)), spec = Math.max(1, Math.round(t/5)), fum = Math.max(1, Math.round((100-Math.min(t,100))/20)), succ = Math.min(Math.max(t,5),95);
   return r<=crit?"Critical": r<=spec?"Special": r<=succ?"Success": r>100-fum?"Fumble":"Failure"; }
 const TIER_RANK = {Critical:3, Special:2, Success:1, Failure:0, Fumble:0};
-function opposed(r1, t1, r2, t2){ const a = tierFor(r1,t1), b = tierFor(r2,t2), ra = TIER_RANK[a], rb = TIER_RANK[b];
-  let win = 0; if(ra||rb){ if(ra!==rb) win = ra>rb ? 1 : 2; else if(r1!==r2) win = r1>r2 ? 1 : 2; }
-  return {a, b, win}; }
+/* Official rules (RQG p.142-144 with the Chaosium Q&A corrections): only the level of success counts; the same level is a tie
+   and nothing happens. Abilities above 100%: the highest participant's excess over 100 comes off everyone, themselves included. */
+const over100 = (t1, t2) => Math.max(0, Math.max(num(t1), num(t2)) - 100);
+function opposed(r1, t1, r2, t2){ const ex = over100(t1, t2); t1 = num(t1) - ex; t2 = num(t2) - ex;
+  const a = tierFor(r1,t1), b = tierFor(r2,t2), ra = TIER_RANK[a], rb = TIER_RANK[b];
+  return {a, b, win: ra!==rb ? (ra>rb ? 1 : 2) : 0, ex, t1, t2}; }
 App.spc = LS.get("rq:spc", null) || {name:"Opponent", pct:90, mp:14, mpStart:14, dmg:"1D6+3", armor:3, myArmor:0, rounds:[]};
 const spcMine = c => { const w = c.weapons.find(isSpiritCombat); return {pct: w ? adjWeapon(c, w).v : 0, dmg: c.attributes.scd || (w ? weaponExpr(w) : "")}; };
 function spiritSheet(){
   return () => { const c = App.char, S = App.spc, me = spcMine(c), myMP = num(c.attributes.mpCur), done = myMP<=0 || num(S.mp)<=0, first = whoOf(c).split(" ")[0];
     const tc = t => t==="Critical"||t==="Special"?"var(--good)":t==="Success"?"var(--text)":t==="Fumble"?"var(--bad)":"var(--muted)";
-    return `<h3>👻 Spirit combat</h3><p class="hint" style="margin:0 0 10px">Opposed Spirit Combat rolls each round. Higher success level wins; same level, higher roll wins; both fail, nothing happens. The winner's damage, minus the loser's spirit armor, comes off the loser's Magic Points.</p>
+    return `<h3>👻 Spirit combat</h3><p class="hint" style="margin:0 0 10px">Opposed Spirit Combat rolls each round. Higher success level wins; the same level (or both failing) is a tie and nothing happens. The winner's damage, minus the loser's spirit armor, comes off the loser's Magic Points.</p>
       <div class="grid2">
         <div class="card" style="margin:0;padding:10px"><b>${esc(first)}</b>
           <div class="hpbig" style="margin:4px 0"><b style="color:${myMP<=0?"var(--bad)":"var(--text)"}">${myMP}</b><span>/ ${num(c.attributes.mp)} MP</span></div>
@@ -1592,7 +1595,7 @@ function oppSheet(){
         <div style="font:600 20px var(--serif);margin-top:6px">${R.win===1?`${esc(me)} wins`:R.win===2?`${esc(R.name)} wins`:"Nobody wins"}</div>
         <small style="color:var(--muted)">${esc(R.why)}</small></div>`:""}
       ${(()=>{ const P = App.pendingAtk; if(!P) return ""; P.forSheet = true; const h = pendingAtkButtons(); delete P.forSheet; return h ? `<div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${h}</div>` : ""; })()}
-      <p class="hint">Higher success level wins (critical, special, success). Same level: the higher roll wins. Both fail: nobody wins.</p>`; };
+      <p class="hint">Higher success level wins (critical, special, success). The same level, or both failing, is a tie: nothing happens. Over 100%: the highest skill's excess comes off both sides.</p>`; };
 }
 /* Pending attack (fight screen): a successful weapon attack is remembered (App.pendingAtk) until its hit is applied, so the
    defender's parry/dodge pop-up (and the Opposed panel) still offers the attacker's damage buttons (normal, special, critical). */
@@ -2789,15 +2792,15 @@ const ACTS = {
   oppRoll(){ const L = App.lastRoll; if(!L) return; const name = $("#opName").value.trim() || "Opponent", pct = num($("#opPct").value);
     if($("#opPct").value===""){ toastMsg("Type the opponent's %."); return; }
     LS.set("rq:oppName", name); LS.set("rq:oppPct", pct);
-    const typed = num($("#opRoll").value), r2 = typed>=1 && typed<=100 ? typed : d(100), b = tierFor(r2, pct), ra = TIER_RANK[L.tier], rb = TIER_RANK[b];
+    const typed = num($("#opRoll").value), r2 = typed>=1 && typed<=100 ? typed : d(100), ex = over100(L.t, pct);
+    const myT = L.t - ex, thT = pct - ex, a = ex ? tierFor(L.r, myT) : L.tier, b = tierFor(r2, thT), ra = TIER_RANK[a], rb = TIER_RANK[b];
     let win = 0, why;
-    if(!ra && !rb) why = "Both failed.";
-    else if(ra!==rb){ win = ra>rb ? 1 : 2; why = `${win===1?L.tier:b} beats ${win===1?b:L.tier}.`; }
-    else if(L.r!==r2){ win = L.r>r2 ? 1 : 2; why = `Both ${L.tier.toLowerCase()}: the higher roll (${Math.max(L.r,r2)}) wins.`; }
-    else why = "Same level and same roll.";
-    App.oppRes = {name, pct, r2, b, win, why};
+    if(ra!==rb){ win = ra>rb ? 1 : 2; why = `${win===1?a:b} beats ${win===1?b:a}.`; }
+    else why = ra ? `Both ${a.toLowerCase()}: a tie, nothing happens.` : "Both failed: nothing happens.";
+    if(ex) why = `Over 100%: both −${ex} (${myT}% vs ${thT}%), so ${(L.who||"You").split(" ")[0]}'s roll counts as ${a}. ` + why;
+    App.oppRes = {name, pct:thT, r2, b, win, why};
     const me = (L.who||"You").split(" ")[0];
-    logEvent(`Opposed: ${L.label} ${L.r} vs ${L.t}% (${L.tier}) against ${name} ${r2}${typed?" (typed)":""} vs ${pct}% (${b}) → ${win===1?me+" wins":win===2?name+" wins":"nobody wins"}. ${why}`, L.who);
+    logEvent(`Opposed: ${L.label} ${L.r} vs ${L.t - ex}% (${a}) against ${name} ${r2}${typed?" (typed)":""} vs ${thT}% (${b}) → ${win===1?me+" wins":win===2?name+" wins":"nobody wins"}. ${why}`, L.who);
     refreshSheet(); },
   spiritOpen(){ openSheet(spiritSheet()); },
   spcRound(){ const c = App.char, S = App.spc, first = whoOf(c).split(" ")[0];
@@ -2805,14 +2808,15 @@ const ACTS = {
     S.name = $("#scName").value.trim() || "Opponent"; S.pct = num($("#scPct").value); S.dmg = $("#scDmg").value.trim(); S.armor = num($("#scArm").value);
     const ms = num($("#scMPs").value); if(ms!==num(S.mpStart)){ S.mp = ms - (num(S.mpStart) - num(S.mp)); S.mpStart = ms; }
     const r1 = d(100), r2 = d(100), o = opposed(r1, S.mePct, r2, S.pct); let txt;
-    if(!o.win) txt = TIER_RANK[o.a]||TIER_RANK[o.b] ? "Same roll: nobody wins." : "Both fail: nothing happens.";
+    if(!o.win) txt = TIER_RANK[o.a] ? `Both ${o.a.toLowerCase()}: a tie, nothing happens.` : "Both fail: nothing happens.";
     else { const W = o.win===1, expr = W ? S.meDmg : S.dmg, res = rollExpr(expr), arm = W ? num(S.armor) : num(S.myArmor), dmg = res ? Math.max(0, res.total - arm) : 0;
       if(W){ S.mp = Math.max(0, num(S.mp) - dmg); }
       else { c.attributes.mpCur = Math.max(0, num(c.attributes.mpCur) - dmg); markDirty(); }
       const winner = W ? first : S.name, loser = W ? S.name : first, left = W ? num(S.mp) : num(c.attributes.mpCur);
       txt = `${winner} wins: ${expr} → ${res?res.parts:"?"} = ${res?res.total:0}${arm?` − ${arm} armor`:""} = ${dmg} MP off ${loser} (${left} left)${left<=0?`. ${loser} falls unconscious!`:""}`; }
+    if(o.ex) txt = `Over 100%: both −${o.ex} (${o.t1}% vs ${o.t2}%). ` + txt;
     S.rounds.push({n:S.rounds.length+1, r1, r2, a:o.a, b:o.b, txt}); S.rounds = S.rounds.slice(-30); LS.set("rq:spc", S);
-    logEvent(`Spirit combat round ${S.rounds.length ? S.rounds[S.rounds.length-1].n : ""}: ${first} ${r1} vs ${S.mePct}% (${o.a}), ${S.name} ${r2} vs ${S.pct}% (${o.b}). ${txt}`);
+    logEvent(`Spirit combat round ${S.rounds.length ? S.rounds[S.rounds.length-1].n : ""}: ${first} ${r1} vs ${o.t1}% (${o.a}), ${S.name} ${r2} vs ${o.t2}% (${o.b}). ${txt}`);
     render(); refreshSheet(); },
   spcReset(){ const S = App.spc; S.name = ($("#scName")||{}).value || S.name; S.pct = num(($("#scPct")||{}).value ?? S.pct); S.dmg = ($("#scDmg")||{}).value || S.dmg; S.armor = num(($("#scArm")||{}).value ?? S.armor);
     S.mpStart = num(($("#scMPs")||{}).value ?? S.mpStart); S.mp = S.mpStart; S.rounds = []; delete S.mePct; delete S.meDmg; LS.set("rq:spc", S);
